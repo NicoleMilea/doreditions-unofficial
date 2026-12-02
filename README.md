@@ -31,7 +31,7 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 
 ## Motion and loading states
 
-- Hero slider: native scroll-snap (swipe on phones), arrows, arrow keys, dots with a progress bar, autoplay every 6 s that pauses on hover and stops once the visitor takes over.
+- Hero slider, Netflix-style: moves on its own every 10 s; arrows appear in the left and right edges on hover (desktop only); phones swipe; arrow keys work; slim indicators with a progress bar; any manual move restarts the count.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.
 - Reveal on scroll for sections below the first screen, with a small stagger in grids.

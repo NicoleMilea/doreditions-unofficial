@@ -1,17 +1,18 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Hero slider: native scroll-snap track, dots with progress, arrows, keys, autoplay that stops once the visitor takes over */
+/* Hero slider, Netflix-style: moves on its own every 10 s; arrows sit in the edges and show on hover;
+   phones swipe the native scroll-snap track. Any manual move restarts the 10 s count. */
 function heroSlider() {
-  const { $, $$, LANG } = window.Dor;
+  const { $, $$ } = window.Dor;
   const root = $('.hero-slider');
   const track = $('[data-slides]', root);
   const slides = $$('.slide', track);
   const dotsEl = $('[data-dots]', root);
-  const DUR = 6000;
+  const DUR = 10000;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let index = 0, timer = null, userTookOver = false;
+  let index = 0, timer = null, paused = false;
 
-  dotsEl.innerHTML = slides.map((s, i) => `<button class="dot" type="button" role="tab" aria-selected="${i === 0}" aria-label="${(LANG === 'ro' ? 'Slide ' : 'Slide ') + (i + 1)}"><i></i></button>`).join('');
+  dotsEl.innerHTML = slides.map((s, i) => `<button class="dot" type="button" role="tab" aria-selected="${i === 0}" aria-label="Slide ${i + 1}"><i></i></button>`).join('');
   const dots = $$('.dot', dotsEl);
   root.style.setProperty('--dur', DUR / 1000 + 's');
 
@@ -19,47 +20,45 @@ function heroSlider() {
     index = i;
     slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); s.inert = k !== i; });
     dots.forEach((d, k) => d.setAttribute('aria-selected', k === i));
-    // restart the progress bar of the active dot
     const bar = dots[i].querySelector('i'); bar.style.display = 'none'; void bar.offsetWidth; bar.style.display = '';
   };
-  const go = (i, smooth = true) => {
+  const restart = () => {
+    clearInterval(timer); timer = null;
+    if (reduce || paused) { root.classList.remove('playing'); return; }
+    root.classList.add('playing');
+    timer = setInterval(() => go(index + 1, true, false), DUR);
+  };
+  function go(i, smooth = true, manual = true) {
     const n = (i + slides.length) % slides.length;
     track.scrollTo({ left: n * track.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto' });
     setActive(n);
-  };
-  const stop = () => { clearInterval(timer); timer = null; root.classList.remove('playing'); };
-  const play = () => {
-    if (reduce || userTookOver) return;
-    stop(); root.classList.add('playing');
-    timer = setInterval(() => go(index + 1), DUR);
-  };
-  const takeOver = () => { userTookOver = true; stop(); };
+    if (manual) restart();
+  }
 
-  dots.forEach((d, i) => d.addEventListener('click', () => { takeOver(); go(i); }));
-  $('[data-prev]', root).addEventListener('click', () => { takeOver(); go(index - 1); });
-  $('[data-next]', root).addEventListener('click', () => { takeOver(); go(index + 1); });
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  $('[data-prev]', root).addEventListener('click', () => go(index - 1));
+  $('[data-next]', root).addEventListener('click', () => go(index + 1));
   track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); takeOver(); go(index + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); takeOver(); go(index - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
   });
-  // swipe / trackpad: follow the native scroll
+  // swipe / trackpad: follow the native scroll, then restart the count
   let t;
   track.addEventListener('scroll', () => {
     clearTimeout(t);
     t = setTimeout(() => {
       const i = Math.round(track.scrollLeft / track.clientWidth);
-      if (i !== index) { setActive(i); }
+      if (i !== index) { setActive(i); restart(); }
     }, 90);
   }, { passive: true });
-  track.addEventListener('pointerdown', takeOver);
-  track.addEventListener('touchstart', takeOver, { passive: true });
-  root.addEventListener('mouseenter', stop);
-  root.addEventListener('mouseleave', play);
-  root.addEventListener('focusin', stop);
-  addEventListener('resize', () => go(index, false));
+  // keyboard users and hidden tabs pause it; the mouse does not
+  root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { paused = true; restart(); } });
+  root.addEventListener('focusout', () => { paused = false; restart(); });
+  document.addEventListener('visibilitychange', () => { paused = document.hidden; restart(); });
+  addEventListener('resize', () => go(index, false, false));
 
   setActive(0);
-  play();
+  restart();
 }
 window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
