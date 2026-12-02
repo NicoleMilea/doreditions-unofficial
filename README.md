@@ -31,7 +31,8 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 
 ## Motion and loading states
 
-- Hero slider, Netflix-style: moves on its own every 10 s; arrows appear in the left and right edges on hover (desktop only); phones swipe; arrow keys work; slim indicators with a progress bar; any manual move restarts the count.
+- Hero slider, Netflix-style and endless: it always moves forward (after the last slide comes the first, still moving right), on its own every 10 s; arrows appear in the left and right edges on hover (desktop only); phones swipe; arrow keys work; slim indicators show the current slide; any manual move restarts the count.
+- Phone rails: below 600 px, the home sections, related products and an artist's works become swipeable rails showing one card and half of the next.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.
 - Reveal on scroll for sections below the first screen, with a small stagger in grids.

@@ -55,9 +55,8 @@
 .edge-btn:hover svg { transform: scale(1.25); }
 .hero-slider:hover .edge-btn, .edge-btn:focus-visible { opacity: 1; }
 @media (hover: none) { .edge-btn { display: none; } }
+.dot i::after { transition: transform .4s var(--ease); }
 .dot[aria-selected="true"] i::after { transform: scaleX(1); }
-.hero-slider.playing .dot[aria-selected="true"] i::after { animation: fill var(--dur, 6s) linear forwards; }
-@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .slide .copy-card > * { transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .js .slide:not(.active) .copy-card > * { opacity: 0; transform: translateY(14px); }
 .slide.active .copy-card > :nth-child(2) { transition-delay: .08s; }

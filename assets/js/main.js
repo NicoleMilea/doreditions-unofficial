@@ -130,7 +130,7 @@
       footer.className = 'site-footer';
       footer.innerHTML = `
         <div class="wrap footer-grid">
-          <div><a class="footer-logo" href="${href('index.html')}" aria-label="Dor Editions">${logo(64)}</a><p class="footer-tag">${ui('footerTag')}</p></div>
+          <a class="footer-logo" href="${href('index.html')}" aria-label="Dor Editions">${logo(72)}</a><p class="footer-tag">${ui('footerTag')}</p>
           <div><h4>${ui('shop')}</h4><ul>
             <li><a href="${href('shop.html?cat=print')}">${ui('prints')}</a></li>
             <li><a href="${href('shop.html?cat=limited')}">${ui('limited')}</a></li>

@@ -38,6 +38,6 @@ window.renderPage = function () {
     </section>
     <section class="section wrap" style="padding-top:0">
       <div class="section-head"><h2>${LANG === 'ro' ? 'Lucrări' : 'Work'}</h2><span class="muted small">${works.length} ${LANG === 'ro' ? 'lucrări' : 'works'}</span></div>
-      <div class="grid">${works.map(card).join('')}</div>
+      <div class="grid rail">${works.map(card).join('')}</div>
     </section>`;
 };
