@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Shop · Dor Editions" data-ro="Magazin · Dor Editions">Shop · Dor Editions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/pages/shop.js" defer></script>
+</head>
+<body data-page="shop">
+<header id="site-header"></header>
+
+<main class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html" data-en="Home" data-ro="Acasă">Home</a><span aria-hidden="true">/</span><span data-crumb>Shop</span></nav>
+  <div class="shop-head">
+    <div style="display:grid;gap:10px">
+      <h1 data-title>Shop</h1>
+      <p class="muted" data-intro></p>
+    </div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <div class="chips" data-chips></div>
+    <div class="filter-selects">
+      <label class="select-wrap"><span data-en="Artist" data-ro="Artist">Artist</span><select data-artist></select></label>
+      <label class="select-wrap"><span data-en="Style" data-ro="Stil">Style</span><select data-style></select></label>
+      <label class="select-wrap"><span data-en="Sort" data-ro="Ordine">Sort</span><select data-sort></select></label>
+    </div>
+  </div>
+  <p class="muted small result-count" data-count aria-live="polite"></p>
+
+  <div class="grid shop-grid" data-grid></div>
+  <div class="empty" data-empty hidden>
+    <p class="serif" style="font-size:26px" data-en="Nothing here yet." data-ro="Încă nimic aici.">Nothing here yet.</p>
+    <p class="muted" data-en="Try another artist or style." data-ro="Încearcă alt artist sau alt stil.">Try another artist or style.</p>
+    <button class="btn ghost" type="button" data-reset data-en="Clear filters" data-ro="Șterge filtrele">Clear filters</button>
+  </div>
+  <div style="height:clamp(48px,8vw,96px)"></div>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

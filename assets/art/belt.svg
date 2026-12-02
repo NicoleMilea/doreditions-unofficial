@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <defs>
+    <pattern id="p" width="40" height="44" patternUnits="userSpaceOnUse">
+      <rect width="40" height="44" fill="#9E2B26"/>
+      <path d="M0 22 20 4l20 18-20 18Z" fill="#2B2622"/>
+      <path d="M8 22 20 12l12 10-12 10Z" fill="#E7C66A"/>
+      <path d="M16 22l4-4 4 4-4 4Z" fill="#9E2B26"/>
+    </pattern>
+  </defs>
+  <rect width="300" height="400" fill="#EFEBE4"/>
+  <path d="M0 400V300l300-40v140Z" fill="#E2DACC"/>
+  <g transform="rotate(-24 150 200)">
+    <rect x="-40" y="150" width="380" height="44" fill="url(#p)"/>
+    <path d="M-40 150h380M-40 194h380" stroke="#2B2622" stroke-width="3"/>
+  </g>
+  <g transform="rotate(-24 150 200)">
+    <g stroke="#9E2B26" stroke-width="3" stroke-linecap="round"><path d="M300 156l22 0M300 166l26 2M300 176l24 4M300 186l20 6"/></g>
+  </g>
+  <ellipse cx="150" cy="318" rx="110" ry="10" fill="#000" opacity=".08"/>
+</svg>

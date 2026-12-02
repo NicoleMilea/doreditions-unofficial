@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Dor Editions · Art with a home address" data-ro="Dor Editions · Artă cu adresă de acasă">Dor Editions · Art with a home address</title>
+<meta name="description" content="Prints and handmade objects by Romanian artists and makers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/pages/home.js" defer></script>
+</head>
+<body data-page="home">
+<header id="site-header"></header>
+
+<main>
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <h1 data-en="Art with a home address." data-ro="Artă cu adresă de acasă.">Art with a home address.</h1>
+      <p data-en="Prints and handmade objects by Romanian artists and makers. Printed [in Cluj], shipped across Europe." data-ro="Printuri și obiecte făcute de mână de artiști și meșteri români. Tipărite [la Cluj], trimise în toată Europa.">Prints and handmade objects by Romanian artists and makers. Printed [in Cluj], shipped across Europe.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn" href="shop.html?cat=print" data-en="Shop prints" data-ro="Vezi afișele">Shop prints</a>
+        <a class="btn ghost" href="artist.html" data-en="Meet the artists" data-ro="Cunoaște artiștii">Meet the artists</a>
+      </div>
+    </div>
+    <figure class="hero-art" style="margin:0">
+      <a class="arch-wrap" href="product.html?id=kitchen" aria-label="Sunday in the Kitchen">
+        <div class="arch"><img src="assets/art/kitchen.svg" alt="" width="300" height="400"></div>
+        <span class="arch-line" aria-hidden="true"></span>
+      </a>
+      <figcaption><span class="serif" data-en="Sunday in the Kitchen" data-ro="Duminică în bucătărie">Sunday in the Kitchen</span><span>Ana Mureșan</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="dor-band" aria-labelledby="dor-word">
+    <div class="wrap">
+      <p class="dor-word" id="dor-word">Dor<small data-en="(n.)" data-ro="(s.n.)">(n.)</small></p>
+      <p class="reveal" data-en="A Romanian word with no translation. Longing for a place, a person, a time. We put it on the wall." data-ro="Un cuvânt românesc fără traducere. Dorul de un loc, de un om, de o vreme. Noi îl punem pe perete.">A Romanian word with no translation. Longing for a place, a person, a time. We put it on the wall.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="new-h">
+    <div class="section-head">
+      <h2 id="new-h" data-en="New arrivals" data-ro="Noutăți">New arrivals</h2>
+      <a class="link-arrow" href="shop.html?cat=print" data-en="All prints" data-ro="Toate afișele">All prints</a>
+    </div>
+    <div class="grid" data-new></div>
+  </section>
+
+  <section class="section wrap" style="padding-top:0" aria-labelledby="ed-h">
+    <div class="section-head">
+      <div style="display:grid;gap:8px">
+        <h2 id="ed-h" data-en="Limited Editions" data-ro="Ediții numărate">Limited Editions</h2>
+        <p class="muted" data-en="A few, numbered and signed by the artist. When the edition is gone, it is gone." data-ro="Puține, numerotate și semnate de artist. Când ediția se termină, s-a terminat.">A few, numbered and signed by the artist.</p>
+      </div>
+      <a class="link-arrow" href="shop.html?cat=limited" data-en="All editions" data-ro="Toate edițiile">All editions</a>
+    </div>
+    <div class="ed-strip" data-editions></div>
+  </section>
+
+  <section class="section wrap" style="padding-top:0" aria-labelledby="obj-h">
+    <div class="section-head">
+      <div style="display:grid;gap:8px">
+        <h2 id="obj-h" data-en="Objects" data-ro="Din atelier">Objects</h2>
+        <p class="muted" data-en="Made once, by hand. When they're gone, they're gone." data-ro="Făcute o singură dată, de mână. Când se termină, s-au terminat.">Made once, by hand.</p>
+      </div>
+      <a class="link-arrow" href="shop.html?cat=object" data-en="All objects" data-ro="Toate obiectele">All objects</a>
+    </div>
+    <div class="grid three" data-objects></div>
+  </section>
+
+  <section class="artist-band" aria-labelledby="artist-h">
+    <div class="wrap">
+      <div class="arch-portrait reveal"><img src="assets/art/studio-ana.svg" alt="" width="320" height="400"></div>
+      <div style="display:grid;gap:18px;justify-items:start" class="reveal">
+        <span class="eyebrow" data-en="Artist of the month" data-ro="Artistul lunii">Artist of the month</span>
+        <h2 id="artist-h">Ana Mureșan</h2>
+        <p data-en="Ana paints the things nobody photographs: the enamel pot, the bread on the table, the towel on the chair. She works from memory, on paper, in a small studio above a bakery in Cluj." data-ro="Ana pictează lucrurile pe care nu le fotografiază nimeni: ibricul smălțuit, pâinea de pe masă, ștergarul de pe scaun. Lucrează din memorie, pe hârtie, într-un atelier mic deasupra unei brutării din Cluj.">Ana paints the things nobody photographs.</p>
+        <a class="btn light" href="artist.html?id=ana" data-en="See Ana's work" data-ro="Vezi lucrările Anei">See Ana's work</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="newsletter" aria-labelledby="nl-h">
+    <div class="wrap">
+      <div style="display:grid;gap:8px">
+        <h2 id="nl-h" data-en="Hear first" data-ro="Află înaintea tuturor">Hear first</h2>
+        <p class="muted" data-en="New work and limited editions, once a month. No spam." data-ro="Lucrări noi și ediții numărate, o dată pe lună. Fără spam.">New work and limited editions, once a month. No spam.</p>
+      </div>
+      <form class="inline-form" data-newsletter novalidate>
+        <label class="sr-only" for="nl-email" data-en="Email" data-ro="Email">Email</label>
+        <input id="nl-email" type="email" required autocomplete="email" data-en-ph="Your email" data-ro-ph="Adresa ta de email" placeholder="Your email">
+        <button class="btn" type="submit" data-en="Subscribe" data-ro="Mă abonez">Subscribe</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

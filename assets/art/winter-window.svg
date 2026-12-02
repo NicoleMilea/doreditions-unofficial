@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22305A"/><stop offset="1" stop-color="#3F5487"/></linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="#EFE7D8"/>
+  <path d="M60 300V120A90 90 0 0 1 240 120V300Z" fill="url(#n)"/>
+  <g fill="#F4F1EA">
+    <circle cx="92" cy="140" r="2.5"/><circle cx="130" cy="110" r="2"/><circle cx="176" cy="132" r="2.5"/><circle cx="210" cy="104" r="2"/><circle cx="110" cy="190" r="2"/><circle cx="196" cy="182" r="2.5"/><circle cx="150" cy="160" r="2"/><circle cx="84" cy="230" r="2"/><circle cx="220" cy="224" r="2"/>
+  </g>
+  <path d="M60 258c40-14 80-10 120-2s50 4 60-4v48H60Z" fill="#F4F1EA"/>
+  <path d="M60 120A90 90 0 0 1 240 120" fill="none" stroke="#2B2622" stroke-width="3"/>
+  <path d="M60 120V300M240 120V300M150 30V300M60 200H240" stroke="#2B2622" stroke-width="4"/>
+  <rect x="40" y="300" width="220" height="16" fill="#C9B79A"/>
+  <path d="M84 300l-6-34h40l-6 34Z" fill="#A0522D"/>
+  <path d="M188 300l-6-34h40l-6 34Z" fill="#A0522D"/>
+  <g fill="#3F6B3A"><ellipse cx="98" cy="262" rx="20" ry="9"/><ellipse cx="202" cy="262" rx="20" ry="9"/></g>
+  <g fill="#C8302A"><circle cx="90" cy="250" r="7"/><circle cx="104" cy="246" r="7"/><circle cx="98" cy="238" r="6"/><circle cx="196" cy="250" r="7"/><circle cx="210" cy="246" r="7"/><circle cx="204" cy="238" r="6"/></g>
+  <path d="M0 316h300v84H0Z" fill="#D8CBB4"/>
+  <circle cx="150" cy="54" r="5" fill="#D9B35A"/>
+</svg>
