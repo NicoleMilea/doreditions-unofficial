@@ -17,22 +17,93 @@
 <header id="site-header"></header>
 
 <main>
-  <section class="wrap hero">
-    <div class="hero-copy">
-      <h1 data-en="Art with a home address." data-ro="Artă cu adresă de acasă.">Art with a home address.</h1>
-      <p data-en="Prints and handmade objects by Romanian artists and makers. Printed [in Cluj], shipped across Europe." data-ro="Printuri și obiecte făcute de mână de artiști și meșteri români. Tipărite [la Cluj], trimise în toată Europa.">Prints and handmade objects by Romanian artists and makers. Printed [in Cluj], shipped across Europe.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn" href="shop.html?cat=print" data-en="Shop prints" data-ro="Vezi afișele">Shop prints</a>
-        <a class="btn ghost" href="artist.html" data-en="Meet the artists" data-ro="Cunoaște artiștii">Meet the artists</a>
+  <section class="hero-slider" aria-roledescription="carousel" aria-label="Dor Editions">
+    <div class="slides" data-slides tabindex="0">
+
+      <article class="slide" aria-roledescription="slide" aria-label="1 / 3">
+        <div class="scene" style="--wall:#ECE6DB">
+          <div class="scene-art">
+            <div class="hang">
+              <figure class="fr oak" style="width:27%"><img src="assets/art/firs.svg" alt="Firs in the Mist, Mihai Toma"></figure>
+              <figure class="fr oak" style="width:36%"><img src="assets/art/kitchen.svg" alt="Sunday in the Kitchen, Ana Mureșan"></figure>
+              <figure class="fr oak" style="width:27%"><img src="assets/art/plain.svg" alt="The Plain in August, Radu Ilie"></figure>
+            </div>
+            <div class="console">
+              <div class="on-top">
+                <svg class="obj" viewBox="0 0 60 120" style="height:118px" aria-hidden="true"><path d="M30 18c-6-10-16-14-24-14M30 18c4-10 12-14 20-16M30 18c0-8 0-12 2-16" stroke="#6E7B4E" stroke-width="2" fill="none"/><circle cx="6" cy="4" r="3.5" fill="#C8B98A"/><circle cx="50" cy="2" r="3.5" fill="#C8B98A"/><path d="M22 18h16l-2 14c18 14 20 44 14 70-3 12-10 18-18 18s-15-6-18-18c-6-26-4-56 14-70Z" fill="#A88464"/><path d="M14 62c10 4 22 4 32 0M13 74c11 4 23 4 34 0" stroke="#6E5440" stroke-width="1.4" fill="none"/></svg>
+                <span class="book-stack" aria-hidden="true"><i style="width:84px;background:#5F7480"></i><i style="width:76px;background:#C8B98A"></i><i style="width:88px;background:#8E2A2A"></i></span>
+              </div>
+              <div class="board"></div>
+            </div>
+          </div>
+          <div class="floor"></div>
+        </div>
+        <div class="slide-copy wrap">
+          <div class="copy-card">
+            <span class="kicker" data-en="Prints · from €29" data-ro="Afișe · de la €29">Prints · from €29</span>
+            <h1 class="hero-h" data-en="Art with a home address." data-ro="Artă cu adresă de acasă.">Art with a home address.</h1>
+            <p data-en="Prints by Romanian artists, printed [in Cluj] and shipped across Europe." data-ro="Printuri de artiști români, tipărite [la Cluj] și trimise în toată Europa.">Prints by Romanian artists, printed [in Cluj] and shipped across Europe.</p>
+            <div class="cta-row"><a class="btn" href="shop.html?cat=print" data-en="Shop prints" data-ro="Vezi afișele">Shop prints</a><a class="btn ghost" href="artist.html" data-en="Meet the artists" data-ro="Cunoaște artiștii">Meet the artists</a></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide" aria-roledescription="slide" aria-label="2 / 3">
+        <div class="scene" style="--wall:#D9DEDE">
+          <div class="scene-art">
+            <div class="hang">
+              <figure class="fr black" style="width:46%"><img src="assets/art/winter-window.svg" alt="Winter Window, Ioana Petrescu"><figcaption class="ed-tag">No. 17 / 40</figcaption></figure>
+            </div>
+            <div class="bench">
+              <div class="on-top">
+                <svg class="obj" viewBox="0 0 70 90" style="height:86px" aria-hidden="true"><path d="M35 40c-4-14 2-28 12-34M35 40c-10-10-22-12-30-8M35 40c6-8 18-10 28-6" stroke="#3F6B3A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="47" cy="7" rx="6" ry="3" fill="#3F6B3A"/><ellipse cx="7" cy="33" rx="6" ry="3" fill="#3F6B3A"/><ellipse cx="62" cy="34" rx="6" ry="3" fill="#3F6B3A"/><path d="M18 46h34l-5 44H23Z" fill="#B8623E"/><rect x="16" y="42" width="38" height="8" fill="#9C4A2E"/></svg>
+              </div>
+              <div class="board fir"></div>
+            </div>
+          </div>
+          <div class="floor"></div>
+        </div>
+        <div class="slide-copy wrap">
+          <div class="copy-card">
+            <span class="kicker" data-en="Limited Editions" data-ro="Ediții numărate">Limited Editions</span>
+            <h2 class="hero-h" data-en="Forty, numbered and signed." data-ro="Patruzeci, numerotate și semnate.">Forty, numbered and signed.</h2>
+            <p data-en="Winter Window by Ioana Petrescu. 23 of 40 still available." data-ro="Fereastra de iarnă, de Ioana Petrescu. Mai sunt 23 din 40.">Winter Window by Ioana Petrescu. 23 of 40 still available.</p>
+            <div class="cta-row"><a class="btn" href="product.html?id=winter-window" data-en="See the edition" data-ro="Vezi ediția">See the edition</a><a class="btn ghost" href="shop.html?cat=limited" data-en="All editions" data-ro="Toate edițiile">All editions</a></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide" aria-roledescription="slide" aria-label="3 / 3">
+        <div class="scene" style="--wall:#EFE7D3">
+          <div class="scene-art objects">
+            <div class="shelf-row">
+              <figure class="fr oak lean" style="width:24%"><img src="assets/art/pomegranates.svg" alt="Pomegranates, Ioana Petrescu"></figure>
+              <svg class="obj" viewBox="0 0 92 74" style="width:15%" aria-hidden="true"><path d="M70 22c18 0 18 30 0 30" fill="none" stroke="#8E4429" stroke-width="7" stroke-linecap="round"/><path d="M6 6h66v56a10 10 0 0 1-10 10H16A10 10 0 0 1 6 62Z" fill="#B8623E"/><ellipse cx="39" cy="6" rx="33" ry="5" fill="#6E3220"/><rect x="14" y="20" width="50" height="38" rx="4" fill="#F4EBDC"/><path d="M30 52c-3-12 4-22 15-23 7 0 11 4 10 9-1 6-7 7-7 12v4Z" fill="#2B2622"/><path d="M47 30c3-4 8-4 9 0-3 1-6 2-9 0Z" fill="#B23A30"/></svg>
+              <svg class="obj" viewBox="0 0 60 130" style="width:11%" aria-hidden="true"><path d="M22 4h16l-2 16c20 14 22 50 16 80-3 16-12 28-22 28s-19-12-22-28c-6-30-4-66 16-80Z" fill="#8A6A4F"/><path d="M10 70c13 5 27 5 40 0M9 84c14 5 28 5 42 0M10 98c13 5 27 5 40 0" stroke="#5C4533" stroke-width="1.6" fill="none"/></svg>
+              <svg class="obj" viewBox="0 0 120 60" style="width:19%" aria-hidden="true"><ellipse cx="60" cy="40" rx="56" ry="18" fill="#2B2622"/><ellipse cx="60" cy="34" rx="56" ry="18" fill="#9E2B26"/><path d="M14 34c30 10 62 10 92 0" stroke="#E7C66A" stroke-width="4" fill="none" stroke-dasharray="8 6"/><ellipse cx="60" cy="30" rx="22" ry="7" fill="#7E231C"/></svg>
+            </div>
+            <div class="plank"></div>
+          </div>
+          <div class="floor"></div>
+        </div>
+        <div class="slide-copy wrap">
+          <div class="copy-card">
+            <span class="kicker" data-en="Objects" data-ro="Din atelier">Objects</span>
+            <h2 class="hero-h" data-en="Made once, by hand." data-ro="Făcute o singură dată, de mână.">Made once, by hand.</h2>
+            <p data-en="Mugs, vases and woven belts from Romanian workshops. When they're gone, they're gone." data-ro="Căni, vase și brâie țesute din ateliere românești. Când se termină, s-au terminat.">Mugs, vases and woven belts from Romanian workshops.</p>
+            <div class="cta-row"><a class="btn" href="shop.html?cat=object" data-en="Shop objects" data-ro="Vezi obiectele">Shop objects</a></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="slider-ui wrap">
+      <div class="dots" role="tablist" aria-label="Slides" data-dots></div>
+      <div class="arrows">
+        <button class="round-btn" type="button" data-prev aria-label="Previous"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="round-btn" type="button" data-next aria-label="Next"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
-    <figure class="hero-art" style="margin:0">
-      <a class="arch-wrap" href="product.html?id=kitchen" aria-label="Sunday in the Kitchen">
-        <div class="arch"><img src="assets/art/kitchen.svg" alt="" width="300" height="400"></div>
-        <span class="arch-line" aria-hidden="true"></span>
-      </a>
-      <figcaption><span class="serif" data-en="Sunday in the Kitchen" data-ro="Duminică în bucătărie">Sunday in the Kitchen</span><span>Ana Mureșan</span></figcaption>
-    </figure>
   </section>
 
   <section class="dor-band" aria-labelledby="dor-word">

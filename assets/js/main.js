@@ -40,6 +40,14 @@
     <text x="54" y="144" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="11.5" letter-spacing="4.2" fill="currentColor">EDITIONS</text>
   </svg>`;
 
+  /* Horizontal lockup for the header: "Dor" in the doorway, EDITIONS beside it */
+  const wordmark = (h = 60) => `<svg viewBox="0 0 268 74" height="${h}" role="img" aria-label="Dor Editions">
+    <path d="M3 72V46A45 45 0 0 1 93 46V72" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M0 71H96" stroke="currentColor" stroke-width="2.6"/>
+    <text x="48" y="63" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="36" letter-spacing="-1" fill="currentColor">Dor</text>
+    <text x="112" y="63" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="19" letter-spacing="6.4" fill="currentColor">EDITIONS</text>
+  </svg>`;
+
   /* Artwork with a skeleton; the delay is simulated so the loader can be judged in the prototype */
   const art = (p, cls = '') => `<div class="art skeleton ${cls}"><img src="${p.img}" alt="${esc(t(p.title))}" loading="lazy" decoding="async"></div>`;
   function hydrateArt(root = document) {
@@ -105,14 +113,16 @@
       header.innerHTML = `
         <div class="proto-bar">${ui('protoBar')}</div>
         <div class="wrap header-inner">
-          <button class="icon-btn burger" type="button" aria-label="${ui('menu')}" aria-controls="menu-drawer" aria-expanded="false">${icons.menu}</button>
-          <a class="logo" href="${href('index.html')}" aria-label="Dor Editions">${logo()}</a>
-          <nav class="nav" aria-label="${ui('mainNav')}">${links}</nav>
+          <div class="header-left">
+            <button class="icon-btn burger" type="button" aria-label="${ui('menu')}" aria-controls="menu-drawer" aria-expanded="false">${icons.menu}</button>
+            <span class="header-lang">${langSwitch()}</span>
+          </div>
+          <a class="logo" href="${href('index.html')}" aria-label="Dor Editions">${wordmark()}</a>
           <div class="header-tools">
-            ${langSwitch()}
             <a class="icon-btn" href="${href('cart.html')}" aria-label="${ui('bag')}">${icons.bag}<span class="cart-count" data-cart-count>${D.cart.length}</span></a>
           </div>
-        </div>`;
+        </div>
+        <nav class="nav wrap" aria-label="${ui('mainNav')}">${links}</nav>`;
     }
 
     const footer = $('#site-footer');
@@ -141,7 +151,7 @@
     document.body.insertAdjacentHTML('beforeend', `
       <div class="drawer-backdrop" data-close></div>
       <aside class="drawer left" id="menu-drawer" aria-label="${ui('menu')}" aria-hidden="true">
-        <div class="drawer-head"><span class="logo" style="color:var(--fir)">${logo(40)}</span><button class="icon-btn" type="button" data-close aria-label="${ui('close')}">${icons.close}</button></div>
+        <div class="drawer-head"><span class="logo" style="color:var(--fir)">${wordmark(40)}</span><button class="icon-btn" type="button" data-close aria-label="${ui('close')}">${icons.close}</button></div>
         <div class="drawer-body"><nav class="mobile-nav">${links}</nav>${langSwitch()}</div>
       </aside>
       <aside class="drawer right" id="bag-drawer" aria-label="${ui('bag')}" aria-hidden="true">
@@ -261,7 +271,7 @@
     if (ti?.dataset.en) document.title = ti.dataset[LANG];
   }
 
-  window.Dor = { LANG, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, badgeFor };
+  window.Dor = { LANG, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();

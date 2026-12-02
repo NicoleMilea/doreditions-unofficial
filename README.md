@@ -17,7 +17,7 @@ python3 -m http.server 8000
 
 | Page | File | Notes |
 | --- | --- | --- |
-| Home | `index.html` | Hero in the door arch, "dor" definition, new arrivals, limited editions, objects, artist of the month, newsletter |
+| Home | `index.html` | Hero slider with three room scenes (prints, limited editions, objects), "dor" definition, new arrivals, limited editions, objects, artist of the month, newsletter |
 | Shop | `shop.html` | Category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
 | Product | `product.html?id=…` | One template for the three kinds: print (size picker), limited edition (edition counter), object (stock, sold-out notify form) |
 | Artists | `artist.html`, `artist.html?id=…` | List of artists, and each artist's profile with works |
@@ -31,6 +31,7 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 
 ## Motion and loading states
 
+- Hero slider: native scroll-snap (swipe on phones), arrows, arrow keys, dots with a progress bar, autoplay every 6 s that pauses on hover and stops once the visitor takes over.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.
 - Reveal on scroll for sections below the first screen, with a small stagger in grids.

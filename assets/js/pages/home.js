@@ -1,7 +1,71 @@
-/* Home: new arrivals, limited editions, objects, newsletter */
+/* Home: hero slider, new arrivals, limited editions, objects, newsletter */
+
+/* Hero slider: native scroll-snap track, dots with progress, arrows, keys, autoplay that stops once the visitor takes over */
+function heroSlider() {
+  const { $, $$, LANG } = window.Dor;
+  const root = $('.hero-slider');
+  const track = $('[data-slides]', root);
+  const slides = $$('.slide', track);
+  const dotsEl = $('[data-dots]', root);
+  const DUR = 6000;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0, timer = null, userTookOver = false;
+
+  dotsEl.innerHTML = slides.map((s, i) => `<button class="dot" type="button" role="tab" aria-selected="${i === 0}" aria-label="${(LANG === 'ro' ? 'Slide ' : 'Slide ') + (i + 1)}"><i></i></button>`).join('');
+  const dots = $$('.dot', dotsEl);
+  root.style.setProperty('--dur', DUR / 1000 + 's');
+
+  const setActive = (i) => {
+    index = i;
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); s.inert = k !== i; });
+    dots.forEach((d, k) => d.setAttribute('aria-selected', k === i));
+    // restart the progress bar of the active dot
+    const bar = dots[i].querySelector('i'); bar.style.display = 'none'; void bar.offsetWidth; bar.style.display = '';
+  };
+  const go = (i, smooth = true) => {
+    const n = (i + slides.length) % slides.length;
+    track.scrollTo({ left: n * track.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    setActive(n);
+  };
+  const stop = () => { clearInterval(timer); timer = null; root.classList.remove('playing'); };
+  const play = () => {
+    if (reduce || userTookOver) return;
+    stop(); root.classList.add('playing');
+    timer = setInterval(() => go(index + 1), DUR);
+  };
+  const takeOver = () => { userTookOver = true; stop(); };
+
+  dots.forEach((d, i) => d.addEventListener('click', () => { takeOver(); go(i); }));
+  $('[data-prev]', root).addEventListener('click', () => { takeOver(); go(index - 1); });
+  $('[data-next]', root).addEventListener('click', () => { takeOver(); go(index + 1); });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); takeOver(); go(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); takeOver(); go(index - 1); }
+  });
+  // swipe / trackpad: follow the native scroll
+  let t;
+  track.addEventListener('scroll', () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== index) { setActive(i); }
+    }, 90);
+  }, { passive: true });
+  track.addEventListener('pointerdown', takeOver);
+  track.addEventListener('touchstart', takeOver, { passive: true });
+  root.addEventListener('mouseenter', stop);
+  root.addEventListener('mouseleave', play);
+  root.addEventListener('focusin', stop);
+  addEventListener('resize', () => go(index, false));
+
+  setActive(0);
+  play();
+}
 window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
   const P = window.DOR.products;
+
+  heroSlider();
 
   $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 4).map(card).join('');
 
