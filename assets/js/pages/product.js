@@ -1,6 +1,6 @@
 /* Product: one template for prints, limited editions and objects */
 window.renderPage = function () {
-  const { t, ui, esc, money, href, qs, $, $$, art, card, artistById, productById, addToBag, LANG, icons } = window.Dor;
+  const { t, ui, esc, money, href, qs, $, $$, art, card, artistById, productById, addToBag, LANG, icons, sizeOf, frameById } = window.Dor;
   const D = window.DOR;
   const p = productById(qs('id')) || D.products[0];
   const a = artistById(p.artist);
@@ -11,19 +11,34 @@ window.renderPage = function () {
   $('[data-crumbs]').innerHTML = `<a href="${href('index.html')}">${LANG === 'ro' ? 'Acasă' : 'Home'}</a><span aria-hidden="true">/</span>
     <a href="${href('shop.html?cat=' + p.type)}">${catLabel}</a><span aria-hidden="true">/</span><span>${esc(title)}</span>`;
 
-  let price = p.type === 'print' ? p.sizes[0].price : p.price;
-  let variant = p.type === 'print' ? p.sizes[0].label : p.type === 'limited' ? p.size : p.dims;
+  const ro = LANG === 'ro';
   const soldOut = p.type === 'object' && p.left === 0;
+  const canFrame = p.type !== 'object';
+  const state = {
+    size: p.type === 'print' ? (p.sizes.includes(p.defSize) ? p.defSize : p.sizes[0]) : p.sizeKey || null,
+    framed: false,
+    frame: p.frameRec || 'oak'
+  };
+  const basePrice = () => (p.type === 'print' ? sizeOf(state.size).price : p.price);
+  const framePrice = () => (state.framed && state.size ? sizeOf(state.size).frame : 0);
+  const total = () => basePrice() + framePrice();
+  const variantLabel = () => {
+    if (p.type === 'object') return p.dims;
+    const parts = [sizeOf(state.size).label];
+    parts.push(state.framed ? frameById(state.frame).name + (ro ? ' (ramă)' : ' frame') : (ro ? 'fără ramă' : 'unframed'));
+    return parts.join(' · ');
+  };
+  const recName = frameById(p.frameRec || 'oak').name;
 
   /* type-specific block */
   let typeBlock = '';
   if (p.type === 'print') {
     typeBlock = `<fieldset class="sizes"><legend class="label">${ui('size')}</legend>
-      ${p.sizes.map((s, i) => `<label class="size-pill"><input type="radio" name="size" value="${i}" ${i === 0 ? 'checked' : ''}><span>${s.label}</span><b>${money(s.price)}</b></label>`).join('')}
+      ${p.sizes.map((k) => { const z = sizeOf(k); return `<label class="size-pill"><input type="radio" name="size" value="${k}" ${k === state.size ? 'checked' : ''}><span>${z.label}${z.xl ? ' <em class="xl">XL</em>' : ''}</span><b>${money(z.price)}</b></label>`; }).join('')}
     </fieldset>`;
   } else if (p.type === 'limited') {
     typeBlock = `<div class="edition-box">
-      <div class="edition-top"><span class="stamp" style="font-size:20px">No. ${p.number} / ${p.edition}</span><span class="small muted">${p.size}</span></div>
+      <div class="edition-top"><span class="stamp" style="font-size:20px">No. ${p.number} / ${p.edition}</span><span class="small muted">${sizeOf(p.sizeKey).label}</span></div>
       <div class="meter" style="--v:${p.left / p.edition}" aria-hidden="true"><i></i></div>
       <p class="small"><b>${ui('edAvailable').replace('{l}', p.left).replace('{n}', p.edition)}</b> · ${ui('numberedSigned')}</p>
     </div>`;
@@ -35,12 +50,28 @@ window.renderPage = function () {
     </div>`;
   }
 
+  const frameBlock = canFrame ? `<fieldset class="frame-pick">
+      <legend class="label">${ro ? 'Ramă' : 'Frame'}</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="framed" value="0" checked><span>${ro ? 'Doar printul' : 'Print only'}</span></label>
+        <label><input type="radio" name="framed" value="1"><span>${ro ? 'Cu ramă DOR' : 'DOR frame'} <b data-frame-price>+${money(sizeOf(state.size).frame)}</b></span></label>
+      </div>
+      <div class="finishes" data-finishes hidden>
+        <div class="swatches" role="radiogroup" aria-label="${ro ? 'Finisaj' : 'Finish'}">
+          ${D.frames.map((f) => `<button type="button" class="swatch" role="radio" aria-checked="${f.id === state.frame}" data-frame="${f.id}" title="${f.name}" style="--c:${f.color}"><span class="sr-only">${f.name}</span></button>`).join('')}
+        </div>
+        <p class="small"><b data-frame-name>${frameById(state.frame).name}</b></p>
+        <p class="note xl-note" data-xl-note hidden>${ro ? 'Ramele XL se livrează [doar în UE, de confirmat după testul de transport].' : 'XL frames ship [within the EU only, to be confirmed after the shipping test].'}</p>
+      </div>
+      <p class="rec"><span class="rec-dot" style="--c:${frameById(p.frameRec || 'oak').color}"></span><span>${ro ? `${a.name.split(' ')[0]} recomandă <b>${recName}</b> pentru această lucrare.` : `${a.name.split(' ')[0]} recommends <b>${recName}</b> for this work.`}</span></p>
+    </fieldset>` : '';
+
   const buy = soldOut
     ? `<form class="notify" data-notify novalidate>
         <label class="label" for="notify-email">${ui('notifyObj')}</label>
         <div class="inline-form"><input id="notify-email" type="email" placeholder="${ui('emailPh')}" autocomplete="email"><button class="btn" type="submit">${LANG === 'ro' ? 'Anunță-mă' : 'Notify me'}</button></div>
       </form>`
-    : `<button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${money(price)}</span></span></button>`;
+    : `<button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${money(total())}</span></span></button>`;
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]
@@ -51,9 +82,9 @@ window.renderPage = function () {
   $('[data-product]').innerHTML = `
     <div class="gallery">
       <div class="stage" data-stage>
-        <div class="view view-art is-on" data-view="art"><div class="frame big">${art(p)}</div></div>
+        <div class="view view-art is-on" data-view="art"><div class="frame big r-${p.ratio || 'portrait'}" data-pframe>${art(p)}</div></div>
         <div class="view view-room" data-view="room" aria-hidden="true">
-          <div class="room"><div class="room-wall"></div><div class="room-art frame">${art(p)}</div><div class="room-bench"></div><div class="room-floor"></div></div>
+          <div class="room"><div class="room-wall"></div><div class="room-art frame r-${p.ratio || 'portrait'}" data-pframe>${art(p)}</div><div class="room-bench"></div><div class="room-floor"></div></div>
         </div>
       </div>
       <div class="thumbs" role="tablist" aria-label="${LANG === 'ro' ? 'Imagini' : 'Images'}">
@@ -64,8 +95,9 @@ window.renderPage = function () {
     <div class="buybox">
       <p class="muted">${by}</p>
       <h1 class="product-title">${esc(title)}</h1>
-      <p class="product-price"><span data-price-main>${money(price)}</span>${p.type === 'print' ? `<span class="muted small" data-variant>${variant}</span>` : ''}</p>
+      <p class="product-price"><span data-price-main>${money(total())}</span>${canFrame ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
       ${typeBlock}
+      ${frameBlock}
       <div data-buy>${buy}</div>
       <div class="story"><h2 class="h-small">${ui('story')}</h2><p>${esc(t(p.story))}</p></div>
       <div class="details">${details.map(([k, v], i) => `<details ${i === 0 ? 'open' : ''}><summary>${k}</summary><p>${esc(v)}</p></details>`).join('')}</div>
@@ -81,21 +113,28 @@ window.renderPage = function () {
     $$('[data-view]').forEach((v) => { const on = v.dataset.view === b.dataset.show; v.classList.toggle('is-on', on); v.setAttribute('aria-hidden', !on); });
   }));
 
-  /* size picker */
-  $$('input[name=size]').forEach((r) => r.addEventListener('change', () => {
-    const s = p.sizes[Number(r.value)];
-    price = s.price; variant = s.label;
-    $$('[data-price], [data-price-main]').forEach((el) => { el.textContent = money(price); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); });
-    const v = $('[data-variant]'); if (v) v.textContent = variant;
-    $('[data-buybar] [data-bar-variant]') && ($('[data-buybar] [data-bar-variant]').textContent = variant);
-  }));
+  /* size, frame on/off, finish: one refresh for price, labels and the framed preview */
+  function refresh() {
+    $$('[data-price], [data-price-main]').forEach((el) => { el.textContent = money(total()); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); });
+    $$('[data-variant], [data-bar-variant]').forEach((el) => (el.textContent = variantLabel()));
+    if (!canFrame) return;
+    $('[data-frame-price]').textContent = '+' + money(sizeOf(state.size).frame);
+    $('[data-finishes]').hidden = !state.framed;
+    $('[data-frame-name]').textContent = frameById(state.frame).name;
+    $('[data-xl-note]').hidden = !(state.framed && sizeOf(state.size).xl);
+    $$('[data-frame]').forEach((b) => b.setAttribute('aria-checked', b.dataset.frame === state.frame));
+    $$('[data-pframe]').forEach((f) => { f.classList.toggle('framed', state.framed); f.style.setProperty('--frame', frameById(state.frame).color); f.classList.toggle('light-frame', state.frame === 'ivory'); });
+  }
+  $$('input[name=size]').forEach((r) => r.addEventListener('change', () => { state.size = r.value; refresh(); }));
+  $$('input[name=framed]').forEach((r) => r.addEventListener('change', () => { state.framed = r.value === '1'; if (state.framed) state.frame = p.frameRec || state.frame; refresh(); }));
+  $$('[data-frame]').forEach((b) => b.addEventListener('click', () => { state.frame = b.dataset.frame; refresh(); }));
 
   /* add to bag (+ sticky bar on phones) */
   const bar = $('[data-buybar]');
   if (!soldOut) {
-    bar.innerHTML = `<div class="wrap buy-bar-inner"><span><b class="serif">${esc(title)}</b><br><span class="small muted"><span data-bar-variant>${variant}</span> · <span data-price>${money(price)}</span></span></span>
+    bar.innerHTML = `<div class="wrap buy-bar-inner"><span><b class="serif">${esc(title)}</b><br><span class="small muted"><span data-bar-variant>${variantLabel()}</span> · <span data-price>${money(total())}</span></span></span>
       <button class="btn" type="button" data-add-bar>${ui('addToBag')}</button></div>`;
-    const go = (btn) => addToBag(btn, p, variant, price);
+    const go = (btn) => addToBag(btn, p, variantLabel(), total());
     $('[data-add]').addEventListener('click', (e) => go(e.currentTarget));
     $('[data-add-bar]').addEventListener('click', (e) => go(e.currentTarget));
     const io = new IntersectionObserver(([en]) => {

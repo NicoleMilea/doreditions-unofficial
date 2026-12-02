@@ -21,7 +21,10 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const artistById = (id) => D.artists.find((a) => a.id === id);
   const productById = (id) => D.products.find((p) => p.id === id);
-  const fromPrice = (p) => (p.type === 'print' ? p.sizes[0].price : p.price);
+  const sizeOf = (key) => D.sizeCatalog[key];
+  const frameById = (id) => D.frames.find((f) => f.id === id);
+  const arOf = (p) => (p.ratio ? D.ratios[p.ratio].ar : '3 / 4');
+  const fromPrice = (p) => (p.type === 'print' ? Math.min(...p.sizes.map((k) => sizeOf(k).price)) : p.price);
 
   const icons = {
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
@@ -49,7 +52,7 @@
   </svg>`;
 
   /* Artwork with a skeleton; the delay is simulated so the loader can be judged in the prototype */
-  const art = (p, cls = '') => `<div class="art skeleton ${cls}"><img src="${p.img}" alt="${esc(t(p.title))}" loading="lazy" decoding="async"></div>`;
+  const art = (p, cls = '') => `<div class="art skeleton ${cls}" style="--ar:${arOf(p)}"><img src="${p.img}" alt="${esc(t(p.title))}" loading="lazy" decoding="async"></div>`;
   function hydrateArt(root = document) {
     $$('.art img', root).forEach((img) => {
       if (img.dataset.bound) return;
@@ -138,13 +141,15 @@
           <div><h4>Dor</h4><ul>
             <li><a href="${href('about.html')}">${ui('about')}</a></li>
             <li><a href="${href('artist.html')}">${ui('artists')}</a></li>
+            <li><a href="${href('for-artists.html')}">${ui('forArtists')}</a></li>
+            <li><a href="${href('trade.html')}">${ui('trade')}</a></li>
             <li><a href="${href('about.html#contact')}">${ui('contact')}</a></li></ul></div>
           <div><h4>${ui('help')}</h4><ul>
             <li><a href="${href('about.html#shipping')}">${ui('shipping')}</a></li>
             <li><a href="${href('about.html#returns')}">${ui('returns')}</a></li>
             <li><a href="https://www.instagram.com/doreditions/">Instagram</a></li></ul></div>
         </div>
-        <div class="wrap footer-bottom"><span>© 2026 Dor Editions · Cluj, România</span><span>${ui('footerNote')}</span></div>`;
+        <div class="wrap footer-bottom"><span>© 2026 Dor Editions · Cluj, România</span><span>${ui('footerNote')}</span><span class="behind">${ui('behind')} <a href="${href('studio.html')}">${ui('studio')}</a> · <a href="${href('curator.html')}">${ui('curator')}</a></span></div>`;
     }
 
     // Drawers live once per page
@@ -271,7 +276,7 @@
     if (ti?.dataset.en) document.title = ti.dataset[LANG];
   }
 
-  window.Dor = { LANG, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  window.Dor = { LANG, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();
@@ -282,3 +287,30 @@
     pageDoor();
   });
 })();
+
+/* Shared by the artist and trade forms: inline validation, spinner, success state */
+window.dorForm = function (form, successHtml) {
+  const { $$, LANG } = window.Dor;
+  const L = (en, r) => (LANG === 'ro' ? r : en);
+  const clear = (inp) => { const f = inp.closest('.field'); if (f) { f.classList.remove('error'); f.querySelector('.err').hidden = true; } };
+  $$('input[required]:not([type=checkbox])', form).forEach((inp) => inp.addEventListener('input', () => clear(inp)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let first = null;
+    $$('input[required]:not([type=checkbox])', form).forEach((inp) => {
+      const bad = !inp.value.trim() || (inp.type === 'email' && !inp.value.includes('@'));
+      const f = inp.closest('.field');
+      f.classList.toggle('error', bad); f.querySelector('.err').hidden = !bad;
+      inp.setAttribute('aria-invalid', bad);
+      if (bad && !first) first = inp;
+    });
+    const ok = form.querySelector('input[type=checkbox][required]');
+    const okErr = form.querySelector('[data-ok-err]');
+    if (ok && okErr) { okErr.hidden = ok.checked; if (!ok.checked && !first) first = ok; }
+    if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const btn = form.querySelector('[data-send]');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${L('Sending…', 'Se trimite…')}</span>`;
+    setTimeout(() => { form.innerHTML = successHtml(); }, 1300);
+  });
+};

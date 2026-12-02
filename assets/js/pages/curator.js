@@ -1,0 +1,318 @@
+/* Curator desk: add a new work and decide which sizes each print may be sold in.
+   Everything stays in memory: refresh and it is gone. */
+window.renderPage = function () {
+  const { $, $$, esc, t, money, href, card, hydrateArt, artistById, productById, sizeOf, frameById, LANG } = window.Dor;
+  const D = window.DOR;
+  const ro = LANG === 'ro';
+  const L = (en, r) => (ro ? r : en);
+  const root = $('[data-root]');
+
+  const ratioNames = { portrait: L('Portrait', 'Vertical'), square: L('Square', 'Pătrat'), landscape: L('Landscape', 'Orizontal') };
+  const ratioIdeal = { portrait: 3 / 4, square: 1, landscape: 4 / 3 };
+  const shapeIcon = (r) => { const [w, h] = r === 'portrait' ? [15, 20] : r === 'square' ? [18, 18] : [20, 15]; return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="${12 - w / 2}" y="${12 - h / 2}" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`; };
+
+  /* Opens on a worked example so every control has something to show */
+  const s = {
+    img: 'assets/art/sun.svg', px: { w: 8268, h: 8268 }, example: true, fileName: 'sun-over-the-plain.tif',
+    ratio: 'square', detected: 'square',
+    titleEn: 'Sun over the Plain', titleRo: 'Soare peste câmpie', artist: 'radu', type: 'print',
+    sizes: ['30x30', '50x50', '70x70'], def: '50x50', frame: 'oak', edition: 40, edPrice: 149, edSize: '50x50'
+  };
+  const added = [];
+
+  const dpiFor = (k) => { const z = sizeOf(k); return Math.round(Math.min(s.px.w / (z.w / 2.54), s.px.h / (z.h / 2.54))); };
+  const dpiBadge = (k) => {
+    const d = dpiFor(k);
+    const [cls, txt] = d >= 240 ? ['ok', L('Sharp', 'Clar')] : d >= 150 ? ['mid', L('Check proof', 'Verifică proba')] : ['bad', L('Too small', 'Prea mică')];
+    return `<span class="dpi ${cls}">${d} dpi · ${txt}</span>`;
+  };
+
+  function detect(w, h) {
+    const r = w / h;
+    return r < 0.9 ? 'portrait' : r <= 1.1 ? 'square' : 'landscape';
+  }
+
+  root.innerHTML = `
+    <section class="studio-top">
+      <div class="wrap studio-head">
+        <span class="studio-face cur"><svg viewBox="0 0 104 124" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122" fill="none" stroke="currentColor" stroke-width="5"/></svg></span>
+        <div>
+          <p class="kicker">${L('Curator desk', 'Birou curator')}</p>
+          <h1>${L('Add a new work', 'Adaugă o lucrare nouă')}</h1>
+          <p class="muted">${L('Upload the file, choose its shape, the sizes it may be sold in and the one it opens on.', 'Încarci fișierul, alegi forma, dimensiunile în care se poate vinde și pe cea cu care se deschide.')}</p>
+        </div>
+        <p class="placeholder-note studio-flag">${L('Prototype · nothing is saved', 'Prototip · nu se salvează nimic')}</p>
+      </div>
+    </section>
+
+    <section class="wrap cur-layout">
+      <form class="cur-form" novalidate data-form>
+        <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('Artwork file', 'Fișierul lucrării')}</h2>
+          <label class="drop big" for="art-file"><input id="art-file" type="file" accept="image/*">
+            <span class="drop-in"><span class="drop-thumb" data-thumb></span><span><b data-fname></b><span class="muted small" data-fmeta></span><span class="small link-like">${L('Choose another file or drop it here', 'Alege alt fișier sau trage-l aici')}</span></span></span>
+          </label>
+        </section>
+
+        <section class="step"><h2 class="h-small"><span class="step-n">2</span>${L('Shape', 'Forma')}</h2>
+          <div class="seg three" role="radiogroup" aria-label="${L('Shape', 'Forma')}">${Object.keys(ratioNames).map((r) => `<label><input type="radio" name="ratio" value="${r}"><span>${shapeIcon(r)}${ratioNames[r]} <em class="muted">${D.ratios[r].ar.replace(/ /g, '')}</em></span></label>`).join('')}</div>
+          <p class="small" data-ratio-note></p>
+        </section>
+
+        <section class="step"><h2 class="h-small"><span class="step-n">3</span>${L('Details', 'Detalii')}</h2>
+          <div class="form-grid">
+            <div class="field"><label for="t-en">${L('Title, English', 'Titlu, engleză')}</label><input id="t-en" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
+            <div class="field"><label for="t-ro">${L('Title, Romanian', 'Titlu, română')}</label><input id="t-ro" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
+            <div class="field"><label for="artist">${L('Artist', 'Artist')}</label><select id="artist">${D.artists.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+            <div class="field"><span class="label">${L('Sold as', 'Se vinde ca')}</span>
+              <div class="seg"><label><input type="radio" name="type" value="print"><span>${L('Print', 'Print')}</span></label><label><input type="radio" name="type" value="limited"><span>${L('Numbered edition', 'Ediție numerotată')}</span></label></div></div>
+          </div>
+        </section>
+
+        <section class="step" data-print-only><h2 class="h-small"><span class="step-n">4</span>${L('Sizes', 'Dimensiuni')}</h2>
+          <p class="muted small" style="margin:-4px 0 14px">${L('Tick the sizes this work looks good in. The default is the one the product page opens on.', 'Bifează dimensiunile în care lucrarea arată bine. Implicită e cea cu care se deschide pagina produsului.')}</p>
+          <div class="size-table" data-sizes></div>
+          <p class="err" data-size-err hidden>${L('Choose at least one size.', 'Alege cel puțin o dimensiune.')}</p>
+        </section>
+
+        <section class="step" data-limited-only hidden><h2 class="h-small"><span class="step-n">4</span>${L('Edition', 'Ediția')}</h2>
+          <div class="form-grid">
+            <div class="field"><label for="ed-n">${L('Edition size', 'Tiraj')}</label><input id="ed-n" type="text" inputmode="numeric"></div>
+            <div class="field"><label for="ed-p">${L('Price (€)', 'Preț (€)')}</label><input id="ed-p" type="text" inputmode="numeric"></div>
+            <div class="field full"><label for="ed-s">${L('Size', 'Dimensiune')}</label><select id="ed-s" data-ed-size></select></div>
+          </div>
+        </section>
+
+        <section class="step"><h2 class="h-small"><span class="step-n">5</span>${L('Recommended frame', 'Rama recomandată')}</h2>
+          <div class="swatches" role="radiogroup" aria-label="${L('Recommended frame', 'Rama recomandată')}">${D.frames.map((f) => `<button type="button" class="swatch" role="radio" data-frame="${f.id}" style="--c:${f.color}" aria-label="${f.name}" title="${f.name}"></button>`).join('')}</div>
+          <p class="small" style="margin-top:8px"><b data-frame-name></b></p>
+        </section>
+
+        <div class="cur-actions">
+          <button class="btn big" type="submit" data-publish>${L('Publish to the shop', 'Publică în magazin')}</button>
+          <button class="btn ghost big" type="button" data-reset>${L('Start again', 'De la capăt')}</button>
+        </div>
+      </form>
+
+      <aside class="cur-preview">
+        <p class="label">${L('Preview in the shop', 'Previzualizare în magazin')}</p>
+        <div class="grid prev-card" data-prev-card></div>
+        <div class="prev-product" data-prev-product></div>
+      </aside>
+    </section>
+
+    <section class="wrap section cur-catalogue">
+      <div class="section-head"><h2>${L('Sizes per print', 'Dimensiuni pe fiecare print')}</h2><p class="muted">${L('Switch a size on or off for any print already in the shop. ★ marks the default.', 'Activează sau dezactivează o dimensiune pentru orice print din magazin. ★ marchează dimensiunea implicită.')}</p></div>
+      <div class="table-scroll"><table class="dtable cat-table" data-catalogue></table></div>
+    </section>
+    <div style="height:clamp(32px,6vw,64px)"></div>`;
+
+  /* ---------- form wiring ---------- */
+  const f = {
+    file: $('#art-file'), tEn: $('#t-en'), tRo: $('#t-ro'), artist: $('#artist'),
+    edN: $('#ed-n'), edP: $('#ed-p'), edS: $('[data-ed-size]')
+  };
+
+  function fill() {
+    f.tEn.value = s.titleEn; f.tRo.value = s.titleRo; f.artist.value = s.artist;
+    f.edN.value = s.edition; f.edP.value = s.edPrice;
+    $$('input[name=ratio]').forEach((r) => (r.checked = r.value === s.ratio));
+    $$('input[name=type]').forEach((r) => (r.checked = r.value === s.type));
+  }
+
+  function drawSizes() {
+    const keys = D.ratios[s.ratio].sizes;
+    $('[data-sizes]').innerHTML = `<div class="st-head"><span>${L('Offer', 'Oferă')}</span><span>${L('Size', 'Dimensiune')}</span><span>${L('File quality', 'Calitatea fișierului')}</span><span>${L('Default', 'Implicită')}</span></div>` +
+      keys.map((k) => {
+        const z = sizeOf(k), on = s.sizes.includes(k);
+        return `<div class="st-row ${on ? '' : 'off'}">
+          <label class="check"><input type="checkbox" data-size="${k}" ${on ? 'checked' : ''}><span class="sr">${z.label}</span></label>
+          <span><b>${z.label}</b>${z.xl ? ' <em class="xl">XL</em>' : ''} <span class="muted">· ${money(z.price)}</span></span>
+          <span>${dpiBadge(k)}</span>
+          <label class="radio"><input type="radio" name="def" value="${k}" ${s.def === k ? 'checked' : ''} ${on ? '' : 'disabled'}><span class="sr">${L('Default', 'Implicită')}</span></label>
+        </div>`;
+      }).join('');
+    $$('[data-size]').forEach((c) => c.addEventListener('change', () => {
+      const k = c.dataset.size;
+      s.sizes = c.checked ? keys.filter((x) => x === k || s.sizes.includes(x)) : s.sizes.filter((x) => x !== k);
+      if (!s.sizes.includes(s.def)) s.def = s.sizes[0] || null;
+      if (c.checked && !s.def) s.def = k;
+      $('[data-size-err]').hidden = true;
+      drawSizes(); preview();
+    }));
+    $$('input[name=def]').forEach((r) => r.addEventListener('change', () => { s.def = r.value; preview(); }));
+    f.edS.innerHTML = keys.map((k) => `<option value="${k}" ${k === s.edSize ? 'selected' : ''}>${sizeOf(k).label}</option>`).join('');
+  }
+
+  function drawFile() {
+    $('[data-thumb]').style.cssText = `background-image:url("${s.img}");aspect-ratio:${s.px.w}/${s.px.h}`;
+    $('[data-fname]').textContent = s.fileName;
+    $('[data-fmeta]').textContent = `${s.px.w.toLocaleString()} × ${s.px.h.toLocaleString()} px` + (s.example ? L(' · example file', ' · fișier de exemplu') : '');
+    const note = $('[data-ratio-note]');
+    const real = s.px.w / s.px.h, ideal = ratioIdeal[s.ratio];
+    const off = Math.abs(real - ideal) / ideal;
+    if (s.ratio !== s.detected) {
+      note.className = 'small warn';
+      note.textContent = L(`The file looks ${ratioNames[s.detected].toLowerCase()}. As ${ratioNames[s.ratio].toLowerCase()} it would be cropped or need white margins.`, `Fișierul pare ${ratioNames[s.detected].toLowerCase()}. Ca ${ratioNames[s.ratio].toLowerCase()} ar trebui decupat sau completat cu margini albe.`);
+    } else if (off > 0.03) {
+      note.className = 'small warn';
+      note.textContent = L(`Detected from the file, but the proportions are ${real.toFixed(2)} instead of ${ideal.toFixed(2)}: expect a small crop or margin.`, `Detectată din fișier, dar proporția e ${real.toFixed(2)} în loc de ${ideal.toFixed(2)}: va fi nevoie de o mică decupare sau margine.`);
+    } else {
+      note.className = 'small ok-note';
+      note.textContent = L('Detected from the file.', 'Detectată din fișier.');
+    }
+  }
+
+  function drawFrame() {
+    $$('.cur-form .swatch').forEach((b) => b.setAttribute('aria-checked', b.dataset.frame === s.frame));
+    $('[data-frame-name]').textContent = frameById(s.frame).name;
+  }
+
+  function draftProduct() {
+    const limited = s.type === 'limited';
+    return {
+      id: 'draft', type: limited ? 'limited' : 'print', artist: s.artist, img: s.img, isNew: !limited,
+      title: { en: s.titleEn || L('Untitled', 'Fără titlu'), ro: s.titleRo || s.titleEn || 'Fără titlu' },
+      ratio: s.ratio, sizes: limited ? [s.edSize] : s.sizes.length ? s.sizes : [D.ratios[s.ratio].sizes[0]], defSize: s.def,
+      edition: Number(s.edition) || 0, left: Number(s.edition) || 0, price: Number(s.edPrice) || 0, frameRec: s.frame
+    };
+  }
+
+  function preview() {
+    const p = draftProduct();
+    const a = artistById(p.artist);
+    const neighbour = D.products.find((x) => x.type === 'print' && x.artist === p.artist && !x.id.startsWith('draft')) || D.products[0];
+    const tame = (h, cls) => h.replace('class="card reveal"', `class="card ${cls}"`).replace(/href="[^"]*"/, 'href="#" tabindex="-1" aria-hidden="true"');
+    $('[data-prev-card]').innerHTML = tame(card(p), '') + tame(card(neighbour), 'ghosted');
+    const fr = frameById(s.frame);
+    const pills = p.type === 'limited'
+      ? `<span class="pv-pill on">${sizeOf(s.edSize).label} · ${money(p.price)}</span><span class="muted small">${L(`Edition of ${p.edition}`, `Ediție de ${p.edition}`)}</span>`
+      : s.sizes.length ? s.sizes.map((k) => `<span class="pv-pill ${k === s.def ? 'on' : ''}">${sizeOf(k).label}${sizeOf(k).xl ? ' <em class="xl">XL</em>' : ''}</span>`).join('') : `<span class="muted small">${L('No sizes chosen yet', 'Nicio dimensiune aleasă')}</span>`;
+    $('[data-prev-product]').innerHTML = `
+      <p class="label">${L('Product page opens on', 'Pagina produsului se deschide pe')}</p>
+      <div class="pv-wall"><span class="pv-frame r-${s.ratio}" style="--frame:${fr.color}"><img src="${s.img}" alt=""></span></div>
+      <p class="serif pv-title">${esc(t(p.title))}</p>
+      <p class="muted small">${esc(a.name)}</p>
+      <div class="pv-pills">${pills}</div>
+      <p class="small rec"><span class="rec-dot" style="--c:${fr.color}"></span><span>${L(`${a.name.split(' ')[0]} recommends <b>${fr.name}</b>`, `${a.name.split(' ')[0]} recomandă <b>${fr.name}</b>`)}</span></p>`;
+    hydrateArt($('[data-prev-card]'));
+  }
+
+  function setType(v) {
+    s.type = v;
+    $('[data-print-only]').hidden = v !== 'print';
+    $('[data-limited-only]').hidden = v !== 'limited';
+    preview();
+  }
+
+  function loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        s.img = r.result; s.example = false; s.fileName = file.name;
+        s.px = { w: im.naturalWidth || 1, h: im.naturalHeight || 1 };
+        s.detected = s.ratio = detect(s.px.w, s.px.h);
+        const keys = D.ratios[s.ratio].sizes;
+        s.sizes = keys.filter((k) => dpiFor(k) >= 150);
+        if (!s.sizes.length) s.sizes = [keys[0]];
+        s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
+        s.edSize = s.def;
+        $$('input[name=ratio]').forEach((x) => (x.checked = x.value === s.ratio));
+        drawFile(); drawSizes(); preview();
+        window.Dor.toast(L(`Detected: ${ratioNames[s.ratio].toLowerCase()}, ${s.sizes.length} size(s) pre-selected`, `Detectat: ${ratioNames[s.ratio].toLowerCase()}, ${s.sizes.length} dimensiun${s.sizes.length === 1 ? 'e' : 'i'} preselectat${s.sizes.length === 1 ? 'ă' : 'e'}`));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  f.file.addEventListener('change', () => loadFile(f.file.files[0]));
+  const drop = $('.drop.big');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => loadFile(e.dataTransfer.files[0]));
+
+  $$('input[name=ratio]').forEach((r) => r.addEventListener('change', () => {
+    s.ratio = r.value;
+    const keys = D.ratios[s.ratio].sizes;
+    s.sizes = keys.filter((k) => dpiFor(k) >= 150);
+    if (!s.sizes.length) s.sizes = [keys[0]];
+    s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
+    s.edSize = s.def;
+    drawFile(); drawSizes(); preview();
+  }));
+  $$('input[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
+  f.tEn.addEventListener('input', () => { s.titleEn = f.tEn.value; preview(); });
+  f.tRo.addEventListener('input', () => { s.titleRo = f.tRo.value; preview(); });
+  f.artist.addEventListener('change', () => { s.artist = f.artist.value; preview(); });
+  f.edN.addEventListener('input', () => { s.edition = f.edN.value.replace(/\D/g, ''); preview(); });
+  f.edP.addEventListener('input', () => { s.edPrice = f.edP.value.replace(/\D/g, ''); preview(); });
+  f.edS.addEventListener('change', () => { s.edSize = f.edS.value; preview(); });
+  $$('.cur-form .swatch').forEach((b) => b.addEventListener('click', () => { s.frame = b.dataset.frame; drawFrame(); preview(); }));
+
+  $('[data-reset]').addEventListener('click', () => {
+    Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['30x30'], def: '30x30', frame: 'oak', type: 'print' });
+    s.img = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#EFEBE4"/></svg>');
+    fill(); setType('print'); drawFile(); drawSizes(); drawFrame(); preview();
+    $('[data-ratio-note]').textContent = L('Upload a file and the shape is detected for you.', 'Încarcă un fișier și forma se detectează singură.');
+    $('[data-ratio-note]').className = 'small muted';
+  });
+
+  $('[data-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let bad = null;
+    [f.tEn, f.tRo].forEach((inp) => {
+      const empty = !inp.value.trim();
+      const fl = inp.closest('.field'); fl.classList.toggle('error', empty); fl.querySelector('.err').hidden = !empty;
+      if (empty && !bad) bad = inp;
+    });
+    if (s.type === 'print' && !s.sizes.length) { $('[data-size-err]').hidden = false; bad = bad || $('[data-sizes] input'); }
+    if (bad) { bad.focus(); bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const btn = $('[data-publish]');
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${L('Publishing…', 'Se publică…')}</span>`;
+    setTimeout(() => {
+      const p = draftProduct();
+      p.id = 'draft-' + (added.length + 1);
+      p.style = 'painting';
+      D.products.push(p);
+      added.push(p);
+      btn.disabled = false; btn.innerHTML = label;
+      window.Dor.toast(L(`“${t(p.title)}” added to the shop (until you leave this page)`, `„${t(p.title)}” a fost adăugată în magazin (până părăsești pagina)`));
+      drawCatalogue();
+      $('[data-catalogue]').closest('section').scrollIntoView({ behavior: 'smooth' });
+    }, 1100);
+  });
+
+  /* ---------- sizes per existing print ---------- */
+  function drawCatalogue() {
+    const prints = D.products.filter((p) => p.type === 'print');
+    $('[data-catalogue]').innerHTML = `<thead><tr><th>${L('Print', 'Print')}</th><th>${L('Shape', 'Forma')}</th><th>${L('Sizes on sale', 'Dimensiuni de vânzare')}</th></tr></thead><tbody>` +
+      prints.map((p) => `<tr data-id="${p.id}">
+        <td><span class="work-cell"><span class="wthumb" style="--ar:${D.ratios[p.ratio].ar}"><img src="${p.img}" alt=""></span><span><b>${esc(t(p.title))}</b><span class="muted small">${esc(artistById(p.artist).name)}${p.id.startsWith('draft') ? ' · <span class="new-tag">' + L('just added', 'tocmai adăugată') + '</span>' : ''}</span></span></span></td>
+        <td><span class="shape">${shapeIcon(p.ratio)}${ratioNames[p.ratio]}</span></td>
+        <td><div class="size-chips">${D.ratios[p.ratio].sizes.map((k) => {
+          const on = p.sizes.includes(k), def = p.defSize === k;
+          return `<span class="sc"><button type="button" class="chip" aria-pressed="${on}" data-toggle="${k}">${sizeOf(k).label}${sizeOf(k).xl ? ' XL' : ''}</button><button type="button" class="star ${def ? 'on' : ''}" data-def="${k}" ${on ? '' : 'disabled'} aria-label="${L('Make default', 'Fă implicită')}: ${sizeOf(k).label}" aria-pressed="${def}">★</button></span>`;
+        }).join('')}</div></td></tr>`).join('') + '</tbody>';
+    $$('[data-catalogue] tr[data-id]').forEach((tr) => {
+      const p = D.products.find((x) => x.id === tr.dataset.id);
+      $$('[data-toggle]', tr).forEach((b) => b.addEventListener('click', () => {
+        const k = b.dataset.toggle;
+        if (p.sizes.includes(k)) {
+          if (p.sizes.length === 1) { window.Dor.toast(L('A print needs at least one size.', 'Un print are nevoie de cel puțin o dimensiune.')); return; }
+          p.sizes = p.sizes.filter((x) => x !== k);
+          if (p.defSize === k) p.defSize = p.sizes[0];
+        } else {
+          p.sizes = D.ratios[p.ratio].sizes.filter((x) => x === k || p.sizes.includes(x));
+        }
+        drawCatalogue();
+      }));
+      $$('[data-def]', tr).forEach((b) => b.addEventListener('click', () => { p.defSize = b.dataset.def; drawCatalogue(); }));
+    });
+  }
+
+  fill(); drawFile(); drawSizes(); drawFrame(); setType(s.type); drawCatalogue();
+};

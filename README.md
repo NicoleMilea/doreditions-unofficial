@@ -19,11 +19,27 @@ python3 -m http.server 8000
 | --- | --- | --- |
 | Home | `index.html` | Hero slider with three room scenes (prints, limited editions, objects), "dor" definition, new arrivals, limited editions, objects, artist of the month, newsletter |
 | Shop | `shop.html` | Category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
-| Product | `product.html?id=…` | One template for the three kinds: print (size picker), limited edition (edition counter), object (stock, sold-out notify form) |
+| Product | `product.html?id=…` | One template for the three kinds: print (only the sizes allowed for that print, XL marked; print only or DOR frame in six finishes, with the artist's recommended frame), limited edition (edition counter), object (stock, sold-out notify form) |
 | Artists | `artist.html`, `artist.html?id=…` | List of artists; each profile is editorial: a wide photo of the artist at home, intro, a quote, an "at home with" photo essay with a short Q&A, their works and more artists. Photos are illustrated placeholders for real photography |
 | About | `about.html` | Placeholder text, shipping, returns, contact |
+| For artists | `for-artists.html` | Why Dor, founding artists, how it works, rights in plain words, FAQ, application form with image upload. No payment percentages: terms are shared privately with each artist |
+| Trade | `trade.html` | Interiors, hotels, cafés, offices; what trade clients get; enquiry form |
+| Artist Studio | `studio.html` | Behind the login, seen only by the artist: pieces sold, earnings, next payment, progress to 250, sales per month, per work and size, countries, payments |
+| Curator desk | `curator.html` | Behind the login: upload a work, shape detected from the file (portrait 3:4, square 1:1, landscape 4:3), allowed sizes with a resolution check per size, default size, recommended frame, live shop preview; plus a table to switch sizes on or off for every print |
 | Bag | `cart.html` | Two sample lines, quantity, remove, shipping estimate by country and speed |
 | Checkout | `checkout.html` | Contact, address, delivery, payment placeholder, validation, confirmation |
+
+## Sizes, shapes and frames
+
+Each print has a shape (`ratio`) and the list of sizes it may be sold in (`sizes`), chosen per work; `defSize` is the size the product page opens on and `frameRec` the artist's recommended frame. The size catalogue lives in `assets/js/data.js`:
+
+| Shape | Sizes | Print | DOR frame |
+| --- | --- | --- | --- |
+| Portrait 3:4 | 30 × 40, 50 × 70, 70 × 100 (XL) | €49 / €79 / €119 | + same amount |
+| Square 1:1 | 30 × 30, 50 × 50, 70 × 70 (XL) | €45 / €69 / €99 | + same amount |
+| Landscape 4:3 | 40 × 30, 70 × 50, 100 × 70 (XL) | €49 / €79 / €119 | + same amount |
+
+Frames: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory. The curator desk flags a size as sharp at 240 dpi or more, "check proof" from 150 dpi, and too small below that.
 
 ## Language
 

@@ -8,6 +8,11 @@ window.DOR = {
     objects: { en: 'Objects', ro: 'Din atelier' },
     artists: { en: 'Artists', ro: 'Artiști' },
     about: { en: 'About', ro: 'Despre' },
+    forArtists: { en: 'For artists', ro: 'Pentru artiști' },
+    trade: { en: 'Trade', ro: 'Pentru profesioniști' },
+    studio: { en: 'Artist Studio', ro: 'Studio artist' },
+    curator: { en: 'Curator desk', ro: 'Birou curator' },
+    behind: { en: 'Prototype, behind the login:', ro: 'Prototip, în spatele autentificării:' },
     shop: { en: 'Shop', ro: 'Magazin' },
     all: { en: 'All', ro: 'Toate' },
     help: { en: 'Help', ro: 'Ajutor' },
@@ -46,7 +51,7 @@ window.DOR = {
     paper: { en: 'Paper and print', ro: 'Hârtie și tipar' },
     paperTxt: { en: '[Matte fine-art paper, 200 gsm, acid-free.] Printed to order in [Cluj].', ro: '[Hârtie mată, 200 g/m², fără acid.] Tipărit la comandă [la Cluj].' },
     frameQ: { en: 'Frame', ro: 'Ramă' },
-    frameTxt: { en: 'Ships unframed, sized to fit standard frames.', ro: 'Se livrează fără ramă, în formate pentru rame standard.' },
+    frameTxt: { en: 'Choose the print alone, or framed in a DOR frame: solid wood in six finishes, made by hand in [Cluj], with optical-quality acrylic that will not shatter in transit.', ro: 'Alegi doar printul sau printul înrămat într-o ramă DOR: lemn masiv în șase finisaje, lucrată de mână [la Cluj], cu acrilic de calitate optică, care nu se sparge la transport.' },
     deliveryQ: { en: 'Delivery', ro: 'Livrare' },
     deliveryTxt: { en: 'Shipped from Cluj in [3–7] working days, in a rigid tube, with a postcard telling the story of the work. Shipping is paid by the customer and shown at checkout.', ro: 'Trimis din Cluj în [3–7] zile lucrătoare, în tub rigid, cu o carte poștală cu povestea lucrării. Livrarea o plătește clientul și se vede la checkout.' },
     deliveryObj: { en: 'Packed with care for the long road and shipped from the workshop in [5–10] working days.', ro: 'Ambalat cu grijă pentru drum lung și trimis din atelier în [5–10] zile lucrătoare.' },
@@ -78,44 +83,57 @@ window.DOR = {
     { id: 'kitchen', type: 'print', artist: 'ana', isNew: true, img: 'assets/art/kitchen.svg', style: 'painting',
       title: { en: 'Sunday in the Kitchen', ro: 'Duminică în bucătărie' },
       story: { en: 'The red coffee pot, a pear and the checked tea towel: Sunday morning at grandma\'s, before the whole house wakes up. Painted from memory on an autumn afternoon.', ro: 'Ibricul roșu, o pară și ștergarul în carouri: așa arată dimineața de duminică la bunici, înainte să se trezească toată casa. Pictată din memorie, într-o după-amiază de toamnă.' },
-      sizes: [{ label: '30 × 40 cm', price: 29 }, { label: '50 × 70 cm', price: 49 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70', '70x100'], defSize: '50x70', frameRec: 'oak' },
     { id: 'firs', type: 'print', artist: 'mihai', isNew: true, img: 'assets/art/firs.svg', style: 'drawing',
       title: { en: 'Firs in the Mist', ro: 'Brazi în ceață' },
       story: { en: 'An October morning above Borșa, when the cloud sat lower than the path and only the tops of the firs came through.', ro: 'O dimineață de octombrie deasupra Borșei, când norul stătea mai jos decât poteca și se vedeau doar vârfurile brazilor.' },
-      sizes: [{ label: '30 × 40 cm', price: 29 }, { label: '50 × 70 cm', price: 49 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70', '70x100'], defSize: '50x70', frameRec: 'charcoal' },
     { id: 'plain', type: 'print', artist: 'radu', isNew: true, img: 'assets/art/plain.svg', style: 'painting',
       title: { en: 'The Plain in August', ro: 'Câmpie în august' },
       story: { en: 'Stubble, one tree and a sky that never ends. The hour after lunch, when even the dogs stay in the shade.', ro: 'Miriște, un copac și un cer care nu se mai termină. Ora de după prânz, când până și câinii stau la umbră.' },
-      sizes: [{ label: '30 × 40 cm', price: 29 }, { label: '50 × 70 cm', price: 49 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70'], defSize: '50x70', frameRec: 'oak' },
     { id: 'door', type: 'print', artist: 'ioana', img: 'assets/art/door.svg', style: 'drawing',
       title: { en: 'Grandmother\'s Door', ro: 'Ușa bunicii' },
       story: { en: 'The blue door with the carved sun, the one that only closed in winter.', ro: 'Ușa albastră cu soarele cioplit, cea care se închidea doar iarna.' },
-      sizes: [{ label: '30 × 40 cm', price: 32 }, { label: '50 × 70 cm', price: 52 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70', '70x100'], defSize: '50x70', frameRec: 'ivory' },
     { id: 'bread', type: 'print', artist: 'ana', img: 'assets/art/bread.svg', style: 'painting',
       title: { en: 'Warm Bread', ro: 'Pâine caldă' },
       story: { en: 'A loaf still too hot to cut, on the embroidered cloth that only comes out on feast days.', ro: 'O pâine încă prea fierbinte ca s-o tai, pe ștergarul cusut care iese doar de sărbători.' },
-      sizes: [{ label: '30 × 40 cm', price: 29 }, { label: '50 × 70 cm', price: 49 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70'], defSize: '30x40', frameRec: 'walnut' },
     { id: 'ridges', type: 'print', artist: 'mihai', img: 'assets/art/ridges.svg', style: 'drawing',
       title: { en: 'Ridges', ro: 'Creste' },
       story: { en: 'Five lines of mountains, one after another, the way they look from the last hut before the top.', ro: 'Cinci linii de munți, una după alta, cum se văd de la ultima cabană înainte de vârf.' },
-      sizes: [{ label: '30 × 40 cm', price: 29 }, { label: '50 × 70 cm', price: 49 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70', '70x100'], defSize: '70x100', frameRec: 'charcoal' },
     { id: 'pomegranates', type: 'print', artist: 'ioana', img: 'assets/art/pomegranates.svg', style: 'drawing',
       title: { en: 'Pomegranates', ro: 'Rodii' },
       story: { en: 'Two pomegranates under a gold sun, drawn in one sitting with a fine nib.', ro: 'Două rodii sub un soare de aur, desenate dintr-o singură așezare, cu peniță fină.' },
-      sizes: [{ label: '30 × 40 cm', price: 32 }, { label: '50 × 70 cm', price: 52 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70'], defSize: '30x40', frameRec: 'ivory' },
     { id: 'haystacks', type: 'print', artist: 'radu', img: 'assets/art/haystacks.svg', style: 'painting',
       title: { en: 'Haystacks', ro: 'Căpițe' },
       story: { en: 'Three haystacks at the end of the day, each with its pole, standing like a small family.', ro: 'Trei căpițe la capătul zilei, fiecare cu parul ei, stând ca o familie mică.' },
-      sizes: [{ label: '30 × 40 cm', price: 29 }, { label: '50 × 70 cm', price: 49 }] },
+      ratio: 'portrait', sizes: ['30x40', '50x70', '70x100'], defSize: '50x70', frameRec: 'oak' },
+
+    { id: 'sun', type: 'print', artist: 'radu', isNew: true, img: 'assets/art/sun.svg', style: 'painting',
+      title: { en: 'Field Sun', ro: 'Soare de câmpie' },
+      story: { en: 'The sun at five in the afternoon, the moment the whole plain turns the colour of bread crust.', ro: 'Soarele de la cinci după-amiaza, clipa în care toată câmpia se face de culoarea cojii de pâine.' },
+      ratio: 'square', sizes: ['30x30', '50x50', '70x70'], defSize: '50x50', frameRec: 'oak' },
+    { id: 'stitch', type: 'print', artist: 'ioana', img: 'assets/art/stitch.svg', style: 'drawing',
+      title: { en: 'Stitch', ro: 'Cusătură' },
+      story: { en: 'One motif from her grandmother\'s blouse, redrawn in ink, stitch by stitch.', ro: 'Un singur motiv de pe ia bunicii, redesenat în tuș, cusătură cu cusătură.' },
+      ratio: 'square', sizes: ['30x30', '50x50'], defSize: '30x30', frameRec: 'fir' },
+    { id: 'delta', type: 'print', artist: 'mihai', img: 'assets/art/delta.svg', style: 'drawing',
+      title: { en: 'The Delta at Dawn', ro: 'Delta în zori' },
+      story: { en: 'Reeds, a boat and the first light over the water, drawn on a trip far from his mountains.', ro: 'Stuf, o barcă și prima lumină peste apă, desenate într-o călătorie departe de munții lui.' },
+      ratio: 'landscape', sizes: ['40x30', '70x50', '100x70'], defSize: '70x50', frameRec: 'walnut' },
 
     { id: 'winter-window', type: 'limited', artist: 'ioana', img: 'assets/art/winter-window.svg', style: 'drawing',
       title: { en: 'Winter Window', ro: 'Fereastra de iarnă' },
       story: { en: 'The kitchen window on Christmas Eve, snow outside and the geraniums still flowering on the sill.', ro: 'Fereastra bucătăriei în Ajun, cu zăpadă afară și mușcatele încă înflorite pe pervaz.' },
-      edition: 40, left: 23, number: 17, price: 120, size: '50 × 70 cm' },
+      edition: 40, left: 23, number: 17, price: 149, ratio: 'portrait', sizeKey: '50x70', frameRec: 'charcoal' },
     { id: 'sheepfold', type: 'limited', artist: 'mihai', img: 'assets/art/sheepfold.svg', style: 'drawing',
       title: { en: 'The Sheepfold', ro: 'Stâna' },
       story: { en: 'The last sheepfold before the ridge, where the shepherd gave him cheese and would not take money.', ro: 'Ultima stână înainte de creastă, unde ciobanul i-a dat brânză și n-a vrut să ia bani.' },
-      edition: 30, left: 4, number: 26, price: 95, size: '40 × 50 cm' },
+      edition: 30, left: 4, number: 26, price: 129, ratio: 'portrait', sizeKey: '50x70', frameRec: 'walnut' },
 
     { id: 'mug', type: 'object', artist: 'ana', maker: { en: 'Lunca Workshop', ro: 'Atelierul Lunca' }, img: 'assets/art/mug.svg', style: 'ceramics',
       title: { en: 'Rooster Mug', ro: 'Cană cu cocoș' },
@@ -135,6 +153,32 @@ window.DOR = {
       price: 64, made: 6, left: 0,
       material: { en: 'Unglazed clay', ro: 'Lut nesmălțuit' }, dims: '28 × 14 cm',
       careTxt: { en: 'For dry flowers, or line it for water.', ro: 'Pentru flori uscate, sau cu un pahar în interior pentru apă.' } }
+  ],
+
+  /* Sizes by shape. Prices include VAT; frame price is per size. [Square and landscape prices to be confirmed.] */
+  sizeCatalog: {
+    '30x40': { label: '30 × 40 cm', w: 30, h: 40, price: 49, frame: 49 },
+    '50x70': { label: '50 × 70 cm', w: 50, h: 70, price: 79, frame: 79 },
+    '70x100': { label: '70 × 100 cm', w: 70, h: 100, price: 119, frame: 119, xl: true },
+    '30x30': { label: '30 × 30 cm', w: 30, h: 30, price: 45, frame: 45 },
+    '50x50': { label: '50 × 50 cm', w: 50, h: 50, price: 69, frame: 69 },
+    '70x70': { label: '70 × 70 cm', w: 70, h: 70, price: 99, frame: 99, xl: true },
+    '40x30': { label: '40 × 30 cm', w: 40, h: 30, price: 49, frame: 49 },
+    '70x50': { label: '70 × 50 cm', w: 70, h: 50, price: 79, frame: 79 },
+    '100x70': { label: '100 × 70 cm', w: 100, h: 70, price: 119, frame: 119, xl: true }
+  },
+  ratios: {
+    portrait: { label: { en: 'Portrait', ro: 'Vertical' }, ar: '3 / 4', sizes: ['30x40', '50x70', '70x100'] },
+    square: { label: { en: 'Square', ro: 'Pătrat' }, ar: '1 / 1', sizes: ['30x30', '50x50', '70x70'] },
+    landscape: { label: { en: 'Landscape', ro: 'Orizontal' }, ar: '4 / 3', sizes: ['40x30', '70x50', '100x70'] }
+  },
+  frames: [
+    { id: 'oak', name: 'Natural Oak', color: '#C9A77C' },
+    { id: 'walnut', name: 'Dark Walnut', color: '#5A3E2B' },
+    { id: 'charcoal', name: 'Charcoal', color: '#2B2622' },
+    { id: 'fir', name: 'Fir Green', color: '#2E4636' },
+    { id: 'pom', name: 'Pomegranate', color: '#8E2A2A' },
+    { id: 'ivory', name: 'Warm Ivory', color: '#EFE8DA' }
   ],
 
   /* Editorial content for artist pages. Photos are illustrated placeholders for real photos of artists at home and in the studio. */
@@ -206,8 +250,8 @@ window.DOR = {
 
   /* The bag page always starts with these two sample lines (no storage in the prototype). */
   cart: [
-    { id: 'kitchen', size: '50 × 70 cm', price: 49, qty: 1 },
-    { id: 'mug', size: null, price: 38, qty: 1 }
+    { id: 'kitchen', size: '50x70', frame: null, price: 79, qty: 1 },
+    { id: 'mug', size: null, frame: null, price: 38, qty: 1 }
   ],
 
   /* Sample shipping, estimate only. */

@@ -16,7 +16,7 @@ window.renderPage = function () {
       <a class="line-thumb frame" href="${href('product.html?id=' + p.id)}">${art(p)}</a>
       <div class="line-info">
         <a class="card-title" href="${href('product.html?id=' + p.id)}" style="text-decoration:none">${esc(t(p.title))}</a>
-        <span class="muted small">${l.size || esc(t(p.maker))}</span>
+        <span class="muted small">${l.size ? window.Dor.sizeOf(l.size).label : esc(t(p.maker))}</span>
         <div class="line-actions">
           <div class="stepper" role="group" aria-label="${ro ? 'Cantitate' : 'Quantity'}">
             <button type="button" data-dec aria-label="${ro ? 'Mai puțin' : 'Less'}" ${l.qty <= 1 ? 'disabled' : ''}>${icons.minus}</button>

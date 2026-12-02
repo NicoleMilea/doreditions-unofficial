@@ -25,7 +25,7 @@ window.renderPage = function () {
     return `<h2 class="h-small">${L('Your order', 'Comanda ta')}</h2>
       <ul class="mini-lines">${lines.map((l) => {
         const p = productById(l.id);
-        return `<li><span class="mini-thumb"><img src="${p.img}" alt=""></span><span><b class="serif">${esc(t(p.title))}</b><br><span class="small muted">${l.size || esc(t(p.maker))} · × ${l.qty}</span></span><span class="price">${money(l.price * l.qty)}</span></li>`;
+        return `<li><span class="mini-thumb"><img src="${p.img}" alt=""></span><span><b class="serif">${esc(t(p.title))}</b><br><span class="small muted">${l.size ? window.Dor.sizeOf(l.size).label : esc(t(p.maker))} · × ${l.qty}</span></span><span class="price">${money(l.price * l.qty)}</span></li>`;
       }).join('')}</ul>
       <dl class="sum">
         <div><dt>Subtotal</dt><dd>${money(sub)}</dd></div>
