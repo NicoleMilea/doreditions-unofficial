@@ -67,6 +67,6 @@ assets/
 | Earth | `#8A6A4F` | Object details |
 | Pomegranate | `#8E2A2A` | Edition stamp only |
 
-Type: Fraunces (logo, headings, edition numbers) and Inter (text), from Google Fonts.
+Type: Newsreader (headings, product titles, edition numbers), Inter (text) and Fraunces only inside the Dor logo, from Google Fonts.
 
 Values in [square brackets] still need confirming before launch (printing location, paper, delivery times, return terms, payment provider).

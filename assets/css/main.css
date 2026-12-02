@@ -16,7 +16,8 @@
   --earth: #8A6A4F;
   --pom: #8E2A2A;
 
-  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --logo: 'Fraunces', Georgia, serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --gutter: max(5vw, 16px);
