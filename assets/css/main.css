@@ -271,7 +271,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
   .hero { gap: 28px; padding-top: 32px; }
 }
 @media (max-width: 600px) {
-  .rail { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 14px) / 1.5); gap: 14px;
+  .rail, .grid.rail, .grid.three.rail, .ed-strip.rail { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 14px) / 1.5); gap: 14px;
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain;
     margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); padding-bottom: 6px; scrollbar-width: none; }
   .rail::-webkit-scrollbar { display: none; }
