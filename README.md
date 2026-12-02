@@ -20,7 +20,7 @@ python3 -m http.server 8000
 | Home | `index.html` | Hero slider with three room scenes (prints, limited editions, objects), "dor" definition, new arrivals, limited editions, objects, artist of the month, newsletter |
 | Shop | `shop.html` | Category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
 | Product | `product.html?id=…` | One template for the three kinds: print (size picker), limited edition (edition counter), object (stock, sold-out notify form) |
-| Artists | `artist.html`, `artist.html?id=…` | List of artists, and each artist's profile with works |
+| Artists | `artist.html`, `artist.html?id=…` | List of artists; each profile is editorial: a wide photo of the artist at home, intro, a quote, an "at home with" photo essay with a short Q&A, their works and more artists. Photos are illustrated placeholders for real photography |
 | About | `about.html` | Placeholder text, shipping, returns, contact |
 | Bag | `cart.html` | Two sample lines, quantity, remove, shipping estimate by country and speed |
 | Checkout | `checkout.html` | Contact, address, delivery, payment placeholder, validation, confirmation |

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#A27A52"/>
+  <g stroke="#8E6A46" stroke-width="3" opacity=".6"><path d="M0 120h800M0 300h800M0 520h800M0 760h800"/></g>
+  <rect x="150" y="190" width="460" height="600" fill="#FBF8F2" transform="rotate(-4 380 490)"/>
+  <g transform="rotate(-4 380 490)">
+    <path d="M220 640c40-60 100-80 160-60s120 0 160-40v150H220Z" fill="#C8B98A" opacity=".8"/>
+    <circle cx="470" cy="330" r="46" fill="#D9B35A" opacity=".85"/>
+    <path d="M220 560c60-40 120-50 180-30" stroke="#5F7480" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <!-- paint pans -->
+  <g>
+    <rect x="560" y="60" width="200" height="90" rx="10" fill="#F4EEE3"/>
+    <g><circle cx="600" cy="105" r="18" fill="#B23A30"/><circle cx="645" cy="105" r="18" fill="#2F4BA0"/><circle cx="690" cy="105" r="18" fill="#C9A23C"/><circle cx="735" cy="105" r="16" fill="#2E4636"/></g>
+  </g>
+  <rect x="60" y="820" width="90" height="120" rx="8" fill="#DDE6F3" opacity=".9"/><rect x="60" y="860" width="90" height="80" fill="#9FB4D8" opacity=".7"/>
+  <!-- hand with brush -->
+  <path d="M520 600l170 260" stroke="#2B2622" stroke-width="12" stroke-linecap="round"/>
+  <path d="M512 590l-14-22 20-8 12 20Z" fill="#5F7480"/>
+  <path d="M600 720c30-20 74-14 96 14l60 90c14 24 4 52-22 60l-110 32c-30 8-56-12-58-42l-6-104c0-20 14-40 40-50Z" fill="#D7A983"/>
+  <path d="M600 720c-20-30-24-54-8-64 14-8 30 4 44 30" fill="#D7A983"/>
+  <path d="M560 880h240v120H560Z" fill="#B5443A"/>
+  <!-- other hand steadying paper -->
+  <path d="M90 420c40-10 80 0 104 24l30 32c12 14 6 34-12 38l-90 20c-30 6-52-12-54-38-2-34 0-68 22-76Z" fill="#D7A983"/>
+  <path d="M0 440h96v110H0Z" fill="#B5443A"/>
+</svg>

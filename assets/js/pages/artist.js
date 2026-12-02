@@ -24,20 +24,53 @@ window.renderPage = function () {
   }
 
   document.title = `${a.name} · Dor Editions`;
+  const st = D.artistStories[a.id];
   const works = D.products.filter((p) => p.artist === a.id && p.type !== 'object');
+  const others = D.artists.filter((x) => x.id !== a.id);
+  const first = a.name.split(' ')[0];
+  const ro = LANG === 'ro';
+  const photo = (src, cap, cls = '') => `<figure class="photo ${cls}"><div class="photo-img"><img src="${src}" alt="${esc(t(cap))}" loading="lazy"></div><figcaption>${esc(t(cap))}</figcaption></figure>`;
+
   main.innerHTML = `
     <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${href('index.html')}">${home}</a><span aria-hidden="true">/</span><a href="${href('artist.html')}">${artistsLabel}</a><span aria-hidden="true">/</span><span>${a.name}</span></nav></div>
-    <section class="wrap artist-hero">
-      <div class="arch-portrait"><img src="${a.portrait}" alt="" width="320" height="400"></div>
-      <div style="display:grid;gap:18px;align-content:center">
-        <span class="muted">${t(a.place)}</span>
-        <h1>${a.name}</h1>
-        <p class="lede">${esc(t(a.bio))}</p>
-        <p class="small muted">${LANG === 'ro' ? 'Artist și text de probă, pentru prototip.' : 'Sample artist and text, for the prototype.'}</p>
+
+    <section class="wrap a-hero">
+      ${photo('assets/art/photo-home.svg', st.captions.home, 'wide')}
+      <div class="a-intro">
+        <div class="a-name"><span class="muted">${t(a.place)}</span><h1>${a.name}</h1></div>
+        <div class="a-bio">
+          <p class="lede">${esc(t(a.bio))}</p>
+          <a class="link-arrow" href="#work">${ro ? `Vezi lucrările (${works.length})` : `See the work (${works.length})`}</a>
+        </div>
+      </div>
+      <p class="photo-note">${ro ? 'Fotografiile sunt ilustrații de probă. Aici vor fi fotografii reale cu artiștii acasă și în atelier.' : 'Photos are sample illustrations. Real photos of the artists at home and in their studios go here.'}</p>
+    </section>
+
+    <section class="wrap a-quote reveal">
+      <blockquote><p>${esc(t(st.quote))}</p><footer>${a.name}</footer></blockquote>
+    </section>
+
+    <section class="wrap a-essay" aria-label="${ro ? `Acasă la ${first}` : `At home with ${first}`}">
+      <h2 class="essay-h">${ro ? `Acasă la ${first}` : `At home with ${first}`}</h2>
+      <div class="essay-grid">
+        ${photo('assets/art/photo-hands.svg', st.captions.hands, 'tall reveal')}
+        ${photo(a.portrait, st.captions.studio, 'portrait reveal')}
+        <div class="qa reveal">
+          ${st.qa.map((x) => `<div><h3>${esc(t(x.q))}</h3><p>${esc(t(x.a))}</p></div>`).join('')}
+        </div>
+        ${photo('assets/art/photo-wall.svg', st.captions.wall, 'portrait reveal')}
       </div>
     </section>
-    <section class="section wrap" style="padding-top:0">
-      <div class="section-head"><h2>${LANG === 'ro' ? 'Lucrări' : 'Work'}</h2><span class="muted small">${works.length} ${LANG === 'ro' ? 'lucrări' : 'works'}</span></div>
+
+    <section class="section wrap" id="work">
+      <div class="section-head"><h2>${ro ? `Lucrări de ${a.name}` : `${first}'s work`}</h2><span class="muted small">${works.length} ${ro ? 'lucrări' : 'works'}</span></div>
       <div class="grid rail">${works.map(card).join('')}</div>
+    </section>
+
+    <section class="section wrap" style="padding-top:0">
+      <div class="section-head"><h2>${ro ? 'Alți artiști' : 'More artists'}</h2><a class="link-arrow" href="${href('artist.html')}">${ro ? 'Toți artiștii' : 'All artists'}</a></div>
+      <div class="grid three rail">${others.map((x) => `<a class="artist-tile reveal" href="${href('artist.html?id=' + x.id)}">
+        <span class="arch-portrait small"><img src="${x.portrait}" alt=""></span>
+        <span class="card-title">${x.name}</span><span class="muted small">${t(x.place)}</span></a>`).join('')}</div>
     </section>`;
 };

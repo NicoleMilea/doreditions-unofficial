@@ -137,6 +137,66 @@ window.DOR = {
       careTxt: { en: 'For dry flowers, or line it for water.', ro: 'Pentru flori uscate, sau cu un pahar în interior pentru apă.' } }
   ],
 
+  /* Editorial content for artist pages. Photos are illustrated placeholders for real photos of artists at home and in the studio. */
+  artistStories: {
+    ana: {
+      quote: { en: 'I paint the things that were always on the table, so I don\'t forget them.', ro: 'Pictez lucrurile care au stat mereu pe masă, ca să nu le uit.' },
+      captions: {
+        home: { en: 'Ana at home in Cluj, under three of her own prints.', ro: 'Ana acasă, în Cluj, sub trei dintre printurile ei.' },
+        hands: { en: 'Gouache on paper, one layer a day.', ro: 'Guașă pe hârtie, câte un strat pe zi.' },
+        studio: { en: 'The studio above the bakery.', ro: 'Atelierul de deasupra brutăriei.' },
+        wall: { en: 'Her own wall: work by friends, and one of her first paintings.', ro: 'Peretele ei: lucrări de la prieteni și una dintre primele ei picturi.' }
+      },
+      qa: [
+        { q: { en: 'Where does a painting start?', ro: 'De unde începe o pictură?' }, a: { en: 'With a smell, usually. Bread, coffee, wet wool. Then I look for the object that holds it.', ro: 'De obicei, de la un miros. Pâine, cafea, lână udă. Apoi caut obiectul care îl păstrează.' } },
+        { q: { en: 'What is on your own walls?', ro: 'Ce ai pe pereții tăi?' }, a: { en: 'Prints by friends, my grandmother\'s embroidered towel and a calendar from 1994.', ro: 'Printuri de la prieteni, ștergarul cusut al bunicii și un calendar din 1994.' } },
+        { q: { en: 'What does dor mean to you?', ro: 'Ce înseamnă dorul pentru tine?' }, a: { en: 'A kitchen I can\'t go back to, that I can still paint.', ro: 'O bucătărie în care nu mă mai pot întoarce, dar pe care încă o pot picta.' } }
+      ]
+    },
+    mihai: {
+      quote: { en: 'The mountain changes every week. The drawing is how I keep up.', ro: 'Muntele se schimbă în fiecare săptămână. Desenul e felul meu de a ține pasul.' },
+      captions: {
+        home: { en: 'Mihai at home in Maramureș, after a long walk.', ro: 'Mihai acasă, în Maramureș, după o tură lungă.' },
+        hands: { en: 'Ink, a fine nib and a lot of patience.', ro: 'Tuș, peniță fină și multă răbdare.' },
+        studio: { en: 'The window he draws the ridges from.', ro: 'Fereastra din care desenează crestele.' },
+        wall: { en: 'Maps, sketches and two prints by Radu.', ro: 'Hărți, schițe și două printuri de la Radu.' }
+      },
+      qa: [
+        { q: { en: 'Do you draw outside?', ro: 'Desenezi afară?' }, a: { en: 'Only small notes. The real drawing happens at home, from memory, when the legs are tired.', ro: 'Doar notițe mici. Desenul adevărat se face acasă, din memorie, când picioarele sunt obosite.' } },
+        { q: { en: 'Why ink?', ro: 'De ce tuș?' }, a: { en: 'It does not forgive. Like the weather up there.', ro: 'Nu iartă. Ca vremea de acolo, de sus.' } },
+        { q: { en: 'What does dor mean to you?', ro: 'Ce înseamnă dorul pentru tine?' }, a: { en: 'The ridge I can see from the window on a clear day.', ro: 'Creasta pe care o văd de la fereastră într-o zi senină.' } }
+      ]
+    },
+    radu: {
+      quote: { en: 'On the plain the sky does most of the work. I just paint the bottom edge.', ro: 'La câmpie, cerul face aproape toată treaba. Eu doar pictez marginea de jos.' },
+      captions: {
+        home: { en: 'Radu at home, where the window faces the field.', ro: 'Radu acasă, unde fereastra dă spre câmp.' },
+        hands: { en: 'Broad strokes of gouache, mixed on an old plate.', ro: 'Tușe largi de guașă, amestecate pe o farfurie veche.' },
+        studio: { en: 'The easel by the window, at the hour after lunch.', ro: 'Șevaletul de lângă fereastră, la ora de după prânz.' },
+        wall: { en: 'His wall: harvest photos and his father\'s scythe.', ro: 'Peretele lui: fotografii de la seceriș și coasa tatălui său.' }
+      },
+      qa: [
+        { q: { en: 'What do you look for in a field?', ro: 'Ce cauți la un câmp?' }, a: { en: 'The one thing that stands up: a tree, a haystack, a person walking home.', ro: 'Singurul lucru care stă în picioare: un copac, o căpiță, un om care merge spre casă.' } },
+        { q: { en: 'Your favourite month?', ro: 'Luna ta preferată?' }, a: { en: 'August. Everything is gold and nobody is in a hurry.', ro: 'August. Totul e auriu și nimeni nu se grăbește.' } },
+        { q: { en: 'What does dor mean to you?', ro: 'Ce înseamnă dorul pentru tine?' }, a: { en: 'Heat, dust and the sound of the evening train.', ro: 'Arșiță, praf și sunetul trenului de seară.' } }
+      ]
+    },
+    ioana: {
+      quote: { en: 'A door is the first thing a house says to you.', ro: 'Ușa e primul lucru pe care ți-l spune o casă.' },
+      captions: {
+        home: { en: 'Ioana at home in Bucharest, between two of her doors.', ro: 'Ioana acasă, în București, între două dintre ușile ei.' },
+        hands: { en: 'Leaf gold, laid down with a soft brush.', ro: 'Foiță de aur, așezată cu o pensulă moale.' },
+        studio: { en: 'The blue window she has drawn more than any other.', ro: 'Fereastra albastră pe care a desenat-o mai mult decât oricare alta.' },
+        wall: { en: 'Pomegranates from the market and drawings drying on the wall.', ro: 'Rodii de la piață și desene puse la uscat pe perete.' }
+      },
+      qa: [
+        { q: { en: 'Why doors and windows?', ro: 'De ce uși și ferestre?' }, a: { en: 'They are where inside meets outside. That is where most stories happen.', ro: 'Acolo se întâlnește înăuntrul cu afara. Acolo se întâmplă cele mai multe povești.' } },
+        { q: { en: 'Where does the gold come from?', ro: 'De unde vine auriul?' }, a: { en: 'From church icons I stared at as a child, during very long services.', ro: 'Din icoanele la care mă uitam în copilărie, la slujbe foarte lungi.' } },
+        { q: { en: 'What does dor mean to you?', ro: 'Ce înseamnă dorul pentru tine?' }, a: { en: 'My grandmother\'s blue door, which is now someone else\'s.', ro: 'Ușa albastră a bunicii, care acum e a altcuiva.' } }
+      ]
+    }
+  },
+
   styles: {
     painting: { en: 'Painting', ro: 'Pictură' },
     drawing: { en: 'Drawing', ro: 'Desen' },
