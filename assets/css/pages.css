@@ -28,14 +28,15 @@
 .vcar .slides { display: flex; flex-direction: column; height: 100%; overflow: visible; scroll-snap-type: none; transition: transform .9s var(--ease); will-change: transform; }
 .vcar .slide { flex: 0 0 100%; height: 100%; min-height: 0; display: grid; align-items: center; }
 .vcar .scene { position: absolute; inset: 0; height: auto; }
-.vcar .scene-art { width: min(40%, 520px, 82vh); right: 9%; bottom: 8%; }
+/* the picture lines up with the right edge of a centred column, the copy with its left edge */
+.vcar .scene-art { width: min(40%, 520px, 82vh); right: max(6%, calc((100% - var(--inner)) / 2 + 40px)); bottom: 8%; }
 .vcar .hang { margin-bottom: 96px; }
 .vcar .hang:has(+ .bench) { margin-bottom: 72px; }
 .vcar .scene-art.objects { bottom: 34%; }
-.vcar .slide-copy { padding-inline: var(--gutter); }
+.vcar .slide-copy { max-width: none; padding-inline: max(var(--gutter), calc((100% - var(--inner)) / 2 + var(--gutter))) var(--gutter); }
 .vcar .copy-card { padding-block: 0; }
 .js .vcar .slide:not(.active) .scene-art { transform: translateY(28px); }
-.vcar-ctrl { position: absolute; right: calc(var(--gutter) - 8px); top: 50%; transform: translateY(-50%); z-index: 3; display: grid; justify-items: center; gap: 6px; }
+.vcar-ctrl { position: absolute; right: max(calc(var(--gutter) - 8px), calc((100% - var(--inner)) / 2 - 56px)); top: 50%; transform: translateY(-50%); z-index: 3; display: grid; justify-items: center; gap: 6px; }
 .vcar-ctrl > button { width: 40px; height: 40px; border: 0; background: none; padding: 0; color: var(--ink); display: grid; place-items: center; }
 .vcar-ctrl > button svg { transition: transform .25s var(--ease); }
 .vcar-ctrl > button:hover svg { transform: scale(1.25); }

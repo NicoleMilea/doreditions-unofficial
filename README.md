@@ -1,6 +1,6 @@
 # Dor Editions — prototype
 
-A static HTML, CSS and JavaScript prototype of doreditions.com, used as the visual and interaction reference for the real platform. Desktop and mobile share the same responsive code. On desktop the content runs the full width of the window.
+A static HTML, CSS and JavaScript prototype of doreditions.com, used as the visual and interaction reference for the real platform. Desktop and mobile share the same responsive code. On desktop the content runs the full width of the window up to 1680 px; on wider screens it is centred. Bands that pair text with a picture (the "dor" definition, the carousel, artist of the month, newsletter) keep their content in a centred 1240 px column, so text and picture stay close on any screen, while their backgrounds run edge to edge.
 
 Everything in it is sample content: artists, artworks (drawn as SVG placeholders), prices, stock and shipping rates. There is no backend, no database and no browser storage.
 
