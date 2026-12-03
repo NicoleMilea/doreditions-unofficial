@@ -376,8 +376,12 @@
         prev.disabled = rail.scrollLeft <= 2;
         next.disabled = rail.scrollLeft >= max - 2;
       };
-      // one press moves by a full view of cards
-      const step = (dir) => rail.scrollBy({ left: dir * (rail.clientWidth + parseFloat(getComputedStyle(rail).columnGap || 0)), behavior: 'smooth' });
+      // one press moves by the cards that are fully in view (the half-visible one becomes the first)
+      const step = (dir) => {
+        const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+        const w = (rail.firstElementChild?.getBoundingClientRect().width || rail.clientWidth) + gap;
+        rail.scrollBy({ left: dir * Math.max(1, Math.floor((rail.clientWidth + gap) / w)) * w, behavior: 'smooth' });
+      };
       prev.addEventListener('click', () => step(-1));
       next.addEventListener('click', () => step(1));
       rail.addEventListener('scroll', update, { passive: true });
