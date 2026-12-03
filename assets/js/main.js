@@ -328,13 +328,14 @@
     const veil = document.createElement('div');
     veil.className = 'door-veil';
     veil.innerHTML = '<svg viewBox="0 0 104 124" aria-hidden="true"><path pathLength="100" d="M4 122V52A48 48 0 0 1 100 52V122"/></svg>';
-    // arriving from another Dor page: the arch was just drawn there, so continue from drawn instead of drawing it twice
-    try { if (document.referrer && new URL(document.referrer).origin === location.origin) veil.classList.add('cont'); } catch (e) { /* no referrer */ }
+    // arriving from another Dor page (the tab's name is set just before leaving): the arch was just drawn
+    // there, so continue from drawn instead of drawing it a second time
+    if (window.name === 'dor-door') { veil.classList.add('cont'); window.name = ''; }
     document.body.appendChild(veil);
     const open = () => veil.classList.add('gone');
     (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(open, 320));
     setTimeout(open, 1200);
-    addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('leaving'); veil.classList.add('gone'); } });
+    addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('leaving'); veil.classList.add('gone'); window.name = ''; } });
 
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]');
@@ -346,7 +347,8 @@
       e.preventDefault();
       veil.classList.remove('gone', 'cont'); veil.classList.add('leaving');
       const path = veil.querySelector('path'); path.style.animation = 'none'; void path.offsetWidth; path.style.animation = '';
-      setTimeout(() => { location.href = a.href; }, 300);
+      window.name = 'dor-door';
+      setTimeout(() => { location.href = a.href; }, 360);
     });
   }
 

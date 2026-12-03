@@ -128,21 +128,16 @@ p { margin: 0; }
 /* Page transition: the door opens */
 .door-veil { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; pointer-events: none; opacity: 1; transition: opacity .45s var(--ease) .15s; }
 .door-veil svg { width: 72px; height: auto; }
-/* Loader: the arch draws left to right, holds, then un-draws right to left (as if leaving), and draws
-   again, for as long as the page is still loading. Coming from another Dor page it starts already drawn,
-   so a quick page change shows a single drawing, never two in a row. */
-.door-veil path { stroke: var(--fir); stroke-width: 3; fill: none; stroke-dasharray: 100; stroke-dashoffset: 100; animation: doorloop 2s linear infinite; }
-.door-veil.cont path { animation-delay: -.64s; }
+/* Loader: the arch draws left to right; while the page is still loading the same animation plays in
+   reverse (un-drawing right to left, as if leaving), then forward again, and so on. Coming from another
+   Dor page it starts already drawn, so a page change never shows two drawings in a row. */
+.door-veil path { stroke: var(--fir); stroke-width: 3; fill: none; stroke-dasharray: 100; stroke-dashoffset: 100; animation: doorline .9s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
+.door-veil.cont path { animation-delay: -.9s; }
 .door-veil.gone { opacity: 0; }
 .door-veil.leaving { opacity: 1; transition: opacity .25s var(--ease); }
 .door-veil.leaving path { animation: draw .35s var(--ease) forwards; }
-@keyframes doorloop {
-  0% { stroke-dashoffset: 100; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-  32% { stroke-dashoffset: 0; }
-  52% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-  84% { stroke-dashoffset: 100; }
-  100% { stroke-dashoffset: 100; }
-}
+/* forward: draws left to right, then rests drawn; backward (alternate): rests, then un-draws right to left */
+@keyframes doorline { 0% { stroke-dashoffset: 100; } 80%, 100% { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .door-veil path { animation: none; stroke-dashoffset: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
