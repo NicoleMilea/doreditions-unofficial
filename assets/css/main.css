@@ -20,8 +20,8 @@
   --logo: 'Fraunces', Georgia, serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --gutter: max(5vw, 16px);
-  --max: 1280px;
+  --gutter: clamp(16px, 3vw, 48px);
+  --max: none;
   --radius: 4px;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --header-h: 132px;

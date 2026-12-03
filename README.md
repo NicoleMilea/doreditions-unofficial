@@ -1,6 +1,6 @@
 # Dor Editions — prototype
 
-A static HTML, CSS and JavaScript prototype of doreditions.com, used as the visual and interaction reference for the real platform. Desktop and mobile share the same responsive code.
+A static HTML, CSS and JavaScript prototype of doreditions.com, used as the visual and interaction reference for the real platform. Desktop and mobile share the same responsive code. On desktop the content runs the full width of the window.
 
 Everything in it is sample content: artists, artworks (drawn as SVG placeholders), prices, stock and shipping rates. There is no backend, no database and no browser storage.
 
@@ -17,7 +17,7 @@ python3 -m http.server 8000
 
 | Page | File | Notes |
 | --- | --- | --- |
-| Home | `index.html` | Hero slider with three room scenes (prints, limited editions, objects), "dor" definition, new arrivals, limited editions, objects, artist of the month, newsletter |
+| Home | `index.html` | Static hero in three columns (GIF, message, room scene; stacked on phones), "dor" definition, carousel with limited editions and objects (text sits on the image), new arrivals, limited editions, objects, artist of the month, newsletter |
 | Shop | `shop.html` | Category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
 | Product | `product.html?id=…` | One template for the three kinds: print (only the sizes allowed for that print, XL marked; print only or DOR frame in six finishes, with the artist's recommended frame), limited edition (edition counter), object (stock, sold-out notify form) |
 | Artists | `artist.html`, `artist.html?id=…` | List of artists; each profile is editorial: a wide photo of the artist at home, intro, a quote, an "at home with" photo essay with a short Q&A, their works and more artists. Photos are illustrated placeholders for real photography |
@@ -47,7 +47,8 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 
 ## Motion and loading states
 
-- Hero slider, Netflix-style and endless: it always moves forward (after the last slide comes the first, still moving right), on its own every 10 s; arrows appear in the left and right edges on hover (desktop only); phones swipe; arrow keys work; slim indicators show the current slide; any manual move restarts the count.
+- Home hero: static; the three columns fade up on load. The door GIF (`assets/art/hero-door.gif`) is a placeholder for a real loop, for example an artist at work; on the real site a short muted video (MP4/WebM) is lighter than a GIF.
+- Home carousel (limited editions, objects), endless: it always moves forward, every 2 s, and pauses while the mouse is over it; arrows in the edges on hover (desktop only); phones swipe; arrow keys work; slim indicators show the current slide.
 - Phone rails: below 600 px, the home sections, related products and an artist's works become swipeable rails showing one card and half of the next.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.

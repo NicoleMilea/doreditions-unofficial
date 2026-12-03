@@ -1,17 +1,16 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Hero slider, Netflix-style and endless: it always moves forward (3 → 1 continues to the right).
+/* Body carousel (limited editions, objects), endless: it always moves forward (last → first continues to the right).
    A copy of the last slide sits before the first and a copy of the first after the last; when the track
-   lands on a copy it jumps, without animation, to the real slide it copies. Every 10 s on its own;
-   arrows in the edges on hover; phones swipe. Any manual move restarts the count. */
-function heroSlider() {
+   lands on a copy it jumps, without animation, to the real slide it copies. Moves on its own every
+   data-interval ms (2 s), pauses while the pointer is over it; arrows in the edges on hover; phones swipe. */
+function heroSlider(root) {
   const { $, $$ } = window.Dor;
-  const root = $('.hero-slider');
   const track = $('[data-slides]', root);
   const real = $$('.slide', track);
   const n = real.length;
   const dotsEl = $('[data-dots]', root);
-  const DUR = 10000;
+  const DUR = Number(root.dataset.interval) || 10000;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const copy = (el) => {
@@ -78,6 +77,8 @@ function heroSlider() {
   });
   root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { paused = true; restart(); } });
   root.addEventListener('focusout', () => { paused = false; restart(); });
+  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { paused = true; restart(); } });
+  root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { paused = false; restart(); } });
   document.addEventListener('visibilitychange', () => { paused = document.hidden; restart(); });
   addEventListener('resize', () => jump(pos));
 
@@ -89,7 +90,7 @@ window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
   const P = window.DOR.products;
 
-  heroSlider();
+  document.querySelectorAll('[data-carousel]').forEach(heroSlider);
 
   $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 4).map(card).join('');
 

@@ -6,7 +6,26 @@
 .page-title { margin: 20px 0 32px; }
 .note { font-size: 14px; background: var(--field-pale); border-left: 3px solid var(--field); padding: 10px 12px; }
 
-/* ---------- Home hero slider ---------- */
+/* ---------- Home hero: GIF · message · room, static ---------- */
+.hero3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: clamp(540px, calc(100svh - var(--header-h) - 34px), 800px); }
+.h3-gif { margin: 0; background: #2E4636; position: relative; overflow: hidden; }
+.h3-gif img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.h3-copy { display: grid; align-content: center; justify-items: center; text-align: center; gap: 20px; padding: 40px clamp(24px, 3vw, 56px); background: var(--paper); }
+.h3-copy .hero-h { max-width: 11ch; }
+.h3-copy p { font-size: 18px; color: #4E463F; max-width: 32ch; }
+.h3-copy .cta-row { justify-content: center; }
+.h3-img { position: relative; overflow: hidden; }
+.h3-img .scene-art { right: 6%; width: 88%; bottom: 9%; }
+.hero3 > * { animation: h3in .9s var(--ease) both; }
+.hero3 > :nth-child(2) { animation-delay: .1s; }
+.hero3 > :nth-child(3) { animation-delay: .2s; }
+@keyframes h3in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .hero3 > * { animation: none; } }
+
+/* ---------- Body carousel (was the hero slider) ---------- */
+.promo .slide { min-height: clamp(520px, 72vh, 680px); }
+.promo .scene-art { width: min(44%, 560px); }
+.promo .slide-copy { padding-inline: var(--gutter); }
 .hero-slider { position: relative; }
 .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .slides::-webkit-scrollbar { display: none; }
@@ -78,6 +97,12 @@
   .copy-card p { font-size: 16px; }
   .edge-btn { display: none; }
   .dots { top: calc(clamp(320px, 54svh, 460px) - 32px); bottom: auto; }
+  .promo .slide { min-height: 680px; display: grid; align-items: start; }
+  .promo .scene { position: absolute; inset: 0; height: auto; }
+  .promo .scene-art { bottom: 6%; width: 74%; right: 13%; }
+  .promo .scene-art.objects { bottom: 30%; }
+  .promo .copy-card { padding-block: 28px 0; }
+  .promo .dots { top: auto; bottom: 14px; }
   .board { height: 56px; }
   .hang { margin-bottom: 104px; }
   .hang:has(+ .bench) { margin-bottom: 84px; }
@@ -317,6 +342,14 @@
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .stage { aspect-ratio: 4 / 4.6; }
   .thumbs button { width: 84px; }
+}
+
+@media (max-width: 880px) {
+  .hero3 { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .h3-gif { height: clamp(300px, 52svh, 420px); }
+  .h3-copy { padding: 36px var(--gutter) 40px; }
+  .h3-img { height: clamp(340px, 56svh, 460px); }
+  .h3-img .scene { position: absolute; inset: 0; height: auto; }
 }
 
 /* ---------- For artists ---------- */
