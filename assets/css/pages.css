@@ -23,11 +23,12 @@
 @media (prefers-reduced-motion: reduce) { .hero3 > * { animation: none; } }
 
 /* ---------- Body carousel (was the hero slider) ---------- */
-/* scroll-driven: the section is taller than its frame; the frame fills the screen under the header,
-   sticks there, and each slide owns 55vh of scrolling */
-.vcar { --slide-h: max(420px, calc(100svh - var(--stick-top, 166px))); position: relative; height: calc(var(--slide-h) + var(--n, 2) * 55vh); }
+/* scroll-driven: the section is taller than its frame; the frame fills the screen under the header and
+   sticks there; 70vh of scrolling moves one slide, following the scroll directly (no transition) */
+.vcar { --slide-h: max(420px, calc(100svh - var(--stick-top, 166px))); position: relative; height: calc(var(--slide-h) + (var(--n, 2) - 1) * 70vh); }
 .vcar-stick { position: sticky; top: var(--stick-top, 0px); height: var(--slide-h); overflow: hidden; }
-.vcar .slides { display: flex; flex-direction: column; height: 100%; overflow: visible; scroll-snap-type: none; transition: transform .8s var(--ease); will-change: transform; }
+.vcar .slides { display: flex; flex-direction: column; height: 100%; overflow: visible; scroll-snap-type: none; transition: none; will-change: transform; }
+.js .vcar .slides .slide .copy-card > *, .js .vcar .slides .slide .scene-art { opacity: 1; transform: none; transition: none; }
 .vcar .slide { flex: 0 0 100%; height: 100%; min-height: 0; display: grid; align-items: center; }
 .vcar .scene { position: absolute; inset: 0; height: auto; }
 /* the picture lines up with the right edge of a centred column, the copy with its left edge */
@@ -37,7 +38,6 @@
 .vcar .scene-art.objects { bottom: 34%; }
 .vcar .slide-copy { max-width: none; padding-inline: max(var(--gutter), calc((100% - var(--inner)) / 2 + var(--gutter))) var(--gutter); }
 .vcar .copy-card { padding-block: 0; }
-.js .vcar .slide:not(.active) .scene-art { transform: translateY(28px); }
 .vcar .vdots { position: absolute; right: max(var(--gutter), calc((100% - var(--inner)) / 2 - 40px)); top: 50%; transform: translateY(-50%); z-index: 3; display: grid; gap: 6px; }
 .vdot { display: block; width: 3px; height: 32px; }
 .vdot i { width: 3px; height: 100%; background: rgba(43,38,34,.18); border-radius: 2px; overflow: hidden; display: block; }
@@ -119,7 +119,7 @@
   .vcar .slide { display: block; }
   .vcar .scene { position: absolute; inset: 0; height: auto; }
   .vcar .scene-art { width: min(72%, 36svh); right: auto; left: 50%; bottom: 8%; transform: translateX(-50%); }
-  .js .vcar .slide:not(.active) .scene-art { transform: translate(-50%, 28px); }
+  .js .vcar .slides .slide .scene-art { transform: translateX(-50%); }
   .vcar .scene-art.objects { width: min(84%, 44svh); bottom: 24%; }
   .vcar .hang { margin-bottom: 64px; }
   .vcar .hang:has(+ .bench) { margin-bottom: 58px; }

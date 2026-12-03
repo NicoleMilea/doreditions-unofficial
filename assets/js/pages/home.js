@@ -1,9 +1,9 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
 /* Scroll-driven panel (limited editions, objects). The section is taller than the screen and its inner
-   frame sticks under the header while the page scrolls past; the scroll position picks the slide.
-   Scrolling down brings the next slide up from below, scrolling up brings the previous one back.
-   No timer and no buttons: the page scroll is the only control. */
+   frame sticks under the header while the page scrolls past. The slides follow the scroll directly:
+   as soon as the frame is pinned, every pixel scrolled moves the next slide up by the same share, so
+   there is no dead scroll and no delay; scrolling up runs it backwards. No timer, no buttons. */
 function scrolly(root) {
   const { $, $$ } = window.Dor;
   const stick = $('.vcar-stick', root);
@@ -17,27 +17,26 @@ function scrolly(root) {
   root.style.setProperty('--n', n);
 
   let cur = -1, top = 0, ticking = false;
-  const set = (i) => {
-    if (i === cur) return;
-    cur = i;
-    track.style.transform = `translateY(${-i * 100}%)`;
-    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); });
-    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
-  };
   const measure = () => { top = header ? header.offsetHeight : 0; root.style.setProperty('--stick-top', top + 'px'); };
   const update = () => {
     ticking = false;
     const travel = root.offsetHeight - stick.offsetHeight;
-    const p = travel > 0 ? (top - root.getBoundingClientRect().top) / travel : 0;
-    set(Math.min(n - 1, Math.max(0, Math.floor(p * n))));
+    const p = travel > 0 ? Math.min(1, Math.max(0, (top - root.getBoundingClientRect().top) / travel)) : 0;
+    const offset = p * (n - 1);                       // 0 … n-1, fractional while moving
+    track.style.transform = `translate3d(0, ${-offset * 100}%, 0)`;
+    const i = Math.round(offset);
+    if (i !== cur) {
+      cur = i;
+      slides.forEach((s, k) => s.setAttribute('aria-hidden', k !== i));
+      dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    }
   };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { measure(); update(); });
-  // keyboard users tabbing into a slide's links see that slide
-  slides.forEach((s, k) => s.addEventListener('focusin', () => set(k)));
 
   measure();
-  track.style.transition = 'none'; update(); void track.offsetHeight; track.style.transition = '';
+  update();
 }
 window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;

@@ -48,7 +48,7 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 ## Motion and loading states
 
 - Home hero: static; the three columns fade up on load. The door GIF (`assets/art/hero-door.gif`) is a placeholder for a real loop, for example an artist at work; on the real site a short muted video (MP4/WebM) is lighter than a GIF.
-- Home panel (limited editions, objects), driven by scrolling: the panel fills the screen under the header and stays pinned while the page scrolls past it; scrolling down brings the next slide up from below, scrolling up brings the previous one back. No timer, no buttons; a slim vertical indicator shows which slide is on. Each slide takes 55vh of scrolling (`.vcar` in `pages.css`).
+- Home panel (limited editions, objects), driven by scrolling: the panel fills the screen under the header and stays pinned while the page scrolls past it; the slides follow the scroll directly, so scrolling down pushes the next slide up from below and scrolling up runs it backwards, with no delay. No timer, no buttons; a slim vertical indicator shows which slide is on. 70vh of scrolling moves one slide (`.vcar` in `pages.css`).
 - Phone rails: below 600 px, the home sections, related products and an artist's works become swipeable rails showing one card and half of the next.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.
