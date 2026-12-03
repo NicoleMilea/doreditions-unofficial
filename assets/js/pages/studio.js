@@ -1,6 +1,20 @@
 /* DOR Artist Studio: what one artist sees after logging in. Sample figures for Mihai Toma.
    Visible only to the artist; the public site never shows any of this. */
 window.renderPage = function () {
+  {
+    const u = window.Dor.user();
+    if (!u || u.role !== 'artist') {
+      const L = (en, ro) => (window.Dor.LANG === 'ro' ? ro : en);
+      document.querySelector('[data-root]').innerHTML = `<section class="wrap gate">
+        <svg viewBox="0 0 104 124" width="64" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        <p class="kicker">DOR Artist Studio</p>
+        <h1>${L('For Dor artists', 'Pentru artiștii Dor')}</h1>
+        <p class="muted">${L('Sign in with your artist account to see your sales and payments.', 'Intră cu contul de artist ca să-ți vezi vânzările și plățile.')}</p>
+        <div class="cta-row"><a class="btn" href="${window.Dor.href('login.html?role=artist')}">${L('Sign in', 'Intră în cont')}</a></div>
+      </section>`;
+      return;
+    }
+  }
   const { href, $, $$, esc, t, money, productById, sizeOf, artistById, LANG } = window.Dor;
   const ro = LANG === 'ro';
   const L = (en, r) => (ro ? r : en);

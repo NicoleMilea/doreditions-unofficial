@@ -12,10 +12,49 @@
   const ui = (key) => t(D.ui[key]) ?? key;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => '€' + n.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB');
-  const href = (path) => {
-    if (LANG !== 'ro') return path;
-    return path + (path.includes('?') ? '&' : '?') + 'lang=ro';
+  /* Prototype state travels in the link, like the language: ?fav=id,id (favourites) and ?as=role (signed in).
+     The real platform keeps both in the account. */
+  const S = {
+    fav: (params.get('fav') || '').split(',').filter((id) => D.products.some((p) => p.id === id)),
+    as: ['customer', 'artist', 'curator'].includes(params.get('as')) ? params.get('as') : null,
+    nm: (params.get('nm') || '').slice(0, 40),
+    em: (params.get('em') || '').slice(0, 80)
   };
+  const USERS = {
+    customer: { first: 'Elena', name: 'Elena Popa', email: 'elena.popa@example.com' },
+    artist: { first: 'Mihai', name: 'Mihai Toma', email: 'mihai.toma@example.com', artist: 'mihai' },
+    curator: { first: 'Nicole', name: 'Nicole', email: 'nicole@doreditions.com' }
+  };
+  const user = () => {
+    if (!S.as) return null;
+    const u = { role: S.as, ...USERS[S.as] };
+    if (S.as === 'customer' && S.nm) { u.first = S.nm.split(' ')[0]; u.name = S.nm; }
+    if (S.as === 'customer' && S.em) u.email = S.em;
+    return u;
+  };
+  // the page to come back to after signing in: this page without the carried state
+  const nextHere = () => {
+    const u = new URL(location.href);
+    ['lang', 'as', 'fav', 'nm', 'em'].forEach((k) => u.searchParams.delete(k));
+    return (u.pathname.split('/').pop() || 'index.html') + u.search;
+  };
+  // builds an internal link that carries language, favourites and sign-in; over = { lang, as, fav } to override
+  const href = (path, over = {}) => {
+    const [p, h] = String(path).split('#');
+    const u = new URL(p || location.pathname.split('/').pop() || 'index.html', location.href);
+    const lang = over.lang ?? LANG;
+    const as = 'as' in over ? over.as : S.as;
+    const fav = over.fav ?? S.fav;
+    lang === 'ro' ? u.searchParams.set('lang', 'ro') : u.searchParams.delete('lang');
+    as ? u.searchParams.set('as', as) : u.searchParams.delete('as');
+    const nm = 'nm' in over ? over.nm : S.nm;
+    as === 'customer' && nm ? u.searchParams.set('nm', nm) : u.searchParams.delete('nm');
+    const em = 'em' in over ? over.em : S.em;
+    as === 'customer' && em ? u.searchParams.set('em', em) : u.searchParams.delete('em');
+    fav.length ? u.searchParams.set('fav', fav.join(',')) : u.searchParams.delete('fav');
+    return (u.pathname.split('/').pop() || 'index.html') + u.search.replace(/%2C/g, ',').replace(/%40/g, '@') + (h ? '#' + h : '');
+  };
+  const here = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
   const qs = (k) => params.get(k);
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -32,7 +71,11 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
     minus: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>'
+    plus: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4.1-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-3.2 4M6.2 7.6C3.9 9.4 2.5 12 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4-.9"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>'
   };
 
   /* Logo A: "Dor" standing in the doorway, EDITIONS beneath */
@@ -72,12 +115,42 @@
     return p.isNew ? `<span class="badge">${ui('new')}</span>` : '';
   }
 
+  const isFav = (id) => S.fav.includes(id);
+  const favBtn = (p, cls = '') => `<button type="button" class="fav-btn ${cls}" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${ui('save')}: ${esc(t(p.title))}">${icons.heart}</button>`;
+
+  /* favourites: toggled anywhere, every heart, counter and link on the page follows */
+  function toggleFav(id) {
+    const on = !isFav(id);
+    S.fav = on ? [...S.fav, id] : S.fav.filter((x) => x !== id);
+    $$(`[data-fav="${id}"]`).forEach((b) => { b.setAttribute('aria-pressed', on); if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } });
+    $$('[data-fav-count]').forEach((c) => { c.textContent = S.fav.length; c.hidden = !S.fav.length; if (on) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
+    syncLinks();
+    toast(on ? ui('savedFav') : ui('removedFav'));
+    document.dispatchEvent(new CustomEvent('favchange', { detail: { id, on } }));
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fav]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    toggleFav(b.dataset.fav);
+  }, true);
+
+  /* every internal link is rebuilt when favourites change, so they travel to the next page */
+  function syncLinks() {
+    $$('a[href]:not([data-nolang])').forEach((a) => {
+      const raw = a.getAttribute('href');
+      if (!raw || /^(https?:|mailto:|tel:|#)/.test(raw) || !/\.html/.test(raw)) return;
+      a.setAttribute('href', a.hasAttribute('data-signout') ? href(raw, { as: null }) : href(raw));
+    });
+    $$('.lang').forEach((n) => { n.outerHTML = langSwitch(); });
+  }
+
   function card(p) {
     const a = artistById(p.artist);
     const by = p.type === 'object' ? t(p.maker) : a.name;
     const pre = p.type === 'print' ? ui('from') + ' ' : '';
     return `<a class="card reveal" href="${href('product.html?id=' + p.id)}">
-      <div class="frame">${badgeFor(p)}${art(p)}</div>
+      <div class="frame">${badgeFor(p)}${favBtn(p)}${art(p)}</div>
       <div class="card-meta">
         <span class="card-title">${esc(t(p.title))}</span>
         <div class="card-row"><span class="muted small">${esc(by)}</span><span class="price small">${pre}${money(fromPrice(p))}</span></div>
@@ -87,12 +160,31 @@
 
   /* ---------- header, footer, drawers ---------- */
   function langSwitch() {
-    const make = (l) => {
-      const u = new URL(location.href);
-      if (l === 'ro') u.searchParams.set('lang', 'ro'); else u.searchParams.delete('lang');
-      return `<a href="${u.pathname.split('/').pop() + u.search}" aria-current="${LANG === l}" data-nolang hreflang="${l}">${l.toUpperCase()}</a>`;
-    };
+    const make = (l) => `<a href="${href(here() + location.hash, { lang: l })}" aria-current="${LANG === l}" data-nolang hreflang="${l}">${l.toUpperCase()}</a>`;
     return `<nav class="lang" aria-label="${ui('language')}">${make('en')}${make('ro')}</nav>`;
+  }
+
+  /* account: signed out → sign-in page; signed in → a small menu with what that person can open */
+  function accountLinks() {
+    const u = user();
+    if (!u) return [];
+    const L = [];
+    if (u.role === 'artist') L.push(['studio.html', ui('studio')]);
+    if (u.role === 'curator') L.push(['curator.html', ui('curator')]);
+    L.push(['account.html', ui('myAccount')], ['favorites.html', ui('favourites')]);
+    return L;
+  }
+  function accountTool() {
+    const u = user();
+    if (!u) return `<a class="icon-btn" href="${href('login.html' + (['login', 'register'].includes(document.body.dataset.page) ? '' : '?next=' + encodeURIComponent(nextHere())))}" aria-label="${ui('signIn')}">${icons.user}</a>`;
+    return `<div class="acct">
+      <button class="icon-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu" aria-label="${ui('account')}"><span class="avatar">${esc(u.first[0])}</span></button>
+      <div class="acct-menu" id="acct-menu" hidden>
+        <p class="acct-who"><b>${esc(u.name)}</b><span class="muted small">${esc(u.email)}</span><span class="role-tag">${ui('role_' + u.role)}</span></p>
+        ${accountLinks().map(([p, l]) => `<a href="${href(p)}">${l}</a>`).join('')}
+        <a href="${href('index.html', { as: null })}" data-signout>${ui('signOut')}</a>
+      </div>
+    </div>`;
   }
 
   function renderChrome() {
@@ -122,6 +214,8 @@
           </div>
           <a class="logo" href="${href('index.html')}" aria-label="Dor Editions">${wordmark()}</a>
           <div class="header-tools">
+            <a class="icon-btn" href="${href('favorites.html')}" aria-label="${ui('favourites')}">${icons.heart}<span class="cart-count fav-count" data-fav-count ${S.fav.length ? '' : 'hidden'}>${S.fav.length}</span></a>
+            ${accountTool()}
             <a class="icon-btn" href="${href('cart.html')}" aria-label="${ui('bag')}">${icons.bag}<span class="cart-count" data-cart-count>${D.cart.length}</span></a>
           </div>
         </div>
@@ -149,7 +243,7 @@
             <li><a href="${href('about.html#returns')}">${ui('returns')}</a></li>
             <li><a href="https://www.instagram.com/doreditions/">Instagram</a></li></ul></div>
         </div>
-        <div class="wrap footer-bottom"><span>© 2026 Dor Editions · Cluj, România</span><span>${ui('footerNote')}</span><span class="behind">${ui('behind')} <a href="${href('studio.html')}">${ui('studio')}</a> · <a href="${href('curator.html')}">${ui('curator')}</a></span></div>`;
+        <div class="wrap footer-bottom"><span>© 2026 Dor Editions · Cluj, România</span><span>${ui('footerNote')}</span><span class="behind">${ui('behind')} <a href="${href('login.html?role=artist')}">${ui('studio')}</a> · <a href="${href('login.html?role=curator')}">${ui('curator')}</a></span></div>`;
     }
 
     // Drawers live once per page
@@ -157,7 +251,9 @@
       <div class="drawer-backdrop" data-close></div>
       <aside class="drawer left" id="menu-drawer" aria-label="${ui('menu')}" aria-hidden="true">
         <div class="drawer-head"><span class="logo" style="color:var(--fir)">${wordmark(40)}</span><button class="icon-btn" type="button" data-close aria-label="${ui('close')}">${icons.close}</button></div>
-        <div class="drawer-body"><nav class="mobile-nav">${links}</nav>${langSwitch()}</div>
+        <div class="drawer-body"><nav class="mobile-nav">${links}</nav>
+          <nav class="mobile-acct">${user() ? accountLinks().map(([p, l]) => `<a href="${href(p)}">${l}</a>`).join('') + `<a href="${href('index.html', { as: null })}" data-signout>${ui('signOut')}</a>` : `<a href="${href('login.html')}">${ui('signIn')}</a><a href="${href('register.html')}">${ui('register')}</a><a href="${href('favorites.html')}">${ui('favourites')}</a>`}</nav>
+          ${langSwitch()}</div>
       </aside>
       <aside class="drawer right" id="bag-drawer" aria-label="${ui('bag')}" aria-hidden="true">
         <div class="drawer-head"><h3>${ui('addedTitle')}</h3><button class="icon-btn" type="button" data-close aria-label="${ui('close')}">${icons.close}</button></div>
@@ -185,6 +281,14 @@
     $('.burger')?.addEventListener('click', () => openDrawer('menu-drawer'));
     $$('[data-close]').forEach((b) => b.addEventListener('click', close));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    const ab = $('.acct-btn'), am = $('#acct-menu');
+    if (ab) {
+      const setOpen = (o) => { am.hidden = !o; ab.setAttribute('aria-expanded', o); if (o) am.querySelector('a')?.focus(); };
+      ab.addEventListener('click', (e) => { e.stopPropagation(); setOpen(am.hidden); });
+      document.addEventListener('click', (e) => { if (!am.hidden && !e.target.closest('.acct')) setOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !am.hidden) { setOpen(false); ab.focus(); } });
+    }
 
     const onScroll = () => header?.classList.toggle('scrolled', scrollY > 8);
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -264,19 +368,12 @@
     $$('[data-en]').forEach((el) => { el.textContent = el.dataset[LANG]; });
     $$('[data-en-html]').forEach((el) => { el.innerHTML = LANG === 'ro' ? el.dataset.roHtml : el.dataset.enHtml; });
     $$('[data-en-ph]').forEach((el) => { el.placeholder = el.dataset[LANG + 'Ph']; });
-    $$('a[href]:not([data-nolang])').forEach((a) => {
-      const raw = a.getAttribute('href');
-      if (!raw || /^(https?:|mailto:|tel:|#)/.test(raw) || raw.includes('lang=')) return;
-      if (/\.html/.test(raw)) {
-        const [p, h] = raw.split('#');
-        a.setAttribute('href', href(p) + (h ? '#' + h : ''));
-      }
-    });
+    syncLinks();
     const ti = document.querySelector('title');
     if (ti?.dataset.en) document.title = ti.dataset[LANG];
   }
 
-  window.Dor = { LANG, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  window.Dor = { LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();
@@ -313,4 +410,46 @@ window.dorForm = function (form, successHtml) {
     btn.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${L('Sending…', 'Se trimite…')}</span>`;
     setTimeout(() => { form.innerHTML = successHtml(); }, 1300);
   });
+};
+
+/* Shared by sign-in and register: social buttons, password field with show/hide */
+window.dorAuth = {
+  social() {
+    const { LANG } = window.Dor;
+    const L = (en, r) => (LANG === 'ro' ? r : en);
+    return `<div class="social">
+      <button type="button" class="btn ghost social-btn" data-social="google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1Z"/></svg><span>${L('Continue with Google', 'Continuă cu Google')}</span></button>
+      <button type="button" class="btn ghost social-btn" data-social="apple"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.5 2-3.6a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.3a9.6 9.6 0 0 0 1.3-2.6 3.9 3.9 0 0 1-2.5-3.6ZM14.2 5.7A4 4 0 0 0 15.1 2.8a4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-.9 2.8 3.4 3.4 0 0 0 2.7-1.3Z"/></svg><span>${L('Continue with Apple', 'Continuă cu Apple')}</span></button>
+    </div>
+    <p class="or"><span>${L('or with email', 'sau cu email')}</span></p>`;
+  },
+  pw(id, label, ac) {
+    const { LANG, icons } = window.Dor;
+    const L = (en, r) => (LANG === 'ro' ? r : en);
+    return `<div class="field pw"><label for="${id}">${label}</label>
+      <div class="pw-wrap"><input id="${id}" type="password" autocomplete="${ac}" required><button type="button" class="pw-eye" data-eye="${id}" aria-label="${L('Show password', 'Arată parola')}" aria-pressed="false">${icons.eye}</button></div>
+      <span class="err" hidden></span></div>`;
+  },
+  wire(root) {
+    const { $$, LANG, icons } = window.Dor;
+    const L = (en, r) => (LANG === 'ro' ? r : en);
+    $$('[data-eye]', root).forEach((b) => b.addEventListener('click', () => {
+      const inp = document.getElementById(b.dataset.eye);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      b.innerHTML = show ? icons.eyeOff : icons.eye;
+      b.setAttribute('aria-pressed', show);
+      b.setAttribute('aria-label', show ? L('Hide password', 'Ascunde parola') : L('Show password', 'Arată parola'));
+      inp.focus();
+    }));
+  },
+  err(inp, msg) {
+    const f = inp.closest('.field');
+    f.classList.toggle('error', !!msg);
+    const e = f.querySelector('.err');
+    e.hidden = !msg; if (msg) e.textContent = msg;
+    inp.setAttribute('aria-invalid', !!msg);
+  },
+  busy(btn, txt) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${txt}</span>`; },
+  validEmail: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 };

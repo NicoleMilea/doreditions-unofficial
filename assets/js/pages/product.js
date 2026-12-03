@@ -71,7 +71,7 @@ window.renderPage = function () {
         <label class="label" for="notify-email">${ui('notifyObj')}</label>
         <div class="inline-form"><input id="notify-email" type="email" placeholder="${ui('emailPh')}" autocomplete="email"><button class="btn" type="submit">${LANG === 'ro' ? 'Anunță-mă' : 'Notify me'}</button></div>
       </form>`
-    : `<button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${money(total())}</span></span></button>`;
+    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${money(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>`;
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]

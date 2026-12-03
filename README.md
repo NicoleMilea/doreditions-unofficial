@@ -24,8 +24,12 @@ python3 -m http.server 8000
 | About | `about.html` | Placeholder text, shipping, returns, contact |
 | For artists | `for-artists.html` | Why Dor, founding artists, how it works, rights in plain words, FAQ, application form with image upload. No payment percentages: terms are shared privately with each artist |
 | Trade | `trade.html` | Interiors, hotels, cafés, offices; what trade clients get; enquiry form |
-| Artist Studio | `studio.html` | Behind the login, seen only by the artist: pieces sold, earnings, next payment, progress to 250, sales per month, per work and size, countries, payments |
-| Curator desk | `curator.html` | Behind the login: upload a work, shape detected from the file (portrait 3:4, square 1:1, landscape 4:3), allowed sizes with a resolution check per size, default size, recommended frame, live shop preview; plus a table to switch sizes on or off for every print |
+| Artist Studio | `studio.html` | Behind the login (sign in as an artist; the account menu then shows "Artist Studio"), seen only by the artist: pieces sold, earnings, next payment, progress to 250, sales per month, per work and size, countries, payments |
+| Curator desk | `curator.html` | Behind the login (sign in as curator; the account menu then shows "Curator desk"): upload a work, shape detected from the file (portrait 3:4, square 1:1, landscape 4:3), allowed sizes with a resolution check per size, default size, recommended frame, live shop preview; plus a table to switch sizes on or off for every print |
+| Favourites | `favorites.html` | Every work saved with a heart (on cards and on the product page); removing a heart here takes the card away |
+| Sign in | `login.html` | Email and password (show/hide), Google or Apple, a one-time sign-in link, forgotten password. Artists land in their Studio, the curator at the Curator desk, customers back where they were. A prototype box lets you try it as customer, artist or curator |
+| Create an account | `register.html` | Two short steps: email (or Google / Apple), then first name and password with live rules and strength. Newsletter opt-in, never pre-ticked. Checkout never requires an account |
+| My account | `account.html` | Orders with status, favourites, details, preferences; artists and the curator get a shortcut to their desk |
 | Bag | `cart.html` | Two sample lines, quantity, remove, shipping estimate by country and speed |
 | Checkout | `checkout.html` | Contact, address, delivery, payment placeholder, validation, confirmation |
 
@@ -40,6 +44,12 @@ Each print has a shape (`ratio`) and the list of sizes it may be sold in (`sizes
 | Landscape 4:3 | 40 × 30, 70 × 50, 100 × 70 (XL) | €49 / €79 / €119 | + same amount |
 
 Frames: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory. The curator desk flags a size as sharp at 240 dpi or more, "check proof" from 150 dpi, and too small below that.
+
+## Accounts and favourites in the prototype
+
+There is no storage, so, like the language, this state travels in the link: `?fav=kitchen,firs` holds the favourites and `?as=customer|artist|curator` says who is signed in (`nm` and `em` carry a new customer's name and email). Every internal link is rebuilt when a heart changes, so favourites follow you from page to page. On the real platform both live in the account (and favourites in a cookie for guests).
+
+Who sees what: the header shows a person icon (sign in) or, once signed in, an initial that opens a menu. Customers get My account and Favourites; artists also get Artist Studio; the curator also gets Curator desk. Opening `studio.html` or `curator.html` without the right sign-in shows a sign-in prompt instead.
 
 ## Language
 

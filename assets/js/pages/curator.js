@@ -1,6 +1,20 @@
 /* Curator desk: add a new work and decide which sizes each print may be sold in.
    Everything stays in memory: refresh and it is gone. */
 window.renderPage = function () {
+  {
+    const u = window.Dor.user();
+    if (!u || u.role !== 'curator') {
+      const L = (en, ro) => (window.Dor.LANG === 'ro' ? ro : en);
+      document.querySelector('[data-root]').innerHTML = `<section class="wrap gate">
+        <svg viewBox="0 0 104 124" width="64" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        <p class="kicker">${L('Curator desk', 'Birou curator')}</p>
+        <h1>${L('For the Dor team', 'Pentru echipa Dor')}</h1>
+        <p class="muted">${L('Sign in with a curator account to add work and manage sizes.', 'Intră cu un cont de curator ca să adaugi lucrări și să gestionezi dimensiunile.')}</p>
+        <div class="cta-row"><a class="btn" href="${window.Dor.href('login.html?role=curator')}">${L('Sign in', 'Intră în cont')}</a></div>
+      </section>`;
+      return;
+    }
+  }
   const { $, $$, esc, t, money, href, card, hydrateArt, artistById, productById, sizeOf, frameById, LANG } = window.Dor;
   const D = window.DOR;
   const ro = LANG === 'ro';
