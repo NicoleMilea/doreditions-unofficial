@@ -250,7 +250,7 @@
     document.body.insertAdjacentHTML('beforeend', `
       <div class="drawer-backdrop" data-close></div>
       <aside class="drawer left" id="menu-drawer" aria-label="${ui('menu')}" aria-hidden="true">
-        <div class="drawer-head"><span class="logo" style="color:var(--fir)">${wordmark(40)}</span><button class="icon-btn" type="button" data-close aria-label="${ui('close')}">${icons.close}</button></div>
+        <div class="drawer-head"><span class="logo" style="color:var(--fir)">${wordmark(52)}</span><button class="icon-btn" type="button" data-close aria-label="${ui('close')}">${icons.close}</button></div>
         <div class="drawer-body"><nav class="mobile-nav">${links}</nav>
           <nav class="mobile-acct">${user() ? accountLinks().map(([p, l]) => `<a href="${href(p)}">${l}</a>`).join('') + `<a href="${href('index.html', { as: null })}" data-signout>${ui('signOut')}</a>` : `<a href="${href('login.html')}">${ui('signIn')}</a><a href="${href('register.html')}">${ui('register')}</a><a href="${href('favorites.html')}">${ui('favourites')}</a>`}</nav>
           ${langSwitch()}</div>
