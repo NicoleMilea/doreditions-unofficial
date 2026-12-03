@@ -358,7 +358,10 @@
     });
   }
 
-  /* rails: wrap each in a frame with two arrows; arrows appear only when part of the row is hidden */
+  /* Rails: wrap each in a frame with two arrows. A row that does not fit becomes an endless carousel:
+     the cards are repeated once before and once after, the view starts on the real ones, and whenever
+     it settles on a copy it hops (without animation) to the same card in the real set. So the arrows and
+     swipes never reach an end: after the last card comes the first again, in either direction. */
   function initRails(root = document) {
     const chev = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
     $$('.rail', root).forEach((rail) => {
@@ -370,25 +373,60 @@
         `<button type="button" class="rail-arrow prev" aria-label="${ui('prev')}">${chev('M15 4l-8 8 8 8')}</button>` +
         `<button type="button" class="rail-arrow next" aria-label="${ui('next')}">${chev('M9 4l8 8-8 8')}</button>`);
       const [prev, next] = $$('.rail-arrow', wrap);
+      const originals = [...rail.children];
+      const n = originals.length;
+      let looping = false, settleT = null;
+
+      const copy = (el) => {
+        const c = el.cloneNode(true);
+        c.classList.add('rail-clone');
+        c.setAttribute('aria-hidden', 'true');
+        $$('a, button', c).concat(c.matches('a, button') ? [c] : []).forEach((x) => x.setAttribute('tabindex', '-1'));
+        return c;
+      };
+      const setWidth = () => rail.children[n].offsetLeft - rail.children[0].offsetLeft;
+      const jump = (dx) => {
+        rail.style.scrollSnapType = 'none';
+        rail.scrollLeft += dx;
+        requestAnimationFrame(() => { rail.style.scrollSnapType = ''; });
+      };
+      const startLoop = () => {
+        looping = true;
+        rail.prepend(...originals.map(copy));
+        rail.append(...originals.map(copy));
+        hydrateArt(rail);
+        jump(setWidth() - rail.scrollLeft);
+      };
+      const stopLoop = () => { looping = false; $$('.rail-clone', rail).forEach((c) => c.remove()); rail.scrollLeft = 0; };
+      // keep the view inside the middle (real) set
+      const settle = () => {
+        if (!looping) return;
+        const w = setWidth();
+        if (rail.scrollLeft < w * 0.5) jump(w);
+        else if (rail.scrollLeft >= w * 1.5) jump(-w);
+      };
+
       const update = () => {
         // a row that fits whole stays a plain row (no carousel, no peeking card)
         const fit = parseInt(getComputedStyle(rail).getPropertyValue('--fit'), 10);
-        rail.classList.toggle('fits', fit > 0 && rail.children.length <= fit);
-        const max = rail.scrollWidth - rail.clientWidth;
-        wrap.classList.toggle('has-more', max > 2);
-        prev.disabled = rail.scrollLeft <= 2;
-        next.disabled = rail.scrollLeft >= max - 2;
+        const fits = fit > 0 && n <= fit;
+        rail.classList.toggle('fits', fits);
+        const overflow = !fits && (looping || rail.scrollWidth - rail.clientWidth > 2);
+        if (overflow && !looping) startLoop();
+        if (!overflow && looping) stopLoop();
+        wrap.classList.toggle('has-more', overflow);
       };
       // one press moves by the cards that are fully in view (the half-visible one becomes the first)
       const step = (dir) => {
+        settle();
         const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
         const w = (rail.firstElementChild?.getBoundingClientRect().width || rail.clientWidth) + gap;
         rail.scrollBy({ left: dir * Math.max(1, Math.floor((rail.clientWidth + gap) / w)) * w, behavior: 'smooth' });
       };
       prev.addEventListener('click', () => step(-1));
       next.addEventListener('click', () => step(1));
-      rail.addEventListener('scroll', update, { passive: true });
-      if ('ResizeObserver' in window) new ResizeObserver(update).observe(wrap); else addEventListener('resize', update);
+      rail.addEventListener('scroll', () => { clearTimeout(settleT); settleT = setTimeout(settle, 140); }, { passive: true });
+      if ('ResizeObserver' in window) new ResizeObserver(update).observe(wrap);
       addEventListener('resize', update);
       update();
     });
