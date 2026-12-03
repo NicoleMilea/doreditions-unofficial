@@ -48,7 +48,7 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 ## Motion and loading states
 
 - Home hero: static; the three columns fade up on load. The door GIF (`assets/art/hero-door.gif`) is a placeholder for a real loop, for example an artist at work; on the real site a short muted video (MP4/WebM) is lighter than a GIF.
-- Home carousel (limited editions, objects), vertical and endless: the next slide rises from below every 5 s, always in the same direction, and the carousel pauses while the mouse is over it; up/down buttons, slim vertical indicators and the arrow keys move it by hand. On phones the whole slide, text and picture, fits one screen under the header.
+- Home carousel (limited editions, objects), vertical and endless: the next slide rises from below every 5 s, always in the same direction, and the carousel pauses while the mouse is over it; up/down arrows, slim vertical indicators, the arrow keys and, on phones, a sideways swipe move it by hand. On phones the whole slide, text and picture, fits one screen under the header.
 - Phone rails: below 600 px, the home sections, related products and an artist's works become swipeable rails showing one card and half of the next.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.

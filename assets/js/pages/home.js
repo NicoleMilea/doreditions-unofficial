@@ -3,7 +3,7 @@
 /* Body carousel (limited editions, objects), vertical and endless: slides rise from below, always in the
    same direction. A copy of the first slide sits after the last; when the track reaches it, it jumps back
    to the real first slide without animation. Moves every data-interval ms (5 s), pauses while the mouse
-   is over it or a control has keyboard focus. Up/down buttons, dots and the arrow keys move it by hand. */
+   is over it or a control has keyboard focus. Up/down buttons, dots, the arrow keys and a sideways swipe on phones move it by hand. */
 function vCarousel(root) {
   const { $, $$ } = window.Dor;
   const track = $('[data-slides]', root);
@@ -61,6 +61,13 @@ function vCarousel(root) {
     if (e.key === 'ArrowDown') { e.preventDefault(); go(pos + 1, true); }
     if (e.key === 'ArrowUp') { e.preventDefault(); go(pos - 1, true); }
   });
+  // phones: swipe left for the next slide, right for the previous; vertical swipes still scroll the page
+  let sx = 0, sy = 0;
+  root.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  root.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(pos + (dx < 0 ? 1 : -1), true);
+  }, { passive: true });
   root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { paused = true; restart(); } });
   root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { paused = false; restart(); } });
   root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { paused = true; restart(); } });
