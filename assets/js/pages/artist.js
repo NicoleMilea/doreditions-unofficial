@@ -64,12 +64,12 @@ window.renderPage = function () {
 
     <section class="section wrap" id="work">
       <div class="section-head"><h2>${ro ? `Lucrări de ${a.name}` : `${first}'s work`}</h2><span class="muted small">${works.length} ${ro ? 'lucrări' : 'works'}</span></div>
-      <div class="grid rail">${works.map(card).join('')}</div>
+      <div class="grid rail" data-all="shop.html?artist=${a.id}" data-all-label="${LANG === 'ro' ? `Toate lucrările lui ${a.name.split(' ')[0]}` : `All work by ${a.name.split(' ')[0]}`}">${works.map(card).join('')}</div>
     </section>
 
     <section class="section wrap" style="padding-top:0">
       <div class="section-head"><h2>${ro ? 'Alți artiști' : 'More artists'}</h2><a class="link-arrow" href="${href('artist.html')}">${ro ? 'Toți artiștii' : 'All artists'}</a></div>
-      <div class="grid three rail">${others.map((x) => `<a class="artist-tile reveal" href="${href('artist.html?id=' + x.id)}">
+      <div class="grid three rail" data-all="artist.html" data-all-key="allArtists">${others.map((x) => `<a class="artist-tile reveal" href="${href('artist.html?id=' + x.id)}">
         <span class="arch-portrait small"><img src="${x.portrait}" alt=""></span>
         <span class="card-title">${x.name}</span><span class="muted small">${t(x.place)}</span></a>`).join('')}</div>
     </section>`;

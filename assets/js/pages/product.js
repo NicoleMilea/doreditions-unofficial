@@ -157,8 +157,11 @@ window.renderPage = function () {
   /* related */
   const same = D.products.filter((x) => x.id !== p.id && x.artist === p.artist);
   const more = D.products.filter((x) => x.id !== p.id && x.artist !== p.artist && x.type === p.type);
-  const rel = [...same, ...more].slice(0, 4);
-  $('[data-related]').innerHTML = rel.map(card).join('');
+  const rel = [...same, ...more].slice(0, 8);
+  const relEl = $('[data-related]');
+  relEl.innerHTML = rel.map(card).join('');
+  relEl.dataset.all = 'shop.html?cat=' + p.type;
+  relEl.dataset.allKey = p.type === 'object' ? 'seeAllObjects' : p.type === 'limited' ? 'seeAllEditions' : 'seeAllPrints';
   $('[data-rel-title]').textContent = ui('alsoLike');
   const rl = $('[data-rel-link]');
   rl.textContent = ui('seeArtist').replace('{a}', a.name.split(' ')[0]);

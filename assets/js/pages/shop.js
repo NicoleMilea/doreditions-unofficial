@@ -16,9 +16,10 @@ window.renderPage = function () {
     object: { en: 'Made once, by hand. When they\'re gone, they\'re gone.', ro: 'Făcute o singură dată, de mână. Când se termină, s-au terminat.' }
   };
 
-  const state = { cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: 'all', style: 'all', sort: 'featured' };
+  const state = { cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
 
   $('[data-artist]').innerHTML = `<option value="all">${ui('all')}</option>` + D.artists.map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
+  $('[data-artist]').value = state.artist;
   $('[data-style]').innerHTML = `<option value="all">${ui('all')}</option>` + Object.entries(D.styles).map(([k, v]) => `<option value="${k}">${t(v)}</option>`).join('');
   $('[data-sort]').innerHTML = [
     ['featured', LANG === 'ro' ? 'Recomandate' : 'Featured'],

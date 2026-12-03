@@ -305,6 +305,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
 .rail-arrow.prev { left: calc(-1 * var(--gutter)); }
 .rail-arrow.next { right: calc(-1 * var(--gutter)); }
 .rail-arrow:hover:not(:disabled) svg { transform: scale(1.2); }
+.rail-arrow:disabled { opacity: .18; cursor: default; }
+/* last card of a carousel: leads to the full list */
+.see-all { display: grid; text-decoration: none; color: var(--fir); }
+.see-all-in { display: grid; justify-items: center; align-content: center; gap: 14px; text-align: center; padding: 24px; border: 1px solid var(--stone); background: var(--field-pale); transition: background .25s, transform .4s var(--ease); font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--ink); }
+.grid.rail .see-all-in { aspect-ratio: 19 / 25; }
+.see-all-in > svg:first-child { width: 44px; fill: none; stroke: var(--fir); stroke-width: 4; }
+.see-all-in > svg:last-child { width: 26px; height: 26px; color: var(--fir); transition: transform .25s var(--ease); }
+.see-all:hover .see-all-in { background: #E8E0CB; transform: translateY(-4px); }
+.see-all:hover .see-all-in > svg:last-child { transform: translateX(6px); }
 @media (hover: hover) and (pointer: fine) and (min-width: 601px) { .rail-wrap.has-more .rail-arrow { display: grid; } }
 .rail-wrap:has(.ed-strip) { --arrow-y: 50%; }
 

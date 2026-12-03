@@ -358,10 +358,9 @@
     });
   }
 
-  /* Rails: wrap each in a frame with two arrows. A row that does not fit becomes an endless carousel:
-     the cards are repeated once before and once after, the view starts on the real ones, and whenever
-     it settles on a copy it hops (without animation) to the same card in the real set. So the arrows and
-     swipes never reach an end: after the last card comes the first again, in either direction. */
+  /* Rails: a row that does not fit becomes a carousel with an end. Its last card is "See all …", which
+     leads to the full list, so the end of the row is a next step rather than a wall. Desktop arrows grey
+     out at the ends; half a card peeks on the right while there is more. */
   function initRails(root = document) {
     const chev = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
     $$('.rail', root).forEach((rail) => {
@@ -373,59 +372,37 @@
         `<button type="button" class="rail-arrow prev" aria-label="${ui('prev')}">${chev('M15 4l-8 8 8 8')}</button>` +
         `<button type="button" class="rail-arrow next" aria-label="${ui('next')}">${chev('M9 4l8 8-8 8')}</button>`);
       const [prev, next] = $$('.rail-arrow', wrap);
-      const originals = [...rail.children];
-      const n = originals.length;
-      let looping = false, settleT = null;
-
-      const copy = (el) => {
-        const c = el.cloneNode(true);
-        c.classList.add('rail-clone');
-        c.setAttribute('aria-hidden', 'true');
-        $$('a, button', c).concat(c.matches('a, button') ? [c] : []).forEach((x) => x.setAttribute('tabindex', '-1'));
-        return c;
-      };
-      const setWidth = () => rail.children[n].offsetLeft - rail.children[0].offsetLeft;
-      const jump = (dx) => {
-        rail.style.scrollSnapType = 'none';
-        rail.scrollLeft += dx;
-        requestAnimationFrame(() => { rail.style.scrollSnapType = ''; });
-      };
-      const startLoop = () => {
-        looping = true;
-        rail.prepend(...originals.map(copy));
-        rail.append(...originals.map(copy));
-        hydrateArt(rail);
-        jump(setWidth() - rail.scrollLeft);
-      };
-      const stopLoop = () => { looping = false; $$('.rail-clone', rail).forEach((c) => c.remove()); rail.scrollLeft = 0; };
-      // keep the view inside the middle (real) set
-      const settle = () => {
-        if (!looping) return;
-        const w = setWidth();
-        if (rail.scrollLeft < w * 0.5) jump(w);
-        else if (rail.scrollLeft >= w * 1.5) jump(-w);
-      };
+      const n = rail.children.length;
+      const label = rail.dataset.allLabel || (rail.dataset.allKey ? ui(rail.dataset.allKey) : '');
+      let tile = null;
+      if (rail.dataset.all && label) {
+        tile = document.createElement('a');
+        tile.className = 'see-all';
+        tile.href = href(rail.dataset.all);
+        tile.innerHTML = `<span class="see-all-in"><svg viewBox="0 0 104 124" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122"/></svg><span>${esc(label)}</span>${chev('M5 12h14M13 6l6 6-6 6')}</span>`;
+      }
 
       const update = () => {
-        // a row that fits whole stays a plain row (no carousel, no peeking card)
+        // a row that fits whole stays a plain row (no carousel, no peeking card, no "See all" card)
         const fit = parseInt(getComputedStyle(rail).getPropertyValue('--fit'), 10);
         const fits = fit > 0 && n <= fit;
         rail.classList.toggle('fits', fits);
-        const overflow = !fits && (looping || rail.scrollWidth - rail.clientWidth > 2);
-        if (overflow && !looping) startLoop();
-        if (!overflow && looping) stopLoop();
-        wrap.classList.toggle('has-more', overflow);
+        if (tile && !fits && !tile.isConnected) rail.append(tile);
+        if (tile && fits && tile.isConnected) tile.remove();
+        const max = rail.scrollWidth - rail.clientWidth;
+        wrap.classList.toggle('has-more', !fits && max > 2);
+        prev.disabled = rail.scrollLeft <= 2;
+        next.disabled = rail.scrollLeft >= max - 2;
       };
       // one press moves by the cards that are fully in view (the half-visible one becomes the first)
       const step = (dir) => {
-        settle();
         const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
         const w = (rail.firstElementChild?.getBoundingClientRect().width || rail.clientWidth) + gap;
         rail.scrollBy({ left: dir * Math.max(1, Math.floor((rail.clientWidth + gap) / w)) * w, behavior: 'smooth' });
       };
       prev.addEventListener('click', () => step(-1));
       next.addEventListener('click', () => step(1));
-      rail.addEventListener('scroll', () => { clearTimeout(settleT); settleT = setTimeout(settle, 140); }, { passive: true });
+      rail.addEventListener('scroll', update, { passive: true });
       if ('ResizeObserver' in window) new ResizeObserver(update).observe(wrap);
       addEventListener('resize', update);
       update();
