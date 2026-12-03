@@ -102,7 +102,7 @@ window.renderPage = function () {
 
   document.querySelectorAll('[data-scrolly]').forEach(pageFlip);
 
-  $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 4).map(card).join('');
+  $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 8).map(card).join('');
 
   $('[data-editions]').innerHTML = P.filter((p) => p.type === 'limited').map((p) => {
     const a = artistById(p.artist);

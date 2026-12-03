@@ -280,6 +280,32 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
   .hero-art { width: min(calc(100% - 28px), 230px); }
   .hero { gap: 28px; padding-top: 32px; }
 }
+/* Rails: a row that would wrap becomes a sideways carousel instead. Desktop gets arrows in the side
+   gutters (shown only when something is hidden and the device has a mouse); phones and trackpads swipe. */
+@media (min-width: 601px) {
+  .rail { --cols: 4; --rgap: 24px; }
+  .grid.three.rail { --cols: 3; }
+  .ed-strip.rail { --cols: 2; }
+  .rail, .grid.rail, .grid.three.rail, .ed-strip.rail { display: grid; grid-auto-flow: column; grid-template-columns: none; gap: var(--rgap);
+    grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--rgap)) / var(--cols));
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 8px 0 28px; margin: -8px 0 -28px; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; }
+  .js .rail .reveal { opacity: 1; transform: none; }
+}
+@media (min-width: 601px) and (max-width: 1024px) { .grid.rail { --cols: 3; } }
+@media (min-width: 601px) and (max-width: 880px) { .grid.rail, .grid.three.rail { --cols: 2; } .ed-strip.rail { --cols: 1; } }
+.rail-wrap { position: relative; }
+.rail-arrow { display: none; position: absolute; top: var(--arrow-y, 40%); transform: translateY(-50%); z-index: 4; width: var(--gutter); height: 72px; border: 0; padding: 0; background: none; color: var(--ink); place-items: center; transition: opacity .2s, transform .2s var(--ease); }
+.rail-arrow svg { width: min(28px, var(--gutter)); height: 28px; transition: transform .2s var(--ease); }
+.rail-arrow.prev { left: calc(-1 * var(--gutter)); }
+.rail-arrow.next { right: calc(-1 * var(--gutter)); }
+.rail-arrow:hover:not(:disabled) svg { transform: scale(1.2); }
+.rail-arrow:disabled { opacity: .18; cursor: default; }
+@media (hover: hover) and (pointer: fine) and (min-width: 601px) { .rail-wrap.has-more .rail-arrow { display: grid; } }
+.rail-wrap:has(.ed-strip) { --arrow-y: 50%; }
+
 @media (max-width: 600px) {
   .rail, .grid.rail, .grid.three.rail, .ed-strip.rail { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 14px) / 1.5); gap: 14px;
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain;

@@ -358,6 +358,34 @@
     });
   }
 
+  /* rails: wrap each in a frame with two arrows; arrows appear only when part of the row is hidden */
+  function initRails(root = document) {
+    const chev = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
+    $$('.rail', root).forEach((rail) => {
+      if (rail.parentElement.classList.contains('rail-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'rail-wrap';
+      rail.before(wrap); wrap.append(rail);
+      wrap.insertAdjacentHTML('beforeend',
+        `<button type="button" class="rail-arrow prev" aria-label="${ui('prev')}">${chev('M15 4l-8 8 8 8')}</button>` +
+        `<button type="button" class="rail-arrow next" aria-label="${ui('next')}">${chev('M9 4l8 8-8 8')}</button>`);
+      const [prev, next] = $$('.rail-arrow', wrap);
+      const update = () => {
+        const max = rail.scrollWidth - rail.clientWidth;
+        wrap.classList.toggle('has-more', max > 2);
+        prev.disabled = rail.scrollLeft <= 2;
+        next.disabled = rail.scrollLeft >= max - 2;
+      };
+      // one press moves by a full view of cards
+      const step = (dir) => rail.scrollBy({ left: dir * (rail.clientWidth + parseFloat(getComputedStyle(rail).columnGap || 0)), behavior: 'smooth' });
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      rail.addEventListener('scroll', update, { passive: true });
+      if ('ResizeObserver' in window) new ResizeObserver(update).observe(rail); else addEventListener('resize', update);
+      update();
+    });
+  }
+
   function reveal(root = document) {
     const items = $$('.reveal:not(.in), .meter:not(.in)', root);
     if (!('IntersectionObserver' in window)) { items.forEach((i) => i.classList.add('in')); return; }
@@ -383,11 +411,12 @@
     if (ti?.dataset.en) document.title = ti.dataset[LANG];
   }
 
-  window.Dor = { LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  window.Dor = { initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();
     window.renderPage?.();
+    initRails();
     applyStatic();
     hydrateArt();
     reveal();

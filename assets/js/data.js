@@ -13,6 +13,8 @@ window.DOR = {
     studio: { en: 'Artist Studio', ro: 'Studio artist' },
     curator: { en: 'Curator desk', ro: 'Birou curator' },
     save: { en: 'Save', ro: 'Salvează' },
+    prev: { en: 'Previous', ro: 'Înapoi' },
+    next: { en: 'Next', ro: 'Înainte' },
     saved: { en: 'Saved', ro: 'Salvat' },
     savedFav: { en: 'Saved to your favourites', ro: 'Salvat la favorite' },
     removedFav: { en: 'Removed from your favourites', ro: 'Scos de la favorite' },
