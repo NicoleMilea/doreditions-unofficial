@@ -30,8 +30,16 @@ window.renderPage = function () {
     img: 'assets/art/sun.svg', px: { w: 8268, h: 8268 }, example: true, fileName: 'sun-over-the-plain.tif',
     ratio: 'square', detected: 'square',
     titleEn: 'Sun over the Plain', titleRo: 'Soare peste câmpie', artist: 'radu', type: 'print',
-    sizes: ['30x30', '50x50', '70x70'], def: '50x50', frame: 'oak', edition: 40, edPrice: 149, edSize: '50x50'
+    sizes: ['30x30', '50x50', '70x70'], def: '50x50', frame: 'oak', edition: 40, edPrice: 149, edSize: '50x50',
+    // objects: photos instead of a print file, no shape, sizes or frames
+    photos: [{ src: 'assets/art/vase.svg', name: 'clay-vase-front.jpg' }, { src: 'assets/art/mug.svg', name: 'workshop-shelf.jpg' }],
+    maker: 'Lunca Workshop', category: 'ceramics', objPrice: 64, made: 6,
+    matEn: 'Burnished black clay', matRo: 'Lut negru lustruit', dims: '24 × 12 cm',
+    careEn: 'Dust with a dry cloth.', careRo: 'Se șterge cu o cârpă uscată.'
   };
+  const OBJ_EXAMPLE = { titleEn: 'Burnished Clay Vase', titleRo: 'Vas de lut lustruit' };
+  const PRINT_EXAMPLE = { titleEn: s.titleEn, titleRo: s.titleRo };
+  const cats = [['ceramics', L('Ceramics', 'Ceramică')], ['textile', L('Textile', 'Textile')], ['wood', L('Wood', 'Lemn')], ['glass', L('Glass', 'Sticlă')], ['other', L('Other', 'Altceva')]];
   const added = [];
 
   const dpiFor = (k) => { const z = sizeOf(k); return Math.round(Math.min(s.px.w / (z.w / 2.54), s.px.h / (z.h / 2.54))); };
@@ -52,8 +60,8 @@ window.renderPage = function () {
         <span class="studio-face cur"><svg viewBox="0 0 104 124" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122" fill="none" stroke="currentColor" stroke-width="5"/></svg></span>
         <div>
           <p class="kicker">${L('Curator desk', 'Birou curator')}</p>
-          <h1>${L('Add a new work', 'Adaugă o lucrare nouă')}</h1>
-          <p class="muted">${L('Upload the file, choose its shape, the sizes it may be sold in and the one it opens on.', 'Încarci fișierul, alegi forma, dimensiunile în care se poate vinde și pe cea cu care se deschide.')}</p>
+          <h1>${L('Add something new', 'Adaugă ceva nou')}</h1>
+          <p class="muted" data-intro></p>
         </div>
         <p class="placeholder-note studio-flag">${L('Prototype · nothing is saved', 'Prototip · nu se salvează nimic')}</p>
       </div>
@@ -61,13 +69,27 @@ window.renderPage = function () {
 
     <section class="wrap cur-layout">
       <form class="cur-form" novalidate data-form>
-        <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('Artwork file', 'Fișierul lucrării')}</h2>
+        <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('What are you adding?', 'Ce adaugi?')}</h2>
+          <div class="seg three kind" role="radiogroup" aria-label="${L('What are you adding?', 'Ce adaugi?')}">
+            <label><input type="radio" name="type" value="print"><span>${L('Print', 'Print')}</span></label>
+            <label><input type="radio" name="type" value="limited"><span>${L('Numbered edition', 'Ediție numerotată')}</span></label>
+            <label><input type="radio" name="type" value="object"><span>${L('Object', 'Obiect')}</span></label>
+          </div>
+        </section>
+
+        <section class="step" data-for="print limited"><h2 class="h-small"><span class="step-n">1</span>${L('Artwork file', 'Fișierul lucrării')}</h2>
           <label class="drop big" for="art-file"><input id="art-file" type="file" accept="image/*">
             <span class="drop-in"><span class="drop-thumb" data-thumb></span><span><b data-fname></b><span class="muted small" data-fmeta></span><span class="small link-like">${L('Choose another file or drop it here', 'Alege alt fișier sau trage-l aici')}</span></span></span>
           </label>
         </section>
 
-        <section class="step"><h2 class="h-small"><span class="step-n">2</span>${L('Shape', 'Forma')}</h2>
+        <section class="step" data-for="object" hidden><h2 class="h-small"><span class="step-n">2</span>${L('Photos', 'Fotografii')}</h2>
+          <p class="muted small" style="margin:-4px 0 12px">${L('Up to 6 photos. The first one is the cover in the shop; tap ★ to change it.', 'Până la 6 fotografii. Prima e coperta în magazin; apasă ★ ca s-o schimbi.')}</p>
+          <div class="photo-grid" data-photos></div>
+          <p class="err" data-photo-err hidden>${L('Add at least one photo.', 'Adaugă cel puțin o fotografie.')}</p>
+        </section>
+
+        <section class="step" data-for="print limited"><h2 class="h-small"><span class="step-n">2</span>${L('Shape', 'Forma')}</h2>
           <div class="seg three" role="radiogroup" aria-label="${L('Shape', 'Forma')}">${Object.keys(ratioNames).map((r) => `<label><input type="radio" name="ratio" value="${r}"><span>${shapeIcon(r)}${ratioNames[r]} <em class="muted">${D.ratios[r].ar.replace(/ /g, '')}</em></span></label>`).join('')}</div>
           <p class="small" data-ratio-note></p>
         </section>
@@ -76,19 +98,19 @@ window.renderPage = function () {
           <div class="form-grid">
             <div class="field"><label for="t-en">${L('Title, English', 'Titlu, engleză')}</label><input id="t-en" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
             <div class="field"><label for="t-ro">${L('Title, Romanian', 'Titlu, română')}</label><input id="t-ro" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
-            <div class="field"><label for="artist">${L('Artist', 'Artist')}</label><select id="artist">${D.artists.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
-            <div class="field"><span class="label">${L('Sold as', 'Se vinde ca')}</span>
-              <div class="seg"><label><input type="radio" name="type" value="print"><span>${L('Print', 'Print')}</span></label><label><input type="radio" name="type" value="limited"><span>${L('Numbered edition', 'Ediție numerotată')}</span></label></div></div>
+            <div class="field full" data-for="print limited"><label for="artist">${L('Artist', 'Artist')}</label><select id="artist">${D.artists.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+            <div class="field" data-for="object" hidden><label for="maker">${L('Maker or workshop', 'Meșter sau atelier')}</label><input id="maker" type="text" required><span class="err" hidden>${L('Who made it?', 'Cine l-a făcut?')}</span></div>
+            <div class="field" data-for="object" hidden><label for="cat">${L('Category', 'Categorie')}</label><select id="cat">${cats.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
           </div>
         </section>
 
-        <section class="step" data-print-only><h2 class="h-small"><span class="step-n">4</span>${L('Sizes', 'Dimensiuni')}</h2>
+        <section class="step" data-for="print"><h2 class="h-small"><span class="step-n">4</span>${L('Sizes', 'Dimensiuni')}</h2>
           <p class="muted small" style="margin:-4px 0 14px">${L('Tick the sizes this work looks good in. The default is the one the product page opens on.', 'Bifează dimensiunile în care lucrarea arată bine. Implicită e cea cu care se deschide pagina produsului.')}</p>
           <div class="size-table" data-sizes></div>
           <p class="err" data-size-err hidden>${L('Choose at least one size.', 'Alege cel puțin o dimensiune.')}</p>
         </section>
 
-        <section class="step" data-limited-only hidden><h2 class="h-small"><span class="step-n">4</span>${L('Edition', 'Ediția')}</h2>
+        <section class="step" data-for="limited" hidden><h2 class="h-small"><span class="step-n">4</span>${L('Edition', 'Ediția')}</h2>
           <div class="form-grid">
             <div class="field"><label for="ed-n">${L('Edition size', 'Tiraj')}</label><input id="ed-n" type="text" inputmode="numeric"></div>
             <div class="field"><label for="ed-p">${L('Price (€)', 'Preț (€)')}</label><input id="ed-p" type="text" inputmode="numeric"></div>
@@ -96,7 +118,21 @@ window.renderPage = function () {
           </div>
         </section>
 
-        <section class="step"><h2 class="h-small"><span class="step-n">5</span>${L('Recommended frame', 'Rama recomandată')}</h2>
+        <section class="step" data-for="object" hidden><h2 class="h-small"><span class="step-n">4</span>${L('Price and pieces', 'Preț și bucăți')}</h2>
+          <div class="form-grid">
+            <div class="field"><label for="o-price">${L('Price (€)', 'Preț (€)')}</label><input id="o-price" type="text" inputmode="numeric" required><span class="err" hidden>${L('Set a price.', 'Pune un preț.')}</span></div>
+            <div class="field"><span class="label" id="o-made-l">${L('Pieces made', 'Bucăți făcute')}</span>
+              <div class="stepper wide" role="group" aria-labelledby="o-made-l"><button type="button" data-made="-1" aria-label="${L('One less', 'Una mai puțin')}">${window.Dor.icons.minus}</button><output data-made-out></output><button type="button" data-made="1" aria-label="${L('One more', 'Una în plus')}">${window.Dor.icons.plus}</button></div>
+              <span class="small muted" data-made-note></span></div>
+            <div class="field"><label for="o-mat-en">${L('Material, English', 'Material, engleză')}</label><input id="o-mat-en" type="text"></div>
+            <div class="field"><label for="o-mat-ro">${L('Material, Romanian', 'Material, română')}</label><input id="o-mat-ro" type="text"></div>
+            <div class="field"><label for="o-dims">${L('Dimensions', 'Dimensiuni')}</label><input id="o-dims" type="text" placeholder="24 × 12 cm"></div>
+            <div class="field"><label for="o-care-en">${L('Care, English', 'Îngrijire, engleză')}</label><input id="o-care-en" type="text"></div>
+          </div>
+          <p class="small muted" style="margin-top:10px">${L('No shape, sizes or frames for objects: each piece is sold as it is.', 'Obiectele nu au formă, dimensiuni sau rame: fiecare bucată se vinde așa cum e.')}</p>
+        </section>
+
+        <section class="step" data-for="print limited"><h2 class="h-small"><span class="step-n">5</span>${L('Recommended frame', 'Rama recomandată')}</h2>
           <div class="swatches" role="radiogroup" aria-label="${L('Recommended frame', 'Rama recomandată')}">${D.frames.map((f) => `<button type="button" class="swatch" role="radio" data-frame="${f.id}" style="--c:${f.color}" aria-label="${f.name}" title="${f.name}"></button>`).join('')}</div>
           <p class="small" style="margin-top:8px"><b data-frame-name></b></p>
         </section>
@@ -118,17 +154,23 @@ window.renderPage = function () {
       <div class="section-head"><h2>${L('Sizes per print', 'Dimensiuni pe fiecare print')}</h2><p class="muted">${L('Switch a size on or off for any print already in the shop. ★ marks the default.', 'Activează sau dezactivează o dimensiune pentru orice print din magazin. ★ marchează dimensiunea implicită.')}</p></div>
       <div class="table-scroll"><table class="dtable cat-table" data-catalogue></table></div>
     </section>
+    <section class="wrap section cur-catalogue" style="padding-top:0">
+      <div class="section-head"><h2>${L('Objects in stock', 'Obiecte în stoc')}</h2><p class="muted">${L('Objects are made in small numbers. Adjust what is left as pieces sell or come back from the workshop.', 'Obiectele se fac în număr mic. Ajustează câte au rămas pe măsură ce se vând sau vin din atelier.')}</p></div>
+      <div class="table-scroll"><table class="dtable cat-table" data-objects></table></div>
+    </section>
     <div style="height:clamp(32px,6vw,64px)"></div>`;
 
   /* ---------- form wiring ---------- */
   const f = {
     file: $('#art-file'), tEn: $('#t-en'), tRo: $('#t-ro'), artist: $('#artist'),
-    edN: $('#ed-n'), edP: $('#ed-p'), edS: $('[data-ed-size]')
+    edN: $('#ed-n'), edP: $('#ed-p'), edS: $('[data-ed-size]'),
+    maker: $('#maker'), cat: $('#cat'), oPrice: $('#o-price'), matEn: $('#o-mat-en'), matRo: $('#o-mat-ro'), dims: $('#o-dims'), careEn: $('#o-care-en')
   };
 
   function fill() {
     f.tEn.value = s.titleEn; f.tRo.value = s.titleRo; f.artist.value = s.artist;
     f.edN.value = s.edition; f.edP.value = s.edPrice;
+    f.maker.value = s.maker; f.cat.value = s.category; f.oPrice.value = s.objPrice; f.matEn.value = s.matEn; f.matRo.value = s.matRo; f.dims.value = s.dims; f.careEn.value = s.careEn;
     $$('input[name=ratio]').forEach((r) => (r.checked = r.value === s.ratio));
     $$('input[name=type]').forEach((r) => (r.checked = r.value === s.type));
   }
@@ -183,6 +225,14 @@ window.renderPage = function () {
 
   function draftProduct() {
     const limited = s.type === 'limited';
+    if (s.type === 'object') {
+      return {
+        id: 'draft', type: 'object', artist: s.artist, img: s.photos[0]?.src || s.img, photos: s.photos.map((x) => x.src), style: s.category,
+        title: { en: s.titleEn || L('Untitled', 'Fără titlu'), ro: s.titleRo || s.titleEn || 'Fără titlu' },
+        maker: { en: s.maker || '—', ro: s.maker || '—' }, price: Number(s.objPrice) || 0, made: s.made, left: s.made,
+        material: { en: s.matEn, ro: s.matRo || s.matEn }, dims: s.dims, careTxt: { en: s.careEn, ro: s.careRo }
+      };
+    }
     return {
       id: 'draft', type: limited ? 'limited' : 'print', artist: s.artist, img: s.img, isNew: !limited,
       title: { en: s.titleEn || L('Untitled', 'Fără titlu'), ro: s.titleRo || s.titleEn || 'Fără titlu' },
@@ -194,9 +244,23 @@ window.renderPage = function () {
   function preview() {
     const p = draftProduct();
     const a = artistById(p.artist);
-    const neighbour = D.products.find((x) => x.type === 'print' && x.artist === p.artist && !x.id.startsWith('draft')) || D.products[0];
-    const tame = (h, cls) => h.replace('class="card reveal"', `class="card ${cls}"`).replace(/href="[^"]*"/, 'href="#" tabindex="-1" aria-hidden="true"');
+    const neighbour = p.type === 'object'
+      ? D.products.find((x) => x.type === 'object' && !x.id.startsWith('draft'))
+      : D.products.find((x) => x.type === 'print' && x.artist === p.artist && !x.id.startsWith('draft')) || D.products[0];
+    const tame = (h, cls) => h.replace('class="card reveal"', `class="card ${cls}"`).replace(/href="[^"]*"/, 'href="#" tabindex="-1" aria-hidden="true"').replace(/<button type="button" class="fav-btn[^]*?<\/button>/, '');
     $('[data-prev-card]').innerHTML = tame(card(p), '') + tame(card(neighbour), 'ghosted');
+    if (p.type === 'object') {
+      $('[data-prev-product]').innerHTML = `
+        <p class="label">${L('Product page', 'Pagina produsului')}</p>
+        <div class="pv-wall obj"><img src="${p.img}" alt=""></div>
+        ${s.photos.length > 1 ? `<div class="pv-thumbs">${s.photos.map((x, i) => `<span class="${i ? '' : 'on'}" style="background-image:url('${x.src}')"></span>`).join('')}</div>` : ''}
+        <p class="serif pv-title">${esc(t(p.title))}</p>
+        <p class="muted small">${esc(s.maker || '—')}</p>
+        <div class="pv-pills"><span class="pv-pill on">${money(p.price)}</span><span class="muted small">${p.made === 1 ? L('One of a kind', 'Unicat') : L(`${p.made} made by hand`, `${p.made} făcute de mână`)}</span></div>
+        <p class="small muted">${esc([t(p.material), p.dims].filter(Boolean).join(' · '))}</p>`;
+      hydrateArt($('[data-prev-card]'));
+      return;
+    }
     const fr = frameById(s.frame);
     const pills = p.type === 'limited'
       ? `<span class="pv-pill on">${sizeOf(s.edSize).label} · ${money(p.price)}</span><span class="muted small">${L(`Edition of ${p.edition}`, `Ediție de ${p.edition}`)}</span>`
@@ -212,11 +276,52 @@ window.renderPage = function () {
   }
 
   function setType(v) {
+    // first time on objects, swap the print example for an object example (and back)
+    if (v === 'object' && s.titleEn === PRINT_EXAMPLE.titleEn) Object.assign(s, OBJ_EXAMPLE);
+    if (v !== 'object' && s.titleEn === OBJ_EXAMPLE.titleEn) Object.assign(s, PRINT_EXAMPLE);
+    f.tEn.value = s.titleEn; f.tRo.value = s.titleRo;
     s.type = v;
-    $('[data-print-only]').hidden = v !== 'print';
-    $('[data-limited-only]').hidden = v !== 'limited';
+    $$('.cur-form [data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(v); });
+    $$('.cur-form .step:not([hidden]) .step-n').forEach((n, i) => { n.textContent = i + 1; });
+    $('[data-intro]').textContent = v === 'object'
+      ? L('Photos, maker, price and how many pieces there are. Objects have no shape, sizes or frames.', 'Fotografii, meșter, preț și câte bucăți sunt. Obiectele nu au formă, dimensiuni sau rame.')
+      : L('Upload the file, choose its shape, the sizes it may be sold in and the one it opens on.', 'Încarci fișierul, alegi forma, dimensiunile în care se poate vinde și pe cea cu care se deschide.');
+    drawMade();
     preview();
   }
+
+  /* ---------- object photos and pieces ---------- */
+  function drawPhotos() {
+    $('[data-photos]').innerHTML = s.photos.map((x, i) => `<figure class="ph ${i ? '' : 'cover'}"><span style="background-image:url('${x.src}')"></span>
+        <figcaption>${i ? `<button type="button" data-cover="${i}" aria-label="${L('Make cover', 'Fă copertă')}">★</button>` : `<b>${L('Cover', 'Copertă')}</b>`}<button type="button" data-rm="${i}" aria-label="${L('Remove photo', 'Șterge fotografia')}">×</button></figcaption></figure>`).join('') +
+      (s.photos.length < 6 ? `<label class="ph add" for="ph-file"><input id="ph-file" type="file" accept="image/*" multiple><span>+<small>${L('Add photos', 'Adaugă')}</small></span></label>` : '');
+    $$('[data-cover]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.cover; s.photos.unshift(...s.photos.splice(i, 1)); drawPhotos(); preview(); }));
+    $$('[data-rm]').forEach((b) => b.addEventListener('click', () => { s.photos.splice(+b.dataset.rm, 1); drawPhotos(); preview(); }));
+    const inp = $('#ph-file');
+    if (inp) inp.addEventListener('change', () => addPhotos(inp.files));
+    const add = $('.ph.add');
+    if (add) {
+      ['dragenter', 'dragover'].forEach((ev) => add.addEventListener(ev, (e) => { e.preventDefault(); add.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach((ev) => add.addEventListener(ev, (e) => { e.preventDefault(); add.classList.remove('over'); }));
+      add.addEventListener('drop', (e) => addPhotos(e.dataTransfer.files));
+    }
+  }
+  function addPhotos(list) {
+    [...list].filter((x) => x.type.startsWith('image/')).slice(0, 6 - s.photos.length).forEach((file) => {
+      const r = new FileReader();
+      r.onload = () => { if (s.photos.length < 6) { s.photos.push({ src: r.result, name: file.name }); $('[data-photo-err]').hidden = true; drawPhotos(); preview(); } };
+      r.readAsDataURL(file);
+    });
+  }
+  function drawMade() {
+    $('[data-made-out]').textContent = s.made;
+    $('[data-made-note]').textContent = s.made === 1 ? L('Shown as “One of a kind”.', 'Apare ca „Unicat”.') : L(`Shown as “${s.made} left” while stock runs down.`, `Apare ca „Mai sunt ${s.made}” pe măsură ce se vând.`);
+    $('[data-made="-1"]').disabled = s.made <= 1;
+  }
+  $$('[data-made]').forEach((b) => b.addEventListener('click', () => { s.made = Math.max(1, Math.min(99, s.made + Number(b.dataset.made))); drawMade(); preview(); }));
+  [['maker', 'maker'], ['oPrice', 'objPrice'], ['matEn', 'matEn'], ['matRo', 'matRo'], ['dims', 'dims'], ['careEn', 'careEn']].forEach(([k, key]) =>
+    f[k].addEventListener('input', () => { s[key] = k === 'oPrice' ? f[k].value.replace(/\D/g, '') : f[k].value; if (k === 'oPrice') f[k].value = s[key]; f[k].closest('.field').classList.remove('error'); const e = f[k].closest('.field').querySelector('.err'); if (e) e.hidden = true; preview(); }));
+  f.cat.addEventListener('change', () => { s.category = f.cat.value; preview(); });
 
   function loadFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
@@ -266,9 +371,11 @@ window.renderPage = function () {
   $$('.cur-form .swatch').forEach((b) => b.addEventListener('click', () => { s.frame = b.dataset.frame; drawFrame(); preview(); }));
 
   $('[data-reset]').addEventListener('click', () => {
-    Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['30x30'], def: '30x30', frame: 'oak', type: 'print' });
+    const keepType = s.type;
+    Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['30x30'], def: '30x30', frame: 'oak', type: keepType,
+      photos: [], maker: '', objPrice: '', made: 1, matEn: '', matRo: '', dims: '', careEn: '' });
     s.img = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#EFEBE4"/></svg>');
-    fill(); setType('print'); drawFile(); drawSizes(); drawFrame(); preview();
+    fill(); setType(keepType); drawFile(); drawSizes(); drawFrame(); drawPhotos(); preview();
     $('[data-ratio-note]').textContent = L('Upload a file and the shape is detected for you.', 'Încarcă un fișier și forma se detectează singură.');
     $('[data-ratio-note]').className = 'small muted';
   });
@@ -276,12 +383,14 @@ window.renderPage = function () {
   $('[data-form]').addEventListener('submit', (e) => {
     e.preventDefault();
     let bad = null;
-    [f.tEn, f.tRo].forEach((inp) => {
+    const need = s.type === 'object' ? [f.tEn, f.tRo, f.maker, f.oPrice] : [f.tEn, f.tRo];
+    need.forEach((inp) => {
       const empty = !inp.value.trim();
       const fl = inp.closest('.field'); fl.classList.toggle('error', empty); fl.querySelector('.err').hidden = !empty;
       if (empty && !bad) bad = inp;
     });
     if (s.type === 'print' && !s.sizes.length) { $('[data-size-err]').hidden = false; bad = bad || $('[data-sizes] input'); }
+    if (s.type === 'object' && !s.photos.length) { $('[data-photo-err]').hidden = false; bad = bad || $('.ph.add'); }
     if (bad) { bad.focus(); bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const btn = $('[data-publish]');
     const label = btn.innerHTML;
@@ -290,13 +399,13 @@ window.renderPage = function () {
     setTimeout(() => {
       const p = draftProduct();
       p.id = 'draft-' + (added.length + 1);
-      p.style = 'painting';
+      if (p.type !== 'object') p.style = 'painting';
       D.products.push(p);
       added.push(p);
       btn.disabled = false; btn.innerHTML = label;
       window.Dor.toast(L(`“${t(p.title)}” added to the shop (until you leave this page)`, `„${t(p.title)}” a fost adăugată în magazin (până părăsești pagina)`));
-      drawCatalogue();
-      $('[data-catalogue]').closest('section').scrollIntoView({ behavior: 'smooth' });
+      drawCatalogue(); drawObjects();
+      $(p.type === 'object' ? '[data-objects]' : '[data-catalogue]').closest('section').scrollIntoView({ behavior: 'smooth' });
     }, 1100);
   });
 
@@ -328,5 +437,19 @@ window.renderPage = function () {
     });
   }
 
-  fill(); drawFile(); drawSizes(); drawFrame(); setType(s.type); drawCatalogue();
+  function drawObjects() {
+    const objs = D.products.filter((p) => p.type === 'object');
+    $('[data-objects]').innerHTML = `<thead><tr><th>${L('Object', 'Obiect')}</th><th>${L('Made', 'Făcute')}</th><th>${L('Left', 'Rămase')}</th><th class="num">${L('Price', 'Preț')}</th></tr></thead><tbody>` +
+      objs.map((p) => `<tr data-oid="${p.id}">
+        <td><span class="work-cell"><span class="wthumb" style="--ar:1 / 1"><img src="${p.img}" alt=""></span><span><b>${esc(t(p.title))}</b><span class="muted small">${esc(t(p.maker))}${p.id.startsWith('draft') ? ' · <span class="new-tag">' + L('just added', 'tocmai adăugat') + '</span>' : ''}</span></span></span></td>
+        <td>${p.made}</td>
+        <td><div class="stepper"><button type="button" data-left="-1" ${p.left <= 0 ? 'disabled' : ''} aria-label="${L('One less', 'Una mai puțin')}">${window.Dor.icons.minus}</button><output>${p.left}</output><button type="button" data-left="1" ${p.left >= p.made ? 'disabled' : ''} aria-label="${L('One more', 'Una în plus')}">${window.Dor.icons.plus}</button></div>${p.left === 0 ? ` <span class="status wait">${L('Sold out', 'Epuizat')}</span>` : ''}</td>
+        <td class="num">${money(p.price)}</td></tr>`).join('') + '</tbody>';
+    $$('[data-objects] tr[data-oid]').forEach((tr) => {
+      const p = D.products.find((x) => x.id === tr.dataset.oid);
+      $$('[data-left]', tr).forEach((b) => b.addEventListener('click', () => { p.left = Math.max(0, Math.min(p.made, p.left + Number(b.dataset.left))); drawObjects(); }));
+    });
+  }
+
+  fill(); drawFile(); drawSizes(); drawFrame(); drawPhotos(); setType(s.type); drawCatalogue(); drawObjects();
 };
