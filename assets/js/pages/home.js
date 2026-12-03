@@ -1,70 +1,106 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Scroll-driven panel (limited editions, objects). It pins on the current slide; the next notch of scroll
-   moves to the next one, scrolling back up returns. Two motions (?panel=page to compare):
-   cube: each slide is a face of a cube that turns on its horizontal axis;
-   page: slides are stacked sheets; the top one lifts from its top edge like a wall-calendar page. */
-function scrolly(root) {
+/* Page panel (limited editions, objects): stacked sheets that turn like a wall calendar.
+   While most of the panel is on screen, a scroll toward a sheet that exists is caught instead of moving
+   the page: the page glides so the whole panel sits in view under the header, the sheet turns, and
+   further scrolling is held until the turn is over (a trackpad's coasting included). On the last sheet a
+   scroll down, or on the first a scroll up, lets the page move on as usual. Works with the wheel or
+   trackpad, touch, and the keyboard. No timer, no buttons. */
+function pageFlip(root) {
   const { $, $$ } = window.Dor;
-  const stick = $('.vcar-stick', root);
+  const panel = $('.vcar-stick', root);
   const slides = $$('.slide', root);
   const n = slides.length;
   const header = $('#site-header');
   const dots = $('[data-dots]', root);
   dots.innerHTML = slides.map(() => '<span class="vdot"><i></i></span>').join('');
   const dotEls = $$('.vdot', dots);
-  root.style.setProperty('--n', n);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TURN = reduce ? 250 : 1100;
 
-  // two motions to compare in the prototype: a turning cube (default) or a page lifting like a wall calendar
-  const { qs, href, LANG } = window.Dor;
-  const mode = qs('panel') === 'page' ? 'page' : 'cube';
-  root.dataset.mode = mode;
-  const L = (en, ro) => (LANG === 'ro' ? ro : en);
-  const sw = document.createElement('div');
-  sw.className = 'mode-switch';
-  sw.innerHTML = `<span>${L('Prototype:', 'Prototip:')}</span>` +
-    [['cube', L('Cube', 'Cub')], ['page', L('Page', 'Filă')]].map(([m, t]) =>
-      `<a href="${href('index.html' + (m === 'page' ? '?panel=page' : ''))}#panel" ${m === mode ? 'aria-current="true"' : ''}>${t}</a>`).join('');
-  stick.append(sw);
-  root.id = 'panel';
-
-  let cur = -1, ticking = false;
+  let cur = 0, lockedUntil = 0, lockCap = 0, lastWheel = 0;
   const set = (i) => {
-    if (i === cur) return;
     cur = i;
-    root.style.setProperty('--i', i);
     slides.forEach((s, k) => {
       s.classList.toggle('active', k === i);
-      s.classList.toggle('before', k < i);   // already seen: waits above
-      s.classList.toggle('after', k > i);    // still to come: waits below
+      s.classList.toggle('before', k < i);
       s.setAttribute('aria-hidden', k !== i);
       s.inert = k !== i;
     });
     dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
   };
-  const measure = () => root.style.setProperty('--stick-top', (header ? header.offsetHeight : 0) + 'px');
-  const update = () => {
-    ticking = false;
-    const pinTop = parseFloat(getComputedStyle(stick).top) || 0;
-    const travel = root.offsetHeight - stick.offsetHeight;
-    const pad = parseFloat(getComputedStyle(root).paddingTop) || 0;
-    const past = pinTop - (root.getBoundingClientRect().top + pad);   // px scrolled since the panel pinned
-    const step = travel / Math.max(1, n - 1);
-    // the panel pins on the current slide; the next wheel notch (~110 px) turns it; the rest of the step lets it be seen
-    const T = Math.min(110, step * 0.35);
-    set(past <= T ? 0 : Math.min(n - 1, 1 + Math.floor((past - T) / step)));
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', () => { measure(); update(); });
 
-  measure();
-  root.classList.add('no-anim'); update(); void root.offsetHeight; root.classList.remove('no-anim');
+  const headerBottom = () => (header ? header.getBoundingClientRect().bottom : 0);
+  // share of the panel that is visible below the header
+  const inView = () => {
+    const r = panel.getBoundingClientRect();
+    const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, headerBottom());
+    return Math.max(0, seen) / r.height;
+  };
+  // glide so the panel sits whole (centred if there is room) between the header and the screen's bottom
+  const settle = () => {
+    const r = panel.getBoundingClientRect();
+    const hb = headerBottom();
+    const room = innerHeight - hb;
+    const targetTop = hb + Math.max(0, (room - r.height) / 2);
+    scrollTo({ top: scrollY + r.top - targetTop, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  const locked = () => performance.now() < lockedUntil;
+  // returns true when the gesture was used to turn a sheet (so the page must not move)
+  const tryTurn = (dir) => {
+    const next = cur + dir;
+    if (next < 0 || next >= n) return false;
+    if (inView() < 0.55) return false;
+    settle();
+    set(next);
+    lockedUntil = performance.now() + TURN;
+    lockCap = performance.now() + TURN + 700;   // coasting is held at most this long
+    return true;
+  };
+
+  // wheel and trackpad: one turn per gesture; coasting after a turn is swallowed until it calms down
+  addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const now = performance.now();
+    const coasting = now - lastWheel < 180;
+    lastWheel = now;
+    if (locked()) { e.preventDefault(); if (coasting) lockedUntil = Math.min(lockCap, Math.max(lockedUntil, now + 180)); return; }
+    if (Math.abs(e.deltaY) < 2) return;
+    if (tryTurn(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+  }, { passive: false });
+
+  // touch: the first move of a swipe decides; if it turns a sheet, the rest of that swipe is held
+  let ty = 0, decided = false, holding = false;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; decided = false; holding = locked(); }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (holding || locked()) { e.preventDefault(); return; }
+    if (decided) return;
+    const dy = ty - e.touches[0].clientY;
+    if (Math.abs(dy) < 8) return;
+    decided = true;
+    if (tryTurn(dy > 0 ? 1 : -1)) { holding = true; e.preventDefault(); }
+  }, { passive: false });
+
+  // keyboard scrolling keys behave the same way
+  addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+    const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+    if (!down && !up) return;
+    if (locked()) { e.preventDefault(); return; }
+    if (tryTurn(down ? 1 : -1)) e.preventDefault();
+  });
+
+  // keyboard users tabbing into a sheet's links see that sheet
+  slides.forEach((s, k) => s.addEventListener('focusin', () => { if (k !== cur) set(k); }));
+
+  root.classList.add('no-anim'); set(0); void root.offsetHeight; root.classList.remove('no-anim');
 }
 window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
   const P = window.DOR.products;
 
-  document.querySelectorAll('[data-scrolly]').forEach(scrolly);
+  document.querySelectorAll('[data-scrolly]').forEach(pageFlip);
 
   $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 4).map(card).join('');
 
