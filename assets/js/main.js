@@ -371,6 +371,9 @@
         `<button type="button" class="rail-arrow next" aria-label="${ui('next')}">${chev('M9 4l8 8-8 8')}</button>`);
       const [prev, next] = $$('.rail-arrow', wrap);
       const update = () => {
+        // a row that fits whole stays a plain row (no carousel, no peeking card)
+        const fit = parseInt(getComputedStyle(rail).getPropertyValue('--fit'), 10);
+        rail.classList.toggle('fits', fit > 0 && rail.children.length <= fit);
         const max = rail.scrollWidth - rail.clientWidth;
         wrap.classList.toggle('has-more', max > 2);
         prev.disabled = rail.scrollLeft <= 2;
@@ -385,7 +388,8 @@
       prev.addEventListener('click', () => step(-1));
       next.addEventListener('click', () => step(1));
       rail.addEventListener('scroll', update, { passive: true });
-      if ('ResizeObserver' in window) new ResizeObserver(update).observe(rail); else addEventListener('resize', update);
+      if ('ResizeObserver' in window) new ResizeObserver(update).observe(wrap); else addEventListener('resize', update);
+      addEventListener('resize', update);
       update();
     });
   }

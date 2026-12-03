@@ -112,7 +112,7 @@ window.renderPage = function () {
       <div class="ed-info">
         <span class="stamp">No. ${p.number} / ${p.edition}</span>
         <span class="card-title" style="font-size:24px">${t(p.title)}</span>
-        <span class="muted small">${a.name} · ${p.size}</span>
+        <span class="muted small">${a.name} · ${p.sizeKey ? window.Dor.sizeOf(p.sizeKey).label : ""}</span>
         <div class="meter" style="--v:${p.left / p.edition}" aria-hidden="true"><i></i></div>
         <span class="small">${avail}</span>
         <span class="price">${money(p.price)}</span>

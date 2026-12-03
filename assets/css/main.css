@@ -284,9 +284,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
    gutters (shown only when something is hidden and the device has a mouse); phones and trackpads swipe. */
 @media (min-width: 601px) {
   /* --cols is fractional on purpose: half a card always peeks at the right edge, so it is clear there is more */
-  .rail { --cols: 3.5; --gaps: 3; --rgap: 24px; }
-  .grid.three.rail { --cols: 2.5; --gaps: 2; }
-  .ed-strip.rail { --cols: 1.5; --gaps: 1; }
+  /* --fit: how many cards fit whole in one row; when a row has no more than that, it stays a plain row */
+  .rail { --cols: 3.5; --gaps: 3; --rgap: 24px; --fit: 4; }
+  .grid.three.rail { --cols: 2.5; --gaps: 2; --fit: 3; }
+  .ed-strip.rail { --cols: 1.5; --gaps: 1; --fit: 2; }
   .rail, .grid.rail, .grid.three.rail, .ed-strip.rail { display: grid; grid-auto-flow: column; grid-template-columns: none; gap: var(--rgap);
     grid-auto-columns: calc((100% - var(--gaps) * var(--rgap)) / var(--cols));
     overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
@@ -294,9 +295,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
   .rail::-webkit-scrollbar { display: none; }
   .rail > * { scroll-snap-align: start; }
   .js .rail .reveal { opacity: 1; transform: none; }
+  .rail.fits, .grid.rail.fits, .grid.three.rail.fits, .ed-strip.rail.fits { grid-auto-flow: row; grid-template-columns: repeat(var(--fit), minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; padding: 0; margin: 0; }
 }
-@media (min-width: 601px) and (max-width: 1024px) { .grid.rail { --cols: 2.5; --gaps: 2; } }
-@media (min-width: 601px) and (max-width: 880px) { .grid.rail, .grid.three.rail { --cols: 1.5; --gaps: 1; } .ed-strip.rail { --cols: 1.2; --gaps: 1; } }
+@media (min-width: 601px) and (max-width: 1024px) { .grid.rail { --cols: 2.5; --gaps: 2; --fit: 3; } }
+@media (min-width: 601px) and (max-width: 880px) { .grid.rail, .grid.three.rail { --cols: 1.5; --gaps: 1; --fit: 2; } .ed-strip.rail { --cols: 1.2; --gaps: 1; --fit: 1; } }
 .rail-wrap { position: relative; }
 .rail-arrow { display: none; position: absolute; top: var(--arrow-y, 40%); transform: translateY(-50%); z-index: 4; width: var(--gutter); height: 72px; border: 0; padding: 0; background: none; color: var(--ink); place-items: center; transition: opacity .2s, transform .2s var(--ease); }
 .rail-arrow svg { width: min(28px, var(--gutter)); height: 28px; transition: transform .2s var(--ease); }
