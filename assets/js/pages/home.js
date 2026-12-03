@@ -3,7 +3,7 @@
 /* Body carousel (limited editions, objects), endless: it always moves forward (last → first continues to the right).
    A copy of the last slide sits before the first and a copy of the first after the last; when the track
    lands on a copy it jumps, without animation, to the real slide it copies. Moves on its own every
-   data-interval ms (2 s), pauses while the pointer is over it; arrows in the edges on hover; phones swipe. */
+   data-interval ms (5 s), pauses while the pointer is over it; arrows in the edges on hover; phones swipe. */
 function heroSlider(root) {
   const { $, $$ } = window.Dor;
   const track = $('[data-slides]', root);
