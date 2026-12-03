@@ -1,88 +1,49 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Body carousel (limited editions, objects), vertical and endless: slides rise from below, always in the
-   same direction. A copy of the first slide sits after the last; when the track reaches it, it jumps back
-   to the real first slide without animation. Moves every data-interval ms (5 s), pauses while the mouse
-   is over it or a control has keyboard focus. Up/down buttons, dots, the arrow keys and a sideways swipe on phones move it by hand. */
-function vCarousel(root) {
+/* Scroll-driven panel (limited editions, objects). The section is taller than the screen and its inner
+   frame sticks under the header while the page scrolls past; the scroll position picks the slide.
+   Scrolling down brings the next slide up from below, scrolling up brings the previous one back.
+   No timer and no buttons: the page scroll is the only control. */
+function scrolly(root) {
   const { $, $$ } = window.Dor;
+  const stick = $('.vcar-stick', root);
   const track = $('[data-slides]', root);
-  const real = $$('.slide', track);
-  const n = real.length;
-  const DUR = Number(root.dataset.interval) || 5000;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slides = $$('.slide', track);
+  const n = slides.length;
+  const header = $('#site-header');
+  const dots = $('[data-dots]', root);
+  dots.innerHTML = slides.map(() => '<span class="vdot"><i></i></span>').join('');
+  const dotEls = $$('.vdot', dots);
+  root.style.setProperty('--n', n);
 
-  const clone = real[0].cloneNode(true);
-  clone.classList.add('clone'); clone.setAttribute('aria-hidden', 'true'); clone.inert = true;
-  track.append(clone);
-
-  const dotsEl = $('[data-dots]', root);
-  dotsEl.innerHTML = real.map((s, i) => `<button class="vdot" type="button" role="tab" aria-selected="${i === 0}" aria-label="Slide ${i + 1}"><i></i></button>`).join('');
-  const dots = $$('.vdot', dotsEl);
-
-  let pos = 0, timer = null, paused = false, busy = false;
-  const all = $$('.slide', track);
-  const place = (p, animate) => {
-    track.style.transition = animate && !reduce ? '' : 'none';
-    track.style.transform = `translateY(${-p * 100}%)`;
-    if (!animate || reduce) { void track.offsetHeight; track.style.transition = ''; }
+  let cur = -1, top = 0, ticking = false;
+  const set = (i) => {
+    if (i === cur) return;
+    cur = i;
+    track.style.transform = `translateY(${-i * 100}%)`;
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.setAttribute('aria-hidden', k !== i); });
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
   };
-  const setActive = (i) => {
-    // while the copy of the first slide is showing, the real first slide is already "on",
-    // so the jump back to it changes nothing visible
-    all.forEach((s, p) => {
-      s.classList.toggle('active', p === pos || (pos === n && p === 0));
-      if (!s.classList.contains('clone')) { s.setAttribute('aria-hidden', p !== i); s.inert = p !== i; }
-    });
-    dots.forEach((d, k) => d.setAttribute('aria-selected', k === i));
+  const measure = () => { top = header ? header.offsetHeight : 0; root.style.setProperty('--stick-top', top + 'px'); };
+  const update = () => {
+    ticking = false;
+    const travel = root.offsetHeight - stick.offsetHeight;
+    const p = travel > 0 ? (top - root.getBoundingClientRect().top) / travel : 0;
+    set(Math.min(n - 1, Math.max(0, Math.floor(p * n))));
   };
-  const go = (p, manual) => {
-    if (busy) return;
-    if (p < 0) { place(n, false); p = n - 1; }       // going up from the first: start from the copy
-    pos = p;
-    place(pos, true);
-    setActive(pos % n);
-    if (pos === n) {                                  // landed on the copy of the first slide
-      busy = true;
-      setTimeout(() => { pos = 0; place(0, false); setActive(0); busy = false; }, reduce ? 0 : 950);
-    }
-    if (manual) restart();
-  };
-  const restart = () => {
-    clearInterval(timer); timer = null;
-    if (reduce || paused) return;
-    timer = setInterval(() => go(pos + 1), DUR);
-  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', () => { measure(); update(); });
+  // keyboard users tabbing into a slide's links see that slide
+  slides.forEach((s, k) => s.addEventListener('focusin', () => set(k)));
 
-  dots.forEach((d, i) => d.addEventListener('click', () => go(i, true)));
-  $('[data-prev]', root).addEventListener('click', () => go(pos - 1, true));
-  $('[data-next]', root).addEventListener('click', () => go(pos + 1, true));
-  root.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); go(pos + 1, true); }
-    if (e.key === 'ArrowUp') { e.preventDefault(); go(pos - 1, true); }
-  });
-  // phones: swipe left for the next slide, right for the previous; vertical swipes still scroll the page
-  let sx = 0, sy = 0;
-  root.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  root.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(pos + (dx < 0 ? 1 : -1), true);
-  }, { passive: true });
-  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { paused = true; restart(); } });
-  root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { paused = false; restart(); } });
-  root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { paused = true; restart(); } });
-  root.addEventListener('focusout', () => { paused = false; restart(); });
-  document.addEventListener('visibilitychange', () => { paused = document.hidden; restart(); });
-
-  place(0, false);
-  setActive(0);
-  restart();
+  measure();
+  track.style.transition = 'none'; update(); void track.offsetHeight; track.style.transition = '';
 }
 window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
   const P = window.DOR.products;
 
-  document.querySelectorAll('[data-carousel]').forEach(vCarousel);
+  document.querySelectorAll('[data-scrolly]').forEach(scrolly);
 
   $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 4).map(card).join('');
 

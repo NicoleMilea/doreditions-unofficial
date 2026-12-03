@@ -1,6 +1,6 @@
 # Dor Editions — prototype
 
-A static HTML, CSS and JavaScript prototype of doreditions.com, used as the visual and interaction reference for the real platform. Desktop and mobile share the same responsive code. On desktop the content runs the full width of the window up to 1680 px; on wider screens it is centred. Bands that pair text with a picture (the "dor" definition, the carousel, artist of the month, newsletter) keep their content in a centred 1240 px column, so text and picture stay close on any screen, while their backgrounds run edge to edge.
+A static HTML, CSS and JavaScript prototype of doreditions.com, used as the visual and interaction reference for the real platform. Desktop and mobile share the same responsive code. On desktop the content runs the full width of the window up to 1680 px; on wider screens it is centred. Bands that pair text with a picture (the "dor" definition, the scroll panel, artist of the month, newsletter) keep their content in a centred 1240 px column, so text and picture stay close on any screen, while their backgrounds run edge to edge.
 
 Everything in it is sample content: artists, artworks (drawn as SVG placeholders), prices, stock and shipping rates. There is no backend, no database and no browser storage.
 
@@ -17,7 +17,7 @@ python3 -m http.server 8000
 
 | Page | File | Notes |
 | --- | --- | --- |
-| Home | `index.html` | Static hero in three columns (GIF, message, room scene; stacked on phones), "dor" definition, carousel with limited editions and objects (text sits on the image), new arrivals, limited editions, objects, artist of the month, newsletter |
+| Home | `index.html` | Static hero in three columns (GIF, message, room scene; stacked on phones), "dor" definition, scroll-driven panel with limited editions and objects (text sits on the image), new arrivals, limited editions, objects, artist of the month, newsletter |
 | Shop | `shop.html` | Category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
 | Product | `product.html?id=…` | One template for the three kinds: print (only the sizes allowed for that print, XL marked; print only or DOR frame in six finishes, with the artist's recommended frame), limited edition (edition counter), object (stock, sold-out notify form) |
 | Artists | `artist.html`, `artist.html?id=…` | List of artists; each profile is editorial: a wide photo of the artist at home, intro, a quote, an "at home with" photo essay with a short Q&A, their works and more artists. Photos are illustrated placeholders for real photography |
@@ -48,7 +48,7 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 ## Motion and loading states
 
 - Home hero: static; the three columns fade up on load. The door GIF (`assets/art/hero-door.gif`) is a placeholder for a real loop, for example an artist at work; on the real site a short muted video (MP4/WebM) is lighter than a GIF.
-- Home carousel (limited editions, objects), vertical and endless: the next slide rises from below every 5 s, always in the same direction, and the carousel pauses while the mouse is over it; up/down arrows, slim vertical indicators, the arrow keys and, on phones, a sideways swipe move it by hand. On phones the whole slide, text and picture, fits one screen under the header.
+- Home panel (limited editions, objects), driven by scrolling: the panel fills the screen under the header and stays pinned while the page scrolls past it; scrolling down brings the next slide up from below, scrolling up brings the previous one back. No timer, no buttons; a slim vertical indicator shows which slide is on. Each slide takes 55vh of scrolling (`.vcar` in `pages.css`).
 - Phone rails: below 600 px, the home sections, related products and an artist's works become swipeable rails showing one card and half of the next.
 - Page transition: the door arch draws itself while the next page opens (`.door-veil` in `main.js`).
 - Image skeletons: artwork frames show a shimmer until the image appears. The delay is simulated (250–900 ms) so the loader can be judged.

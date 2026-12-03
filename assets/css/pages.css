@@ -23,29 +23,26 @@
 @media (prefers-reduced-motion: reduce) { .hero3 > * { animation: none; } }
 
 /* ---------- Body carousel (was the hero slider) ---------- */
-/* vertical: one slide tall window, track moves up */
-.vcar { position: relative; height: clamp(420px, 62vh, 560px); overflow: hidden; }
-.vcar .slides { display: flex; flex-direction: column; height: 100%; overflow: visible; scroll-snap-type: none; transition: transform .9s var(--ease); will-change: transform; }
+/* scroll-driven: the section is taller than its frame; the frame fills the screen under the header,
+   sticks there, and each slide owns 55vh of scrolling */
+.vcar { --slide-h: max(420px, calc(100svh - var(--stick-top, 166px))); position: relative; height: calc(var(--slide-h) + var(--n, 2) * 55vh); }
+.vcar-stick { position: sticky; top: var(--stick-top, 0px); height: var(--slide-h); overflow: hidden; }
+.vcar .slides { display: flex; flex-direction: column; height: 100%; overflow: visible; scroll-snap-type: none; transition: transform .8s var(--ease); will-change: transform; }
 .vcar .slide { flex: 0 0 100%; height: 100%; min-height: 0; display: grid; align-items: center; }
 .vcar .scene { position: absolute; inset: 0; height: auto; }
 /* the picture lines up with the right edge of a centred column, the copy with its left edge */
-.vcar .scene-art { width: min(40%, 520px, 82vh); right: max(6%, calc((100% - var(--inner)) / 2 + 40px)); bottom: 8%; }
+.vcar .scene-art { width: min(40%, 520px, 70vh); right: max(6%, calc((100% - var(--inner)) / 2 + 40px)); bottom: 12%; }
 .vcar .hang { margin-bottom: 96px; }
 .vcar .hang:has(+ .bench) { margin-bottom: 72px; }
 .vcar .scene-art.objects { bottom: 34%; }
 .vcar .slide-copy { max-width: none; padding-inline: max(var(--gutter), calc((100% - var(--inner)) / 2 + var(--gutter))) var(--gutter); }
 .vcar .copy-card { padding-block: 0; }
 .js .vcar .slide:not(.active) .scene-art { transform: translateY(28px); }
-.vcar-ctrl { position: absolute; right: max(calc(var(--gutter) - 8px), calc((100% - var(--inner)) / 2 - 56px)); top: 50%; transform: translateY(-50%); z-index: 3; display: grid; justify-items: center; gap: 6px; }
-.vcar-ctrl > button { width: 40px; height: 40px; border: 0; background: none; padding: 0; color: var(--ink); display: grid; place-items: center; }
-.vcar-ctrl > button svg { transition: transform .25s var(--ease); }
-.vcar-ctrl > button:hover svg { transform: scale(1.25); }
-.vcar { touch-action: pan-y; }
-.vdots { display: grid; gap: 2px; }
-.vdot { width: 28px; height: 36px; border: 0; background: none; padding: 0; display: grid; justify-items: center; }
+.vcar .vdots { position: absolute; right: max(var(--gutter), calc((100% - var(--inner)) / 2 - 40px)); top: 50%; transform: translateY(-50%); z-index: 3; display: grid; gap: 6px; }
+.vdot { display: block; width: 3px; height: 32px; }
 .vdot i { width: 3px; height: 100%; background: rgba(43,38,34,.18); border-radius: 2px; overflow: hidden; display: block; }
 .vdot i::after { content: ""; display: block; width: 100%; height: 100%; background: var(--ink); transform: scaleY(0); transform-origin: top; transition: transform .4s var(--ease); }
-.vdot[aria-selected="true"] i::after { transform: scaleY(1); }
+.vdot.on i::after { transform: scaleY(1); }
 .hero-slider { position: relative; }
 .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .slides::-webkit-scrollbar { display: none; }
@@ -118,23 +115,22 @@
   .edge-btn { display: none; }
   .dots { top: calc(clamp(320px, 54svh, 460px) - 32px); bottom: auto; }
   /* phone: the whole slide, text and picture, fits one screen under the header */
-  .vcar { height: min(640px, calc(100svh - var(--header-h) - 34px - 16px)); min-height: 500px; }
+  .vcar { --slide-h: max(480px, calc(100svh - var(--stick-top, 98px))); }
   .vcar .slide { display: block; }
   .vcar .scene { position: absolute; inset: 0; height: auto; }
-  .vcar .scene-art { width: min(64%, 34svh); right: auto; left: 50%; bottom: 5%; transform: translateX(-50%); }
+  .vcar .scene-art { width: min(72%, 36svh); right: auto; left: 50%; bottom: 8%; transform: translateX(-50%); }
   .js .vcar .slide:not(.active) .scene-art { transform: translate(-50%, 28px); }
   .vcar .scene-art.objects { width: min(84%, 44svh); bottom: 24%; }
   .vcar .hang { margin-bottom: 64px; }
   .vcar .hang:has(+ .bench) { margin-bottom: 58px; }
   .vcar .board.fir { height: 34px; }
   .vcar .on-top .obj { height: 64px !important; }
-  .vcar .copy-card { padding: 24px 52px 0 0; gap: 10px; }
+  .vcar .copy-card { padding: 24px 28px 0 0; gap: 10px; }
   .vcar .hero-h { font-size: clamp(30px, 8.4vw, 40px); }
   .vcar .copy-card p { font-size: 15px; }
   .vcar .cta-row .btn { min-height: 44px; padding-inline: 16px; }
-  .vcar-ctrl { right: 8px; top: 24px; transform: none; }
-  .vcar-ctrl > button { width: 36px; height: 32px; }
-  .vdot { height: 26px; }
+  .vcar .vdots { right: 14px; top: 28px; transform: none; }
+  .vdot { height: 24px; }
   .vcar .ed-tag { font-size: 12px; bottom: -30px; }
   .board { height: 56px; }
   .hang { margin-bottom: 104px; }
