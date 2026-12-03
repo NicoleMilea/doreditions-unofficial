@@ -1,14 +1,12 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Scroll-driven panel (limited editions, objects). The section is taller than the screen and its inner
-   frame sticks under the header while the page scrolls past. The slides follow the scroll directly:
-   as soon as the frame is pinned, every pixel scrolled moves the next slide up by the same share, so
-   there is no dead scroll and no delay; scrolling up runs it backwards. No timer, no buttons. */
+/* Scroll-driven panel (limited editions, objects), built as a cube: each slide is a face, and the cube
+   turns on its horizontal axis. It pins on the current face; the next notch of scroll turns the cube
+   down to the next face, scrolling back up turns it back. No timer, no buttons. */
 function scrolly(root) {
   const { $, $$ } = window.Dor;
   const stick = $('.vcar-stick', root);
-  const track = $('[data-slides]', root);
-  const slides = $$('.slide', track);
+  const slides = $$('.slide', root);
   const n = slides.length;
   const header = $('#site-header');
   const dots = $('[data-dots]', root);
@@ -16,27 +14,37 @@ function scrolly(root) {
   const dotEls = $$('.vdot', dots);
   root.style.setProperty('--n', n);
 
-  let cur = -1, top = 0, ticking = false;
-  const measure = () => { top = header ? header.offsetHeight : 0; root.style.setProperty('--stick-top', top + 'px'); };
+  let cur = -1, ticking = false;
+  const set = (i) => {
+    if (i === cur) return;
+    cur = i;
+    root.style.setProperty('--i', i);
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.classList.toggle('before', k < i);   // already seen: waits above
+      s.classList.toggle('after', k > i);    // still to come: waits below
+      s.setAttribute('aria-hidden', k !== i);
+      s.inert = k !== i;
+    });
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+  };
+  const measure = () => root.style.setProperty('--stick-top', (header ? header.offsetHeight : 0) + 'px');
   const update = () => {
     ticking = false;
+    const pinTop = parseFloat(getComputedStyle(stick).top) || 0;
     const travel = root.offsetHeight - stick.offsetHeight;
-    const p = travel > 0 ? Math.min(1, Math.max(0, (top - root.getBoundingClientRect().top) / travel)) : 0;
-    const offset = p * (n - 1);                       // 0 … n-1, fractional while moving
-    track.style.transform = `translate3d(0, ${-offset * 100}%, 0)`;
-    const i = Math.round(offset);
-    if (i !== cur) {
-      cur = i;
-      slides.forEach((s, k) => s.setAttribute('aria-hidden', k !== i));
-      dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
-    }
+    const pad = parseFloat(getComputedStyle(root).paddingTop) || 0;
+    const past = pinTop - (root.getBoundingClientRect().top + pad);   // px scrolled since the panel pinned
+    const step = travel / Math.max(1, n - 1);
+    // the panel pins on the current slide; the next wheel notch (~110 px) turns it; the rest of the step lets it be seen
+    const T = Math.min(110, step * 0.35);
+    set(past <= T ? 0 : Math.min(n - 1, 1 + Math.floor((past - T) / step)));
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', () => { measure(); update(); });
 
   measure();
-  update();
+  root.classList.add('no-anim'); update(); void root.offsetHeight; root.classList.remove('no-anim');
 }
 window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
