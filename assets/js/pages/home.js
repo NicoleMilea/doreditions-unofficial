@@ -1,88 +1,73 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Body carousel (limited editions, objects), endless: it always moves forward (last → first continues to the right).
-   A copy of the last slide sits before the first and a copy of the first after the last; when the track
-   lands on a copy it jumps, without animation, to the real slide it copies. Moves on its own every
-   data-interval ms (5 s), pauses while the pointer is over it; arrows in the edges on hover; phones swipe. */
-function heroSlider(root) {
+/* Body carousel (limited editions, objects), vertical and endless: slides rise from below, always in the
+   same direction. A copy of the first slide sits after the last; when the track reaches it, it jumps back
+   to the real first slide without animation. Moves every data-interval ms (5 s), pauses while the mouse
+   is over it or a control has keyboard focus. Up/down buttons, dots and the arrow keys move it by hand. */
+function vCarousel(root) {
   const { $, $$ } = window.Dor;
   const track = $('[data-slides]', root);
   const real = $$('.slide', track);
   const n = real.length;
-  const dotsEl = $('[data-dots]', root);
-  const DUR = Number(root.dataset.interval) || 10000;
+  const DUR = Number(root.dataset.interval) || 5000;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const copy = (el) => {
-    const c = el.cloneNode(true);
-    c.classList.add('clone'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
-    c.querySelectorAll('h1').forEach((h) => { const d = document.createElement('p'); d.className = h.className; d.innerHTML = h.innerHTML; h.replaceWith(d); });
-    c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
-    return c;
+  const clone = real[0].cloneNode(true);
+  clone.classList.add('clone'); clone.setAttribute('aria-hidden', 'true'); clone.inert = true;
+  track.append(clone);
+
+  const dotsEl = $('[data-dots]', root);
+  dotsEl.innerHTML = real.map((s, i) => `<button class="vdot" type="button" role="tab" aria-selected="${i === 0}" aria-label="Slide ${i + 1}"><i></i></button>`).join('');
+  const dots = $$('.vdot', dotsEl);
+
+  let pos = 0, timer = null, paused = false, busy = false;
+  const all = $$('.slide', track);
+  const place = (p, animate) => {
+    track.style.transition = animate && !reduce ? '' : 'none';
+    track.style.transform = `translateY(${-p * 100}%)`;
+    if (!animate || reduce) { void track.offsetHeight; track.style.transition = ''; }
   };
-  track.prepend(copy(real[n - 1]));
-  track.append(copy(real[0]));
-  const all = $$('.slide', track);          // [copy of last, 1, 2, …, n, copy of first]
-  const realOf = (pos) => (pos - 1 + n) % n;
-
-  let pos = 1, timer = null, paused = false;
-  const w = () => track.clientWidth;
-  const jump = (p) => { track.style.scrollSnapType = 'none'; track.scrollLeft = p * w(); pos = p; requestAnimationFrame(() => { track.style.scrollSnapType = ''; }); };
-
-  dotsEl.innerHTML = real.map((s, i) => `<button class="dot" type="button" role="tab" aria-selected="${i === 0}" aria-label="Slide ${i + 1}"><i></i></button>`).join('');
-  const dots = $$('.dot', dotsEl);
-
   const setActive = (i) => {
+    // while the copy of the first slide is showing, the real first slide is already "on",
+    // so the jump back to it changes nothing visible
     all.forEach((s, p) => {
-      const on = realOf(p) === i;
-      s.classList.toggle('active', on);
-      if (!s.classList.contains('clone')) { s.setAttribute('aria-hidden', !on); s.inert = !on; }
+      s.classList.toggle('active', p === pos || (pos === n && p === 0));
+      if (!s.classList.contains('clone')) { s.setAttribute('aria-hidden', p !== i); s.inert = p !== i; }
     });
     dots.forEach((d, k) => d.setAttribute('aria-selected', k === i));
+  };
+  const go = (p, manual) => {
+    if (busy) return;
+    if (p < 0) { place(n, false); p = n - 1; }       // going up from the first: start from the copy
+    pos = p;
+    place(pos, true);
+    setActive(pos % n);
+    if (pos === n) {                                  // landed on the copy of the first slide
+      busy = true;
+      setTimeout(() => { pos = 0; place(0, false); setActive(0); busy = false; }, reduce ? 0 : 950);
+    }
+    if (manual) restart();
   };
   const restart = () => {
     clearInterval(timer); timer = null;
     if (reduce || paused) return;
-    timer = setInterval(() => step(1, false), DUR);
-  };
-  const moveTo = (p, manual) => {
-    pos = p;
-    track.scrollTo({ left: p * w(), behavior: reduce ? 'auto' : 'smooth' });
-    setActive(realOf(p));
-    if (manual) restart();
-  };
-  const step = (dir, manual = true) => {
-    if (pos + dir > n + 1) jump(1);       // clicked again while still on the copy of the first
-    if (pos + dir < 0) jump(n);
-    moveTo(pos + dir, manual);
+    timer = setInterval(() => go(pos + 1), DUR);
   };
 
-  // when the track settles: on a copy, hop to the real slide it shows
-  let settle;
-  const onSettled = () => {
-    const p = Math.round(track.scrollLeft / w());
-    if (p === n + 1) jump(1);
-    else if (p === 0) jump(n);
-    else if (p !== pos) { pos = p; restart(); }
-    setActive(realOf(pos));
-  };
-  track.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(onSettled, 120); }, { passive: true });
-
-  dots.forEach((d, i) => d.addEventListener('click', () => moveTo(i + 1, true)));
-  $('[data-prev]', root).addEventListener('click', () => step(-1));
-  $('[data-next]', root).addEventListener('click', () => step(1));
-  track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i, true)));
+  $('[data-prev]', root).addEventListener('click', () => go(pos - 1, true));
+  $('[data-next]', root).addEventListener('click', () => go(pos + 1, true));
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); go(pos + 1, true); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); go(pos - 1, true); }
   });
-  root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { paused = true; restart(); } });
-  root.addEventListener('focusout', () => { paused = false; restart(); });
   root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { paused = true; restart(); } });
   root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { paused = false; restart(); } });
+  root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { paused = true; restart(); } });
+  root.addEventListener('focusout', () => { paused = false; restart(); });
   document.addEventListener('visibilitychange', () => { paused = document.hidden; restart(); });
-  addEventListener('resize', () => jump(pos));
 
-  jump(1);
+  place(0, false);
   setActive(0);
   restart();
 }
@@ -90,7 +75,7 @@ window.renderPage = function () {
   const { t, ui, money, href, $, card, art, artistById, LANG } = window.Dor;
   const P = window.DOR.products;
 
-  document.querySelectorAll('[data-carousel]').forEach(heroSlider);
+  document.querySelectorAll('[data-carousel]').forEach(vCarousel);
 
   $('[data-new]').innerHTML = P.filter((p) => p.type === 'print').slice(0, 4).map(card).join('');
 
