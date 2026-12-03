@@ -1,8 +1,9 @@
 /* Home: hero slider, new arrivals, limited editions, objects, newsletter */
 
-/* Scroll-driven panel (limited editions, objects), built as a cube: each slide is a face, and the cube
-   turns on its horizontal axis. It pins on the current face; the next notch of scroll turns the cube
-   down to the next face, scrolling back up turns it back. No timer, no buttons. */
+/* Scroll-driven panel (limited editions, objects). It pins on the current slide; the next notch of scroll
+   moves to the next one, scrolling back up returns. Two motions (?panel=page to compare):
+   cube: each slide is a face of a cube that turns on its horizontal axis;
+   page: slides are stacked sheets; the top one lifts from its top edge like a wall-calendar page. */
 function scrolly(root) {
   const { $, $$ } = window.Dor;
   const stick = $('.vcar-stick', root);
@@ -13,6 +14,19 @@ function scrolly(root) {
   dots.innerHTML = slides.map(() => '<span class="vdot"><i></i></span>').join('');
   const dotEls = $$('.vdot', dots);
   root.style.setProperty('--n', n);
+
+  // two motions to compare in the prototype: a turning cube (default) or a page lifting like a wall calendar
+  const { qs, href, LANG } = window.Dor;
+  const mode = qs('panel') === 'page' ? 'page' : 'cube';
+  root.dataset.mode = mode;
+  const L = (en, ro) => (LANG === 'ro' ? ro : en);
+  const sw = document.createElement('div');
+  sw.className = 'mode-switch';
+  sw.innerHTML = `<span>${L('Prototype:', 'Prototip:')}</span>` +
+    [['cube', L('Cube', 'Cub')], ['page', L('Page', 'Filă')]].map(([m, t]) =>
+      `<a href="${href('index.html' + (m === 'page' ? '?panel=page' : ''))}#panel" ${m === mode ? 'aria-current="true"' : ''}>${t}</a>`).join('');
+  stick.append(sw);
+  root.id = 'panel';
 
   let cur = -1, ticking = false;
   const set = (i) => {

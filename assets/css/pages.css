@@ -56,8 +56,22 @@
 .js .vcar .slides .slide.active .copy-card > :nth-child(3) { transition-delay: .67s; }
 .js .vcar .slides .slide.active .copy-card > :nth-child(4) { transition-delay: .73s; }
 .js .vcar .slides .slide .scene-art { transform: none; opacity: 1; transition: none; }
+/* the face or sheet that is leaving keeps its text printed on it while it turns away */
+.js .vcar[data-mode] .slides .slide.before .copy-card > * { transform: none; opacity: 1; transition: none; }
 .vcar.no-anim *, .vcar.no-anim { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .vcar .slides, .vcar .slide::after { transition: none; } .js .vcar .slides .slide .copy-card > * { transition: none; } }
+/* page mode: stacked sheets; the top one lifts toward the viewer from its top edge and is gone,
+   the one underneath brightens as it is uncovered; scrolling up lays the sheet back down */
+.vcar[data-mode="page"] .slides { transform: none; transition: none; }
+.vcar[data-mode="page"] .slide { transform: none; transform-origin: 50% 0; z-index: calc(10 - var(--k, 0)); transition: transform 1.05s cubic-bezier(.55, 0, .25, 1); }
+.vcar[data-mode="page"] .slide.before { transform: rotateX(100deg); }
+.vcar[data-mode="page"] .slide::after { opacity: .28; transition-duration: 1.05s; }
+.vcar[data-mode="page"] .slide.active::after { opacity: 0; }
+.vcar[data-mode="page"] .slide.before::after { opacity: .15; }
+.mode-switch { position: absolute; left: 12px; bottom: 12px; z-index: 20; display: flex; gap: 2px; align-items: center; font-size: 12px; background: rgba(250,249,246,.9); border: 1px solid var(--stone); padding: 3px 4px 3px 10px; }
+.mode-switch span { color: var(--ink-2); margin-right: 6px; }
+.mode-switch a { text-decoration: none; padding: 4px 10px; color: var(--ink); }
+.mode-switch a[aria-current] { background: var(--ink); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .vcar .slides, .vcar .slide, .vcar .slide::after { transition: none !important; } .js .vcar .slides .slide .copy-card > * { transition: none; } }
 .vcar .vdots { position: absolute; right: max(var(--gutter), calc((100% - var(--inner)) / 2 - 40px)); top: 50%; transform: translateY(-50%); z-index: 3; display: grid; gap: 6px; }
 .vdot { display: block; width: 3px; height: 32px; }
 .vdot i { width: 3px; height: 100%; background: rgba(43,38,34,.18); border-radius: 2px; overflow: hidden; display: block; }
