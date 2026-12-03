@@ -131,13 +131,14 @@ p { margin: 0; }
 /* Loader: the arch draws left to right; while the page is still loading the same animation plays in
    reverse (un-drawing right to left, as if leaving), then forward again, and so on. Coming from another
    Dor page it starts already drawn, so a page change never shows two drawings in a row. */
-.door-veil path { stroke: var(--fir); stroke-width: 3; fill: none; stroke-dasharray: 100; stroke-dashoffset: 100; animation: doorline .9s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
-.door-cont .door-veil path { animation-delay: -.9s; }
+.door-veil path { stroke: var(--fir); stroke-width: 3; fill: none; stroke-dasharray: 100; stroke-dashoffset: 100; animation: doorline .97s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
+.door-cont .door-veil path { animation-delay: -.72s; } /* starts just drawn, so the whole half-second rest comes first */
 .door-veil.gone { opacity: 0; }
 .door-veil.leaving { opacity: 1; transition: opacity .25s var(--ease); }
 .door-veil.leaving path { animation: draw .35s var(--ease) forwards; }
 /* forward: draws left to right, then rests drawn; backward (alternate): rests, then un-draws right to left */
-@keyframes doorline { 0% { stroke-dashoffset: 100; } 80%, 100% { stroke-dashoffset: 0; } }
+/* draw in .72s, then the arch rests whole for about half a second (end of forward + start of reverse) before un-drawing */
+@keyframes doorline { 0% { stroke-dashoffset: 100; } 74%, 100% { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .door-veil path { animation: none; stroke-dashoffset: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
