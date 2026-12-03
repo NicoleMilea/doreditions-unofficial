@@ -132,7 +132,7 @@ p { margin: 0; }
    reverse (un-drawing right to left, as if leaving), then forward again, and so on. Coming from another
    Dor page it starts already drawn, so a page change never shows two drawings in a row. */
 .door-veil path { stroke: var(--fir); stroke-width: 3; fill: none; stroke-dasharray: 100; stroke-dashoffset: 100; animation: doorline .9s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
-.door-veil.cont path { animation-delay: -.9s; }
+.door-cont .door-veil path { animation-delay: -.9s; }
 .door-veil.gone { opacity: 0; }
 .door-veil.leaving { opacity: 1; transition: opacity .25s var(--ease); }
 .door-veil.leaving path { animation: draw .35s var(--ease) forwards; }

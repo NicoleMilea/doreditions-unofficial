@@ -325,13 +325,18 @@
 
   /* ---------- motion: page door, reveal ---------- */
   function pageDoor() {
-    const veil = document.createElement('div');
-    veil.className = 'door-veil';
-    veil.innerHTML = '<svg viewBox="0 0 104 124" aria-hidden="true"><path pathLength="100" d="M4 122V52A48 48 0 0 1 100 52V122"/></svg>';
-    // arriving from another Dor page (the tab's name is set just before leaving): the arch was just drawn
-    // there, so continue from drawn instead of drawing it a second time
-    if (window.name === 'dor-door') { veil.classList.add('cont'); window.name = ''; }
-    document.body.appendChild(veil);
+    // The veil is written into every page's HTML, so it covers the page from the very first paint
+    // (a veil added later by script would let the new page flash through for a frame).
+    // A small script in <head> marks a page change (the tab's name is set just before leaving), and the
+    // arch then continues from drawn instead of drawing a second time.
+    let veil = $('.door-veil');
+    if (!veil) {
+      veil = document.createElement('div');
+      veil.className = 'door-veil';
+      veil.innerHTML = '<svg viewBox="0 0 104 124" aria-hidden="true"><path pathLength="100" d="M4 122V52A48 48 0 0 1 100 52V122"/></svg>';
+      document.body.prepend(veil);
+    }
+    window.name = '';
     const open = () => veil.classList.add('gone');
     (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(open, 320));
     setTimeout(open, 1200);
@@ -345,7 +350,8 @@
       if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       e.preventDefault();
-      veil.classList.remove('gone', 'cont'); veil.classList.add('leaving');
+      document.documentElement.classList.remove('door-cont');
+      veil.classList.remove('gone'); veil.classList.add('leaving');
       const path = veil.querySelector('path'); path.style.animation = 'none'; void path.offsetWidth; path.style.animation = '';
       window.name = 'dor-door';
       setTimeout(() => { location.href = a.href; }, 360);
