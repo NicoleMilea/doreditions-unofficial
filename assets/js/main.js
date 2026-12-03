@@ -337,26 +337,10 @@
       document.body.prepend(veil);
     }
     window.name = '';
-    // Page ready: the paper behind the arch starts fading at once, while the arch, still fully opaque,
-    // finishes drawing from wherever it is (even mid-reverse) over the page; only then does it fade.
-    const arch = veil.querySelector('path');
-    let opened = false;
-    const open = () => {
-      if (opened) return;
-      opened = true;
-      const cur = parseFloat(getComputedStyle(arch).strokeDashoffset) || 0;
-      arch.style.animation = 'none';
-      arch.style.strokeDashoffset = cur;
-      void arch.getBoundingClientRect();
-      const t = Math.max(0.3, (cur / 100) * 0.75);
-      arch.style.transition = `stroke-dashoffset ${t}s cubic-bezier(.33, 0, .2, 1)`;
-      arch.style.strokeDashoffset = 0;
-      veil.classList.add('fading');
-      setTimeout(() => veil.classList.add('gone'), t * 1000 + 180);
-    };
+    const open = () => veil.classList.add('gone');
     (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(open, 320));
     setTimeout(open, 1200);
-    addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('leaving'); veil.classList.add('fading', 'gone'); window.name = ''; } });
+    addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('leaving'); veil.classList.add('gone'); window.name = ''; } });
 
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]');
@@ -368,9 +352,7 @@
       e.preventDefault();
       document.documentElement.classList.remove('door-cont');
       veil.classList.remove('gone'); veil.classList.add('leaving');
-      veil.classList.remove('fading');
-      arch.style.transition = ''; arch.style.strokeDashoffset = '';
-      arch.style.animation = 'none'; void arch.getBoundingClientRect(); arch.style.animation = '';
+      const path = veil.querySelector('path'); path.style.animation = 'none'; void path.offsetWidth; path.style.animation = '';
       window.name = 'dor-door';
       setTimeout(() => { location.href = a.href; }, 360);
     });
