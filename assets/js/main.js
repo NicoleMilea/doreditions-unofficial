@@ -227,21 +227,17 @@
     const footer = $('#site-footer');
     if (footer) {
       const L = (en, ro) => (LANG === 'ro' ? ro : en);
+      // only pages Dor already has; new groups get added as the pages appear
       const cols = [
         [L('Shop', 'Magazin'), [
-          ['shop.html?cat=print', ui('prints')], ['shop.html?cat=limited', ui('limited')], ['shop.html?cat=object', ui('objects')],
-          ['shop.html', L('All work', 'Toate lucrările')], ['help.html#gift', L('Gift cards', 'Carduri cadou')]]],
-        [L('Customer care', 'Ajutor'), [
-          ['help.html#contact', ui('contact')], ['help.html#shipping', L('Shipping & delivery', 'Livrare')], ['help.html#returns', L('Returns & exchanges', 'Retururi și schimburi')],
-          ['help.html#faq', L('FAQ', 'Întrebări frecvente')], ['help.html#withdrawal', L('Withdrawal form', 'Formular de retragere')], ['help.html#track', L('Track an order', 'Urmărește comanda')]]],
-        [L('About us', 'Despre noi'), [
-          ['about.html', L('Our story', 'Povestea noastră')], ['artist.html', L('Our artists', 'Artiștii noștri')], ['shop.html?cat=object', L('Makers & workshops', 'Meșteri și ateliere')],
-          ['help.html#materials', L('Paper & frames', 'Hârtie și rame')]]],
-        [L('Collaborations', 'Colaborări'), [
-          ['for-artists.html', L('Artist submissions', 'Aplică ca artist')], ['for-artists.html#apply', L('Makers & craftspeople', 'Meșteri populari')], ['login.html?role=artist', L('Artist Studio login', 'Intrare Studio artist')]]],
-        [L('Professionals', 'Profesioniști'), [
-          ['trade.html', L('Trade & interiors', 'Designeri și amenajări')], ['trade.html#enquire', L('Become a stockist', 'Devino revânzător')], ['help.html#press', L('Press', 'Presă')]]],
-        [L('Connect', 'Urmărește-ne'), [
+          ['shop.html?cat=print', ui('prints')], ['shop.html?cat=limited', ui('limited')], ['shop.html?cat=object', ui('objects')]]],
+        [L('Help', 'Ajutor'), [
+          ['help.html#contact', ui('contact')], ['help.html#shipping', L('Shipping', 'Livrare')], ['help.html#returns', L('Returns', 'Retururi')], ['help.html#faq', L('FAQ', 'Întrebări frecvente')]]],
+        [L('About', 'Despre'), [
+          ['about.html', L('Our story', 'Povestea noastră')], ['artist.html', L('Artists', 'Artiști')]]],
+        [L('Work with us', 'Colaborări'), [
+          ['for-artists.html', ui('forArtists')], ['trade.html', ui('trade')]]],
+        [L('Follow us', 'Urmărește-ne'), [
           ['https://www.instagram.com/doreditions/', 'Instagram', 'ig'], ['https://www.pinterest.com/doreditions/', 'Pinterest', 'pin'], ['https://www.tiktok.com/@doreditions', 'TikTok', 'tt']]]
       ];
       const social = {

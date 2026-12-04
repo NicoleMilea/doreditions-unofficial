@@ -10,12 +10,7 @@ window.renderPage = function () {
     ['contact', L('Contact', 'Contact')],
     ['shipping', L('Shipping & delivery', 'Livrare')],
     ['returns', L('Returns & exchanges', 'Retururi și schimburi')],
-    ['withdrawal', L('Withdrawal form', 'Formular de retragere')],
-    ['track', L('Track an order', 'Urmărește comanda')],
     ['faq', L('FAQ', 'Întrebări frecvente')],
-    ['materials', L('Paper & frames', 'Hârtie și rame')],
-    ['gift', L('Gift cards', 'Carduri cadou')],
-    ['press', L('Press', 'Presă')],
     ['terms', L('Terms', 'Termeni și condiții')],
     ['privacy', L('Privacy', 'Confidențialitate')],
     ['cookies', L('Cookies', 'Cookie-uri')]
@@ -64,7 +59,7 @@ window.renderPage = function () {
           </ol>
           <p>${L('Arrived damaged? Send us a photo within 48 hours and we replace it at no cost.', 'A ajuns deteriorat? Trimite-ne o fotografie în 48 de ore și îl înlocuim gratuit.')}</p></section>
 
-        <section id="withdrawal" class="help-sec"><h2>${L('Withdrawal form', 'Formular de retragere')}</h2>
+        <section id="withdrawal" class="help-sub"><h3>${L('Withdrawal form', 'Formular de retragere')}</h3>
           <p class="muted">${L('Fill this in only if you want to withdraw from a purchase. You can also just write to us.', 'Completează doar dacă vrei să te retragi dintr-o cumpărare. Ne poți și scrie direct.')}</p>
           <form class="help-form" novalidate data-withdraw>
             <div class="form-grid">
@@ -78,25 +73,8 @@ window.renderPage = function () {
             <button class="btn" type="submit" data-send>${L('Send withdrawal', 'Trimite retragerea')}</button>
           </form></section>
 
-        <section id="track" class="help-sec"><h2>${L('Track an order', 'Urmărește comanda')}</h2>
-          <form class="track" novalidate data-track>
-            <div class="field"><label for="t-no">${L('Order number', 'Numărul comenzii')}</label><input id="t-no" type="text" placeholder="DOR-10512"></div>
-            <div class="field"><label for="t-mail">Email</label><input id="t-mail" type="email" autocomplete="email"></div>
-            <button class="btn" type="submit">${L('Find my order', 'Găsește comanda')}</button>
-          </form>
-          <div data-track-out></div></section>
-
         <section id="faq" class="help-sec"><h2>${L('FAQ', 'Întrebări frecvente')}</h2>
           <div class="faq">${faq.map(([q, a]) => `<details><summary>${q}<span class="plus" aria-hidden="true">${icons.plus}</span></summary><p>${a}</p></details>`).join('')}</div></section>
-
-        <section id="materials" class="help-sec"><h2>${L('Paper & frames', 'Hârtie și rame')}</h2>
-          <p>${L('Prints are made on [300 g/m² archival cotton paper] with pigment inks that keep their colour for decades. DOR frames are [solid wood], made in [Romania], with [anti-reflective acrylic glazing] and a white mount. Six finishes: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory.', 'Printurile se fac pe [hârtie de arhivă din bumbac, 300 g/m²] cu cerneluri pigment care își păstrează culoarea zeci de ani. Ramele DOR sunt din [lemn masiv], făcute în [România], cu [acril antireflex] și paspartu alb. Șase finisaje: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory.')}</p></section>
-
-        <section id="gift" class="help-sec"><h2>${L('Gift cards', 'Carduri cadou')}</h2>
-          <p>${L('Gift cards of €50, €100 or €150, sent by email with a short note from you, valid for [12 months]. [Coming soon.]', 'Carduri cadou de 50, 100 sau 150 €, trimise pe email cu un mesaj de la tine, valabile [12 luni]. [În curând.]')}</p></section>
-
-        <section id="press" class="help-sec"><h2>${L('Press', 'Presă')}</h2>
-          <p>${L('For interviews, images and the press kit, write to press@doreditions.com. For stockists and interiors, see', 'Pentru interviuri, imagini și kitul de presă, scrie la press@doreditions.com. Pentru revânzători și amenajări, vezi')} <a href="${href('trade.html')}">${L('Trade', 'Pentru profesioniști')}</a>.</p></section>
 
         <section id="terms" class="help-sec legal"><h2>${L('Terms', 'Termeni și condiții')}</h2>
           <p class="muted">${L('[The terms of sale go here, written with a lawyer: who we are (company name, CUI, registration number, address), prices and VAT, ordering, payment, delivery, right of withdrawal, guarantees, complaints and the ANPC alternative dispute resolution (SAL).]', '[Aici vin termenii de vânzare, scriși cu un avocat: cine suntem (denumire, CUI, nr. Registrul Comerțului, adresă), prețuri și TVA, comandă, plată, livrare, dreptul de retragere, garanții, reclamații și soluționarea alternativă a litigiilor ANPC (SAL).]')}</p></section>
@@ -117,14 +95,4 @@ window.renderPage = function () {
 
   window.dorForm($('[data-withdraw]'), () => `<p class="form-ok">${icons.check}<span>${L('Received. We confirm by email within one working day. (Prototype: nothing was sent.)', 'Am primit. Confirmăm pe email într-o zi lucrătoare. (Prototip: nu s-a trimis nimic.)')}</span></p>`);
 
-  $('[data-track]').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const no = $('#t-no').value.trim().toUpperCase();
-    const out = $('[data-track-out]');
-    if (!/^DOR-\d{4,6}$/.test(no)) { out.innerHTML = `<p class="warn">${L('Order numbers look like DOR-10512. You find yours in the confirmation email.', 'Numărul comenzii arată ca DOR-10512. Îl găsești în emailul de confirmare.')}</p>`; return; }
-    const steps = [L('Printed', 'Tipărită'), L('Packed in Cluj', 'Ambalată în Cluj'), L('With DHL', 'La DHL'), L('Delivered', 'Livrată')];
-    out.innerHTML = `<div class="track-out"><p><b>${esc(no)}</b> · ${L('sample status', 'stare de probă')}</p>
-      <ol class="track-steps">${steps.map((s, i) => `<li class="${i < 3 ? 'done' : ''}">${s}</li>`).join('')}</ol>
-      <p class="muted small">${L('DHL tracking: [number]. Expected Monday.', 'Urmărire DHL: [număr]. Estimat luni.')}</p></div>`;
-  });
 };

@@ -242,7 +242,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
 .footer-news-row input::placeholder { color: #B9C8BC; }
 .footer-news-row .btn { background: var(--field); color: var(--ink); border-color: var(--field); }
 .footer-news-ok { display: flex; gap: 10px; align-items: flex-start; color: #fff; margin: 0; }
-.footer-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px 28px; padding-block: 40px; }
+.footer-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 28px; padding-block: 40px; }
 .fcol summary { list-style: none; cursor: default; display: flex; justify-content: space-between; align-items: center; }
 .fcol summary::-webkit-details-marker { display: none; }
 .fcol h4 { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #C8B98A; }

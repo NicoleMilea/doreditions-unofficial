@@ -30,7 +30,7 @@ python3 -m http.server 8000
 | Sign in | `login.html` | Email and password (show/hide), Google or Apple, a one-time sign-in link, forgotten password. Artists land in their Studio, the curator at the Curator desk, customers back where they were. A prototype box lets you try it as customer, artist or curator |
 | Create an account | `register.html` | Two short steps: email (or Google / Apple), then first name and password with live rules and strength. Newsletter opt-in, never pre-ticked. Checkout never requires an account |
 | My account | `account.html` | Orders with status, favourites, details, preferences; artists and the curator get a shortcut to their desk |
-| Help | `help.html` | Everything the footer's customer-care and legal links point to, with a side index: contact, shipping (prices from the same table as the bag), returns and exchanges (EU 14-day right of withdrawal), withdrawal form, order tracking, FAQ, paper and frames, gift cards, press, and placeholders for terms, privacy and cookies |
+| Help | `help.html` | What the footer's Help and legal links point to, with a side index: contact, shipping (prices from the same table as the bag), returns (EU 14-day right of withdrawal, with the withdrawal form), FAQ, and placeholders for terms, privacy and cookies |
 | Bag | `cart.html` | Two sample lines, quantity, remove, shipping estimate by country and speed |
 | Checkout | `checkout.html` | Contact, address, delivery, payment placeholder, validation, confirmation |
 
@@ -48,7 +48,7 @@ Frames: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory. 
 
 ## Footer
 
-Brand row (large logo, tagline, newsletter sign-up), then six link groups like The Poster Club's: Shop, Customer care, About us, Collaborations, Professionals, Connect (Instagram, Pinterest, TikTok). On phones the groups fold into an accordion. The legal line carries the company details (placeholders: SRL name, CUI, Trade Register number), terms, privacy, cookies, accepted payments, and a placeholder for the ANPC SAL pictogram (250 × 50 px, linking to reclamatiisal.anpc.ro), which Romanian online shops must show; the former SOL badge is no longer required since the EU platform closed in July 2025. Check the final wording and placement with a lawyer.
+Brand row (large logo, tagline, newsletter sign-up), then link groups in columns, only for pages Dor already has: Shop, Help, About, Work with us, Follow us (Instagram, Pinterest, TikTok). New groups get added as their pages appear. On phones the groups fold into an accordion. The legal line carries the company details (placeholders: SRL name, CUI, Trade Register number), terms, privacy, cookies, accepted payments, and a placeholder for the ANPC SAL pictogram (250 × 50 px, linking to reclamatiisal.anpc.ro), which Romanian online shops must show; the former SOL badge is no longer required since the EU platform closed in July 2025. Check the final wording and placement with a lawyer.
 
 ## Accounts and favourites in the prototype
 

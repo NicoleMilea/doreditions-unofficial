@@ -796,3 +796,5 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
   .help-cards { grid-template-columns: minmax(0, 1fr); }
   .track { grid-template-columns: minmax(0, 1fr); }
 }
+.help-sub { display: grid; gap: 14px; padding-bottom: 28px; scroll-margin-top: calc(var(--header-h) + 58px); }
+.help-sub h3 { font-size: 22px; }
