@@ -764,3 +764,35 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .pv-thumbs { display: flex; gap: 6px; }
 .pv-thumbs span { width: 44px; height: 44px; background: var(--white) center / contain no-repeat; border: 1px solid var(--stone); }
 .pv-thumbs span.on { border-color: var(--fir); }
+
+/* ---------- help ---------- */
+.help { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-bottom: clamp(48px, 8vw, 96px); align-items: start; }
+.help-index { position: sticky; top: calc(var(--header-h) + 58px); display: grid; gap: 10px; }
+.help-index nav { display: grid; border-left: 1px solid var(--stone); }
+.help-index a { padding: 7px 0 7px 14px; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; font-size: 15px; color: var(--ink-2); }
+.help-index a:hover { color: var(--ink); }
+.help-index a.on { border-left-color: var(--fir); color: var(--ink); font-weight: 500; }
+.help-body { display: grid; gap: 8px; max-width: 760px; }
+.help-body .lede { margin-bottom: 16px; }
+.help-sec { padding-block: 28px; border-top: 1px solid var(--stone); display: grid; gap: 14px; scroll-margin-top: calc(var(--header-h) + 58px); }
+.help-sec h2 { font-size: clamp(26px, 2.6vw, 34px); }
+.help-sec.legal h2 { font-size: 24px; }
+.help-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.help-cards div { background: var(--white); border: 1px solid var(--stone); padding: 16px; display: grid; gap: 4px; }
+.help-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.help-form { display: grid; gap: 14px; justify-items: start; }
+.help-form .form-grid { width: 100%; }
+.track { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.track-out { background: var(--white); border: 1px solid var(--stone); padding: 18px; display: grid; gap: 12px; }
+.track-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 13px; }
+.track-steps li { border-top: 3px solid var(--stone); padding-top: 8px; color: var(--ink-2); }
+.track-steps li.done { border-top-color: var(--fir); color: var(--ink); }
+@media (max-width: 880px) {
+  .help { grid-template-columns: minmax(0, 1fr); }
+  .help-index { position: static; }
+  .help-index nav { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
+  .help-index a { border: 1px solid var(--stone); padding: 6px 12px; margin: 0; background: var(--white); font-size: 14px; }
+  .help-index a.on { border-color: var(--fir); }
+  .help-cards { grid-template-columns: minmax(0, 1fr); }
+  .track { grid-template-columns: minmax(0, 1fr); }
+}

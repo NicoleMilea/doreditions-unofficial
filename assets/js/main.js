@@ -222,28 +222,75 @@
         <nav class="nav wrap" aria-label="${ui('mainNav')}">${links}</nav>`;
     }
 
+    /* Footer: brand and newsletter on top, then six groups of links (open columns on desktop, folding
+       groups on phones), then the legal line with company details, policies and the ANPC (SAL) badge. */
     const footer = $('#site-footer');
     if (footer) {
+      const L = (en, ro) => (LANG === 'ro' ? ro : en);
+      const cols = [
+        [L('Shop', 'Magazin'), [
+          ['shop.html?cat=print', ui('prints')], ['shop.html?cat=limited', ui('limited')], ['shop.html?cat=object', ui('objects')],
+          ['shop.html', L('All work', 'Toate lucrările')], ['help.html#gift', L('Gift cards', 'Carduri cadou')]]],
+        [L('Customer care', 'Ajutor'), [
+          ['help.html#contact', ui('contact')], ['help.html#shipping', L('Shipping & delivery', 'Livrare')], ['help.html#returns', L('Returns & exchanges', 'Retururi și schimburi')],
+          ['help.html#faq', L('FAQ', 'Întrebări frecvente')], ['help.html#withdrawal', L('Withdrawal form', 'Formular de retragere')], ['help.html#track', L('Track an order', 'Urmărește comanda')]]],
+        [L('About us', 'Despre noi'), [
+          ['about.html', L('Our story', 'Povestea noastră')], ['artist.html', L('Our artists', 'Artiștii noștri')], ['shop.html?cat=object', L('Makers & workshops', 'Meșteri și ateliere')],
+          ['help.html#materials', L('Paper & frames', 'Hârtie și rame')]]],
+        [L('Collaborations', 'Colaborări'), [
+          ['for-artists.html', L('Artist submissions', 'Aplică ca artist')], ['for-artists.html#apply', L('Makers & craftspeople', 'Meșteri populari')], ['login.html?role=artist', L('Artist Studio login', 'Intrare Studio artist')]]],
+        [L('Professionals', 'Profesioniști'), [
+          ['trade.html', L('Trade & interiors', 'Designeri și amenajări')], ['trade.html#enquire', L('Become a stockist', 'Devino revânzător')], ['help.html#press', L('Press', 'Presă')]]],
+        [L('Connect', 'Urmărește-ne'), [
+          ['https://www.instagram.com/doreditions/', 'Instagram', 'ig'], ['https://www.pinterest.com/doreditions/', 'Pinterest', 'pin'], ['https://www.tiktok.com/@doreditions', 'TikTok', 'tt']]]
+      ];
+      const social = {
+        ig: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/></svg>',
+        pin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.6 20.2l1.9-7.6M10 12.6c-.6-2.6 1-4.6 3-4.6 2.2 0 3.2 1.6 2.8 3.6-.4 2-1.6 3.2-3 3"/></svg>',
+        tt: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3.5v11.2a3.6 3.6 0 1 1-3.6-3.6M14 3.5c.4 2.6 2.2 4.4 5 4.6"/></svg>'
+      };
+      const isExt = (u) => /^https?:/.test(u);
       footer.className = 'site-footer';
       footer.innerHTML = `
-        <div class="wrap footer-grid">
-          <a class="footer-logo" href="${href('index.html')}" aria-label="Dor Editions">${logo(72)}</a><p class="footer-tag">${ui('footerTag')}</p>
-          <div><h4>${ui('shop')}</h4><ul>
-            <li><a href="${href('shop.html?cat=print')}">${ui('prints')}</a></li>
-            <li><a href="${href('shop.html?cat=limited')}">${ui('limited')}</a></li>
-            <li><a href="${href('shop.html?cat=object')}">${ui('objects')}</a></li></ul></div>
-          <div><h4>Dor</h4><ul>
-            <li><a href="${href('about.html')}">${ui('about')}</a></li>
-            <li><a href="${href('artist.html')}">${ui('artists')}</a></li>
-            <li><a href="${href('for-artists.html')}">${ui('forArtists')}</a></li>
-            <li><a href="${href('trade.html')}">${ui('trade')}</a></li>
-            <li><a href="${href('about.html#contact')}">${ui('contact')}</a></li></ul></div>
-          <div><h4>${ui('help')}</h4><ul>
-            <li><a href="${href('about.html#shipping')}">${ui('shipping')}</a></li>
-            <li><a href="${href('about.html#returns')}">${ui('returns')}</a></li>
-            <li><a href="https://www.instagram.com/doreditions/">Instagram</a></li></ul></div>
+        <div class="wrap footer-top">
+          <a class="footer-logo" href="${href('index.html')}" aria-label="Dor Editions">${logo(132)}</a>
+          <p class="footer-tag">${ui('footerTag')}</p>
+          <form class="footer-news" novalidate data-footer-news>
+            <label for="fnews" class="footer-news-l">${L('Letters from Cluj: new work and editions, once a month.', 'Scrisori din Cluj: lucrări și ediții noi, o dată pe lună.')}</label>
+            <div class="footer-news-row"><input id="fnews" type="email" autocomplete="email" placeholder="${L('Your email', 'Emailul tău')}" required><button class="btn" type="submit">${L('Sign up', 'Abonează-te')}</button></div>
+          </form>
         </div>
-        <div class="wrap footer-bottom"><span>© 2026 Dor Editions · Cluj, România</span><span>${ui('footerNote')}</span><span class="behind">${ui('behind')} <a href="${href('login.html?role=artist')}">${ui('studio')}</a> · <a href="${href('login.html?role=curator')}">${ui('curator')}</a></span></div>`;
+        <div class="wrap footer-cols">
+          ${cols.map(([h, links], i) => `<details class="fcol" open>
+            <summary><h4>${h}</h4><span class="fplus" aria-hidden="true"></span></summary>
+            <ul>${links.map(([u, t, ic]) => `<li><a href="${isExt(u) ? u : href(u)}"${isExt(u) ? ' rel="noopener"' : ''}>${ic ? social[ic] : ''}<span>${t}</span></a></li>`).join('')}</ul>
+          </details>`).join('')}
+        </div>
+        <div class="wrap footer-legal">
+          <div class="legal-links">
+            <span>© 2026 Dor Editions [SRL] · CUI [—] · J[—] · Cluj, România</span>
+            <a href="${href('help.html#terms')}">${L('Terms', 'Termeni și condiții')}</a>
+            <a href="${href('help.html#privacy')}">${L('Privacy', 'Confidențialitate')}</a>
+            <a href="${href('help.html#cookies')}">${L('Cookies', 'Cookie-uri')}</a>
+          </div>
+          <div class="legal-badges">
+            <span class="pay">${L('We accept', 'Acceptăm')} Visa · Mastercard · Apple Pay · Google Pay</span>
+            <a class="sal" href="https://reclamatiisal.anpc.ro" rel="noopener" title="ANPC – SAL">${L('[ANPC SAL badge, 250 × 50]', '[Pictograma ANPC SAL, 250 × 50]')}</a>
+          </div>
+          <p class="behind">${ui('behind')} <a href="${href('login.html?role=artist')}">${ui('studio')}</a> · <a href="${href('login.html?role=curator')}">${ui('curator')}</a></p>
+        </div>`;
+      // phones: the link groups start folded; desktop keeps them open as columns
+      const mq = matchMedia('(max-width: 600px)');
+      const fold = () => $$('.fcol', footer).forEach((d) => { d.open = !mq.matches; });
+      fold(); mq.addEventListener?.('change', fold);
+      $$('.fcol summary', footer).forEach((s) => s.addEventListener('click', (e) => { if (!mq.matches) e.preventDefault(); }));
+      const fn = $('[data-footer-news]', footer);
+      fn.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = $('#fnews').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#fnews').focus(); toast(L('Please enter a valid email.', 'Scrie o adresă de email validă.')); return; }
+        fn.innerHTML = `<p class="footer-news-ok">${icons.check}<span>${L('Thank you. The first letter comes at the start of next month. (Prototype: nothing was sent.)', 'Mulțumim. Prima scrisoare vine la începutul lunii viitoare. (Prototip: nu s-a trimis nimic.)')}</span></p>`;
+      });
     }
 
     // Drawers live once per page
