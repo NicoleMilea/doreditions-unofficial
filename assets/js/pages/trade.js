@@ -12,7 +12,7 @@ window.renderPage = function () {
     ['office', L('Offices and studios', 'Birouri și studiouri'), L('Original Eastern European work instead of stock art, framed and delivered.', 'Lucrări originale din Estul Europei în loc de artă de catalog, înrămate și livrate.')]
   ];
   const offer = [
-    L('Trade prices from [a minimum order to be confirmed]', 'Prețuri pentru profesioniști de la [o comandă minimă de confirmat]'),
+    L('Trade prices: 15% off from 5 pieces per order', 'Prețuri pentru profesioniști: 15% reducere de la 5 lucrări pe comandă'),
     L('Help choosing, with mock-ups on your own walls', 'Ajutor la alegere, cu simulări pe pereții voștri'),
     L('Larger and custom sizes, agreed with the artist', 'Dimensiuni mai mari sau speciale, stabilite cu artistul'),
     L('DOR frames for the whole project', 'Rame DOR pentru tot proiectul'),

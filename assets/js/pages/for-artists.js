@@ -1,38 +1,77 @@
-/* For artists: why Dor, how it works, rights in plain words, FAQ, application form.
-   Payment terms are deliberately absent: they are shared privately with each artist. */
+/* For artists: what an artist needs to decide, written so it can be forwarded to anyone (family, a lawyer,
+   an AI) and still be understood without us in the room. The exact share is NOT here: it is in the private
+   offer sheet sent after the first call. Text in [brackets] is still to be confirmed. */
 window.renderPage = function () {
   const { href, $, $$, icons, LANG } = window.Dor;
   const ro = LANG === 'ro';
   const L = (en, r) => (ro ? r : en);
   const root = $('[data-root]');
 
+  const you = [
+    L('Make the work.', 'Creezi lucrările.'),
+    L('Send high-resolution files (we help with scanning).', 'Trimiți fișiere la rezoluție mare (te ajutăm cu scanarea).'),
+    L('Approve the proof print, the sizes and the crops.', 'Aprobi proba de tipar, dimensiunile și încadrarea.'),
+    L('Send us a few photos of you and your studio, following a short guide.', 'Ne trimiți câteva fotografii cu tine și atelierul tău, după un ghid scurt.')
+  ];
+  const dor = [
+    L('Printing on archival paper, in Cluj.', 'Tipar pe hârtie de arhivă, în Cluj.'),
+    L('Packing and shipping across Europe.', 'Ambalare și livrare în toată Europa.'),
+    L('The online shop, payments, customer service and returns.', 'Magazinul online, plățile, relația cu clienții și retururile.'),
+    L('Photos of your prints on real walls, your story, the launch on the site and on social media.', 'Fotografii cu printurile tale pe pereți reali, povestea ta, lansarea pe site și pe rețele.'),
+    L('Marketing and advertising.', 'Marketing și reclamă.'),
+    L('Sales to interior designers, architects, hotels and cafés.', 'Vânzări către designeri de interior, arhitecți, hoteluri și cafenele.'),
+    L('A monthly statement and payment.', 'Un raport și o plată în fiecare lună.')
+  ];
+
   const why = [
     [L('Curated, not a marketplace', 'Curatoriat, nu marketplace'), L('We choose a small number of artists and give each one room: a story, studio photos, a place on the home page. You are never one listing among thousands.', 'Alegem puțini artiști și îi dăm fiecăruia spațiu: o poveste, fotografii din atelier, un loc pe prima pagină. Nu ești niciodată un produs printre mii.')],
-    [L('We do everything after the art', 'Noi facem tot ce vine după artă'), L('Printing on archival paper, DOR frames, packing, shipping across Europe, customer service and returns. You keep making work.', 'Tipar pe hârtie de arhivă, rame DOR, ambalare, livrare în toată Europa, relația cu clienții și retururile. Tu continui să creezi.')],
+    [L('It costs you nothing', 'Nu te costă nimic'), L('No fee to join, no stock to buy, no printing to pay for. Dor carries every cost of making and selling the prints.', 'Nicio taxă de înscriere, niciun stoc de cumpărat, niciun tipar de plătit. Dor suportă toate costurile de producție și vânzare.')],
     [L('Your name travels with every print', 'Numele tău pleacă cu fiecare print'), L('Every order leaves Cluj with a postcard that tells the story of the work and who made it.', 'Fiecare comandă pleacă din Cluj cu o carte poștală care spune povestea lucrării și cine a făcut-o.')],
     [L('You see every sale', 'Vezi fiecare vânzare'), L('In DOR Artist Studio you follow your sales per work and per country, and every payment, month by month.', 'În DOR Artist Studio urmărești vânzările pe fiecare lucrare și pe țări, și fiecare plată, lună de lună.')]
   ];
 
+  const pay = [
+    [L('From the print price, without VAT.', 'Din prețul printului, fără TVA.'), L('Your share is a percentage of what the customer pays for the print, once VAT is taken out. Shipping is not part of it.', 'Partea ta e un procent din ce plătește clientul pentru print, după ce se scade TVA-ul. Livrarea nu intră în calcul.')],
+    [L('Prices are set by Dor, the same for every artist.', 'Prețurile le stabilește Dor, la fel pentru toți artiștii.'), L('By size: from €45 to €119 for prints. Numbered editions are priced together with you.', 'În funcție de dimensiune: de la 45 la 119 € pentru printuri. Edițiile numerotate se stabilesc împreună cu tine.')],
+    [L('Every month.', 'În fiecare lună.'), L('By bank transfer, by the 15th, for the previous month’s sales, with a statement in your Studio. [In EUR or RON, your choice.]', 'Prin transfer bancar, până pe 15, pentru vânzările lunii trecute, cu raport în Studio. [În EUR sau RON, cum preferi.]')],
+    [L('Only sales that are kept.', 'Doar vânzările care rămân.'), L('Returned pieces are not counted.', 'Piesele returnate nu se socotesc.')],
+    [L('Trade orders count too.', 'Și comenzile profesioniștilor se socotesc.'), L('Sales to interior designers and hotels count, calculated on the price they actually pay (trade prices are 15% lower).', 'Vânzările către designeri și hoteluri se socotesc, calculate din prețul plătit efectiv (prețurile pentru profesioniști sunt cu 15% mai mici).')],
+    [L('The exact share, in writing.', 'Procentul exact, în scris.'), L('It is in the offer sheet we send after our first call, with worked examples, and in your agreement. You can show both to anyone you like before deciding.', 'E în fișa ofertei pe care ți-o trimitem după primul apel, cu exemple de calcul, și în acord. Le poți arăta oricui vrei înainte să decizi.')]
+  ];
+
   const steps = [
     [L('Apply', 'Aplici'), L('Send us 5 to 10 works and a few words about you.', 'Ne trimiți 5–10 lucrări și câteva cuvinte despre tine.')],
-    [L('We talk', 'Vorbim'), L('A video call to get to know each other and choose the first works together.', 'Un apel video ca să ne cunoaștem și să alegem împreună primele lucrări.')],
+    [L('We talk', 'Vorbim'), L('A video call to get to know each other and choose the first works. Afterwards you get the offer sheet.', 'Un apel video ca să ne cunoaștem și să alegem primele lucrări. După el primești fișa ofertei.')],
     [L('Proof print', 'Proba de tipar'), L('We print a proof and send it to you. Nothing goes live until you are happy with it.', 'Tipărim o probă și ți-o trimitem. Nimic nu apare pe site până nu ești mulțumit.')],
-    [L('Launch', 'Lansare'), L('Studio photos, your story, launch on the site and on our social channels.', 'Fotografii în atelier, povestea ta, lansare pe site și pe rețelele noastre.')],
+    [L('Launch', 'Lansare'), L('We photograph your prints on real walls and write your story with you; the work goes live on the site and on social media.', 'Fotografiem printurile tale pe pereți reali și scriem povestea ta împreună; lucrarea apare pe site și pe rețele.')],
     [L('Studio', 'Studio'), L('You follow sales and payments in your own DOR Artist Studio.', 'Urmărești vânzările și plățile în propriul DOR Artist Studio.')]
+  ];
+
+  const rights = [
+    [L('You keep the copyright.', 'Drepturile de autor rămân ale tale.'), L('Dor only gets the right to print and sell the works you choose, as wall prints.', 'Dor primește doar dreptul de a tipări și vinde lucrările pe care le alegi, ca printuri de perete.')],
+    [L('Exclusive per work, only for wall prints.', 'Exclusivitate pe lucrare, doar pentru printuri de perete.'), L('A work on Dor is sold as a print or poster only on Dor. The original, exhibitions, your portfolio, social media and other kinds of products (a book cover, for example) stay free. Your other works are yours to sell anywhere.', 'O lucrare de pe Dor se vinde ca print sau poster doar pe Dor. Originalul, expozițiile, portofoliul, rețelele sociale și alte tipuri de produse (de exemplu o copertă de carte) rămân libere. Celelalte lucrări le vinzi oriunde.')],
+    [L('12 months, then year by year.', '12 luni, apoi an de an.'), L('Each work is on Dor for at least 12 months from its launch, then renews by itself every 12 months.', 'Fiecare lucrare stă pe Dor cel puțin 12 luni de la lansare, apoi se prelungește singură cu câte 12 luni.')],
+    [L('You can leave.', 'Poți pleca.'), L('After the first 12 months you can take any work down with 60 days’ notice; we finish the orders already placed.', 'După primele 12 luni poți retrage orice lucrare cu 60 de zile preaviz; onorăm comenzile deja plasate.')],
+    [L('We can stop too.', 'Și noi putem opri.'), L('If a work does not find its people, we may stop selling it. The rights come back to you at once.', 'Dacă o lucrare nu-și găsește oamenii, putem înceta s-o vindem. Drepturile revin imediat la tine.')],
+    [L('Numbered editions are never reprinted.', 'Edițiile numerotate nu se retipăresc niciodată.'), L('Once an edition is launched, those prints are never made again, on Dor or anywhere else. That is what protects their value.', 'Odată lansată o ediție, acele printuri nu se mai fac niciodată, nici pe Dor, nici în altă parte. Asta le protejează valoarea.')],
+    [L('Nothing without your approval.', 'Nimic fără acordul tău.'), L('Sizes, crops and edition sizes are agreed with you. No other products and no changes to your work without your written consent.', 'Dimensiunile, încadrarea și tirajele se stabilesc cu tine. Niciun alt produs și nicio modificare a lucrării fără acordul tău scris.')],
+    [L('Showing your work.', 'Prezentarea lucrărilor.'), L('We may show images of your works, always with your name, to promote them: on the site, on social media and in the press.', 'Putem arăta imagini ale lucrărilor, mereu cu numele tău, ca să le promovăm: pe site, pe rețele și în presă.')],
+    [L('If Dor closes.', 'Dacă Dor se închide.'), L('The agreement ends at once, we stop selling and we delete your files.', 'Acordul se încheie imediat, oprim vânzarea și îți ștergem fișierele.')]
   ];
 
   const faq = [
     [L('Do I have to live in Romania?', 'Trebuie să locuiesc în România?'), L('We start with Romanian artists, wherever they live. Other countries from Eastern Europe follow.', 'Începem cu artiști români, oriunde ar locui. Urmează și alte țări din Estul Europei.')],
-    [L('Can I sell the same work somewhere else?', 'Pot vinde aceeași lucrare și în altă parte?'), L('No. A work published on Dor is sold as a print only through Dor. All your other works stay completely yours, to sell wherever you like.', 'Nu. O lucrare publicată pe Dor se vinde ca print doar prin Dor. Toate celelalte lucrări rămân complet ale tale, le vinzi unde vrei.')],
-    [L('Who owns the copyright?', 'Cui aparțin drepturile de autor?'), L('You do, always. You give Dor the right to print and sell the works you choose, for as long as the agreement runs.', 'Ție, mereu. Îi dai lui Dor dreptul să tipărească și să vândă lucrările pe care le alegi, pe durata acordului.')],
-    [L('How and when am I paid?', 'Cum și când sunt plătit?'), L('Monthly, by bank transfer, with a statement in your Studio. The terms are set out in your agreement before you sign anything.', 'Lunar, prin transfer bancar, cu un raport în Studio. Condițiile sunt scrise în acord înainte să semnezi ceva.')],
-    [L('What files do you need?', 'Ce fișiere vă trebuie?'), L('High-resolution files, ideally 300 dpi at the largest size you want to offer. If you work on paper, we can help with scanning [partner to be confirmed].', 'Fișiere la rezoluție mare, ideal 300 dpi la cea mai mare dimensiune pe care vrei s-o oferi. Dacă lucrezi pe hârtie, te putem ajuta cu scanarea [partener de confirmat].')],
-    [L('Can I take a work down later?', 'Pot retrage o lucrare mai târziu?'), L('Yes, with notice [period to be confirmed], so orders in progress can be completed.', 'Da, cu preaviz [perioadă de confirmat], ca să putem onora comenzile în curs.')]
+    [L('Does it cost me anything?', 'Mă costă ceva?'), L('No. You pay nothing to join, to be printed or to be promoted.', 'Nu. Nu plătești nimic ca să intri, să fii tipărit sau promovat.')],
+    [L('How many works do I start with?', 'Cu câte lucrări încep?'), L('Usually 3 to 6, chosen together after our call. More can follow.', 'De obicei 3–6, alese împreună după apel. Pot urma și altele.')],
+    [L('What files do you need?', 'Ce fișiere vă trebuie?'), L('High-resolution files, ideally 300 dpi at the largest size you want to offer. If you work on paper, we help with scanning [partner to be confirmed].', 'Fișiere la rezoluție mare, ideal 300 dpi la cea mai mare dimensiune pe care vrei s-o oferi. Dacă lucrezi pe hârtie, te ajutăm cu scanarea [partener de confirmat].')],
+    [L('What photos do you need of me?', 'Ce fotografii vă trebuie cu mine?'), L('A few simple ones, following a one-page guide: a portrait in your space, your hands at work, your desk, a work in progress. A phone is enough.', 'Câteva simple, după un ghid de o pagină: un portret în spațiul tău, mâinile la lucru, masa de lucru, o lucrare în progres. Ajunge un telefon.')],
+    [L('Can I show the offer to someone before signing?', 'Pot arăta oferta cuiva înainte să semnez?'), L('Please do. The offer sheet is written for exactly that.', 'Te rugăm. Fișa ofertei e scrisă exact pentru asta.')]
   ];
 
   const media = [L('Illustration', 'Ilustrație'), L('Painting', 'Pictură'), L('Photography', 'Fotografie'), L('Printmaking', 'Gravură'), L('Textile', 'Textile'), L('Other', 'Altceva')];
   const field = (id, label, type = 'text', ac = '', full = false, req = true) =>
     `<div class="field ${full ? 'full' : ''}"><label for="${id}">${label}${req ? '' : ` <span class="muted">(${L('optional', 'opțional')})</span>`}</label><input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" ${req ? 'required' : ''}><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>`;
+  const rows = (list) => list.map(([b, p]) => `<li><b>${b}</b> ${p}</li>`).join('');
 
   root.innerHTML = `
     <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${href('index.html')}">${L('Home', 'Acasă')}</a><span aria-hidden="true">/</span><span>${L('For artists', 'Pentru artiști')}</span></nav></div>
@@ -41,8 +80,8 @@ window.renderPage = function () {
       <div class="join-copy">
         <p class="kicker">${L('For artists', 'Pentru artiști')}</p>
         <h1>${L('Your work, on walls across Europe.', 'Lucrările tale, pe pereți din toată Europa.')}</h1>
-        <p class="lede">${L('Dor Editions publishes artists from Romania and Eastern Europe as prints, numbered editions and framed pieces, and sends them to homes from Lisbon to Helsinki.', 'Dor Editions publică artiști din România și din Estul Europei ca printuri, ediții numerotate și lucrări înrămate, și le trimite în case de la Lisabona la Helsinki.')}</p>
-        <div class="join-cta"><a class="btn" href="#apply">${L('Apply to join', 'Aplică')}</a><a class="link-arrow" href="#how">${L('How it works', 'Cum funcționează')}</a></div>
+        <p class="lede">${L('Dor Editions publishes artists from Romania and Eastern Europe as prints and numbered editions, and sends them to homes from Lisbon to Helsinki. You make the work; we do everything else.', 'Dor Editions publică artiști din România și din Estul Europei ca printuri și ediții numerotate, și le trimite în case de la Lisabona la Helsinki. Tu creezi; noi ne ocupăm de tot restul.')}</p>
+        <div class="join-cta"><a class="btn" href="#apply">${L('Apply to join', 'Aplică')}</a><a class="link-arrow" href="#paid">${L('How you are paid', 'Cum ești plătit')}</a></div>
       </div>
       <div class="join-wall" aria-hidden="true">
         <div class="jw-arch">
@@ -55,9 +94,17 @@ window.renderPage = function () {
 
     <section class="section why-band">
       <div class="wrap">
-        <h2 class="reveal">${L('Why artists work with Dor', 'De ce lucrează artiștii cu Dor')}</h2>
-        <div class="why-grid">${why.map(([h, p], i) => `<article class="why reveal"><span class="why-n">0${i + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
+        <h2>${L('Who does what', 'Cine ce face')}</h2>
+        <div class="split-who">
+          <div><h3>${L('You', 'Tu')}</h3><ul class="ticks">${you.map((x) => `<li>${icons.check}<span>${x}</span></li>`).join('')}</ul></div>
+          <div><h3>Dor</h3><ul class="ticks">${dor.map((x) => `<li>${icons.check}<span>${x}</span></li>`).join('')}</ul></div>
+        </div>
       </div>
+    </section>
+
+    <section class="section wrap">
+      <h2 class="reveal">${L('Why artists work with Dor', 'De ce lucrează artiștii cu Dor')}</h2>
+      <div class="why-grid">${why.map(([h, p], i) => `<article class="why reveal"><span class="why-n">0${i + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
     </section>
 
     <section class="section wrap founding">
@@ -66,8 +113,15 @@ window.renderPage = function () {
         <div>
           <p class="kicker">${L('Founding artists', 'Artiști fondatori')}</p>
           <h2>${L('The first artists shape Dor with us.', 'Primii artiști construiesc Dor împreună cu noi.')}</h2>
-          <p class="lede">${L('The first [20] artists to join get founding terms that stay with them, first access to numbered editions and a say in how the platform grows. We go through the terms with you personally, in writing, before anything is signed.', 'Primii [20] de artiști primesc condiții de fondator care rămân ale lor, acces primul la edițiile numerotate și un cuvânt de spus în felul în care crește platforma. Discutăm condițiile cu tine personal, în scris, înainte să se semneze ceva.')}</p>
+          <p class="lede">${L('The first [20] artists get a founding bonus: a higher share on their first 150 sales, counted across all their works. They also get first access to numbered editions and a say in how the platform grows.', 'Primii [20] de artiști primesc un bonus de fondator: un procent mai mare pe primele 150 de vânzări, adunate din toate lucrările lor. Au și acces primul la edițiile numerotate și un cuvânt de spus în felul în care crește platforma.')}</p>
         </div>
+      </div>
+    </section>
+
+    <section class="section rights-band" id="paid">
+      <div class="wrap rights">
+        <div><h2>${L('How you are paid', 'Cum ești plătit')}</h2><p class="muted" style="margin-top:12px">${L('The exact figures are in the offer sheet, sent after our first call.', 'Cifrele exacte sunt în fișa ofertei, trimisă după primul apel.')}</p></div>
+        <ul class="rights-list">${rows(pay)}</ul>
       </div>
     </section>
 
@@ -76,15 +130,10 @@ window.renderPage = function () {
       <ol class="steps">${steps.map(([h, p]) => `<li class="reveal"><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
     </section>
 
-    <section class="section rights-band">
+    <section class="section rights-band alt">
       <div class="wrap rights">
-        <div><h2>${L('Your rights, in plain words', 'Drepturile tale, pe înțeles')}</h2><p class="muted" style="margin-top:12px">${L('A short summary. The agreement itself is what counts.', 'Un rezumat scurt. Contează acordul propriu-zis.')}</p></div>
-        <ul class="rights-list">
-          <li><b>${L('You keep the copyright.', 'Drepturile de autor rămân ale tale.')}</b> ${L('Dor only gets the right to print and sell the works you choose.', 'Dor primește doar dreptul de a tipări și vinde lucrările pe care le alegi.')}</li>
-          <li><b>${L('Exclusive per work, not per artist.', 'Exclusivitate pe lucrare, nu pe artist.')}</b> ${L('A work on Dor is sold as a print only on Dor. Everything else you make is yours to sell anywhere.', 'O lucrare de pe Dor se vinde ca print doar pe Dor. Tot restul lucrărilor tale le vinzi oriunde.')}</li>
-          <li><b>${L('Your name, always.', 'Numele tău, mereu.')}</b> ${L('Every print, page and post credits you.', 'Fiecare print, pagină și postare te menționează.')}</li>
-          <li><b>${L('Nothing without your approval.', 'Nimic fără acordul tău.')}</b> ${L('Sizes, crops, frames and edition sizes are agreed with you.', 'Dimensiunile, încadrarea, ramele și tirajele se stabilesc cu tine.')}</li>
-        </ul>
+        <div><h2>${L('Your rights, in plain words', 'Drepturile tale, pe înțeles')}</h2><p class="muted" style="margin-top:12px">${L('A summary. The agreement itself says the same, in full.', 'Un rezumat. Acordul spune același lucru, pe larg.')}</p></div>
+        <ul class="rights-list">${rows(rights)}</ul>
       </div>
     </section>
 
@@ -97,7 +146,7 @@ window.renderPage = function () {
       <div class="wrap apply">
         <div class="apply-copy">
           <h2>${L('Apply to join', 'Aplică')}</h2>
-          <p class="lede">${L('We read every application and reply within [two weeks], yes or no.', 'Citim fiecare aplicație și răspundem în [două săptămâni], cu da sau nu.')}</p>
+          <p class="lede">${L('We read every application and reply within [two weeks], yes or no. If we go ahead, you get the offer sheet after our first call.', 'Citim fiecare aplicație și răspundem în [două săptămâni], cu da sau nu. Dacă mergem mai departe, primești fișa ofertei după primul apel.')}</p>
           <p class="muted">${L('Questions first? Write to artists@doreditions.com', 'Întrebări înainte? Scrie-ne la artists@doreditions.com')}</p>
         </div>
         <form class="apply-form" novalidate data-form>

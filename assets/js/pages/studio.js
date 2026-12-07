@@ -23,10 +23,10 @@ window.renderPage = function () {
 
   /* Sample sales. "share" is the artist's amount per piece, sample only. */
   const works = [
-    { id: 'firs', sold: { '30x40': 22, '50x70': 31, '70x100': 9 } },
-    { id: 'ridges', sold: { '30x40': 18, '50x70': 24, '70x100': 12 } },
-    { id: 'delta', sold: { '40x30': 8, '70x50': 11, '100x70': 4 } },
-    { id: 'sheepfold', sold: { ed: 22 } }
+    { id: 'firs', sold: { '30x40': 14, '50x70': 20, '70x100': 6 } },
+    { id: 'ridges', sold: { '30x40': 12, '50x70': 16, '70x100': 8 } },
+    { id: 'delta', sold: { '40x30': 6, '70x50': 8, '100x70': 3 } },
+    { id: 'sheepfold', sold: { ed: 25 } }
   ];
   const share = { '30x40': 10, '40x30': 10, '50x70': 16, '70x50': 16, '70x100': 24, '100x70': 24, ed: 40 };
   works.forEach((w) => {
@@ -37,7 +37,7 @@ window.renderPage = function () {
   const totalEarned = works.reduce((s, w) => s + w.earned, 0);
 
   const monthNames = ro ? ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const counts = [4, 6, 5, 9, 11, 14, 12, 10, 15, 18, 22, 26, 9]; // Dec 2025 … Dec 2026 (so far)
+  const counts = [3, 4, 4, 6, 8, 10, 9, 7, 11, 13, 17, 20, 6]; // Dec 2025 … Dec 2026 (so far)
   const months = counts.map((n, i) => ({ m: (11 + i) % 12, y: i === 0 ? 2025 : 2026, n }));
   const perPrint = totalEarned / totalSold;
   months.forEach((m) => (m.eur = Math.round(m.n * perPrint)));
@@ -45,10 +45,10 @@ window.renderPage = function () {
   const current = months[months.length - 1];
   const lastFull = months[months.length - 2];
 
-  const countries = [['DE', 48], ['RO', 31], ['NL', 22], ['GB', 14], ['FR', 12], ['AT', 10], ['IT', 9], ['other', 15]];
+  const countries = [['DE', 35], ['RO', 23], ['NL', 16], ['GB', 10], ['FR', 9], ['AT', 8], ['IT', 7], ['other', 10]];
   const cName = { DE: L('Germany', 'Germania'), RO: L('Romania', 'România'), NL: L('Netherlands', 'Olanda'), GB: L('United Kingdom', 'Regatul Unit'), FR: L('France', 'Franța'), AT: L('Austria', 'Austria'), IT: L('Italy', 'Italia'), other: L('7 other countries', 'alte 7 țări') };
 
-  const goal = 250;
+  const goal = 150; // founding bonus applies to the first 150 sales
   const pct = totalSold / goal;
   const yMax = 30;
 
@@ -83,14 +83,14 @@ window.renderPage = function () {
       </div>
 
       <article class="panel goal">
-        <h2 class="h-small">${L('Road to 250', 'Drumul spre 250')}</h2>
+        <h2 class="h-small">${L('Founding bonus', 'Bonus de fondator')}</h2>
         <svg class="goal-arch" viewBox="0 0 208 236" role="img" aria-label="${totalSold} / ${goal}">
           <path class="track" d="M8 230V104A96 96 0 0 1 200 104V230"/>
           <path class="fill" d="M8 230V104A96 96 0 0 1 200 104V230" pathLength="100" style="--p:${(pct * 100).toFixed(1)}"/>
           <text x="104" y="150" text-anchor="middle" class="goal-n">${totalSold}</text>
           <text x="104" y="180" text-anchor="middle" class="goal-of">${L('of', 'din')} ${goal}</text>
         </svg>
-        <p class="muted small">${L(`${goal - totalSold} pieces to go. What 250 unlocks is set out in your agreement.`, `Mai sunt ${goal - totalSold} lucrări. Ce deblochează pragul de 250 e scris în acordul tău.`)}</p>
+        <p class="muted small">${L(`Your higher founding share applies to your first ${goal} sales: ${goal - totalSold} still to go.`, `Procentul mai mare de fondator se aplică primelor tale ${goal} vânzări: mai sunt ${goal - totalSold}.`)}</p>
       </article>
 
       <article class="panel months">
