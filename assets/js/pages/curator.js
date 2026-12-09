@@ -30,7 +30,7 @@ window.renderPage = function () {
     img: 'assets/art/sun.svg', px: { w: 8268, h: 8268 }, example: true, fileName: 'sun-over-the-plain.tif',
     ratio: 'square', detected: 'square',
     titleEn: 'Sun over the Plain', titleRo: 'Soare peste câmpie', artist: 'radu', type: 'print',
-    sizes: ['30x30', '50x50', '70x70'], def: '50x50', frame: 'oak', edition: 40, edPrice: 149, edSize: '50x50',
+    sizes: ['50x50', '70x70', '100x100'], def: '50x50', frame: 'oak', edition: 40, edPrice: 149, edSize: '50x50',
     // objects: photos instead of a print file, no shape, sizes or frames
     photos: [{ src: 'assets/art/vase.svg', name: 'clay-vase-front.jpg' }, { src: 'assets/art/mug.svg', name: 'workshop-shelf.jpg' }],
     maker: 'Lunca Workshop', category: 'ceramics', objPrice: 64, made: 6,
@@ -379,7 +379,7 @@ window.renderPage = function () {
 
   $('[data-reset]').addEventListener('click', () => {
     const keepType = s.type;
-    Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['30x30'], def: '30x30', frame: 'oak', type: keepType,
+    Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['50x50'], def: '50x50', frame: 'oak', type: keepType,
       photos: [], maker: '', objPrice: '', made: 1, matEn: '', matRo: '', dims: '', careEn: '' });
     s.img = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#EFEBE4"/></svg>');
     fill(); setType(keepType); drawFile(); drawSizes(); drawFrame(); drawPhotos(); preview();  leiHint();

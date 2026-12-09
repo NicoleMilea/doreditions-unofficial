@@ -135,11 +135,11 @@ window.DOR = {
     { id: 'sun', type: 'print', artist: 'radu', isNew: true, img: 'assets/art/sun.svg', style: 'painting',
       title: { en: 'Field Sun', ro: 'Soare de câmpie' },
       story: { en: 'The sun at five in the afternoon, the moment the whole plain turns the colour of bread crust.', ro: 'Soarele de la cinci după-amiaza, clipa în care toată câmpia se face de culoarea cojii de pâine.' },
-      ratio: 'square', sizes: ['30x30', '50x50', '70x70'], defSize: '50x50', frameRec: 'oak' },
+      ratio: 'square', sizes: ['50x50', '70x70', '100x100'], defSize: '50x50', frameRec: 'oak' },
     { id: 'stitch', type: 'print', artist: 'ioana', img: 'assets/art/stitch.svg', style: 'drawing',
       title: { en: 'Stitch', ro: 'Cusătură' },
       story: { en: 'One motif from her grandmother\'s blouse, redrawn in ink, stitch by stitch.', ro: 'Un singur motiv de pe ia bunicii, redesenat în tuș, cusătură cu cusătură.' },
-      ratio: 'square', sizes: ['30x30', '50x50'], defSize: '30x30', frameRec: 'fir' },
+      ratio: 'square', sizes: ['50x50', '70x70'], defSize: '50x50', frameRec: 'fir' },
     { id: 'delta', type: 'print', artist: 'mihai', img: 'assets/art/delta.svg', style: 'drawing',
       title: { en: 'The Delta at Dawn', ro: 'Delta în zori' },
       story: { en: 'Reeds, a boat and the first light over the water, drawn on a trip far from his mountains.', ro: 'Stuf, o barcă și prima lumină peste apă, desenate într-o călătorie departe de munții lui.' },
@@ -174,15 +174,15 @@ window.DOR = {
       careTxt: { en: 'For dry flowers, or line it for water.', ro: 'Pentru flori uscate, sau cu un pahar în interior pentru apă.' } }
   ],
 
-  /* Sizes by shape. Prices include VAT; frame price is per size. Landscape sizes cost the same as portrait. [Square prices to be confirmed.] */
+  /* Sizes by shape. Prices include VAT; frame price is per size. Landscape sizes cost the same as portrait. [Square prices to be confirmed, 100 × 100 especially.] */
   sizeCatalog: {
     'a4': { label: { en: 'A4 · 21 × 29.7 cm', ro: 'A4 · 21 × 29,7 cm' }, w: 21, h: 29.7, price: 40, frame: 40 },
     '30x40': { label: '30 × 40 cm', w: 30, h: 40, price: 45, frame: 45 },
     '50x70': { label: '50 × 70 cm', w: 50, h: 70, price: 79, frame: 79 },
     '70x100': { label: '70 × 100 cm', w: 70, h: 100, price: 119, frame: 119, xl: true },
-    '30x30': { label: '30 × 30 cm', w: 30, h: 30, price: 45, frame: 45 },
     '50x50': { label: '50 × 50 cm', w: 50, h: 50, price: 69, frame: 69 },
-    '70x70': { label: '70 × 70 cm', w: 70, h: 70, price: 99, frame: 99, xl: true },
+    '70x70': { label: '70 × 70 cm', w: 70, h: 70, price: 99, frame: 99 },
+    '100x100': { label: '100 × 100 cm', w: 100, h: 100, price: 149, frame: 149, xl: true },
     'a4l': { label: { en: 'A4 · 29.7 × 21 cm', ro: 'A4 · 29,7 × 21 cm' }, w: 29.7, h: 21, price: 40, frame: 40 },
     '40x30': { label: '40 × 30 cm', w: 40, h: 30, price: 45, frame: 45 },
     '70x50': { label: '70 × 50 cm', w: 70, h: 50, price: 79, frame: 79 },
@@ -190,7 +190,7 @@ window.DOR = {
   },
   ratios: {
     portrait: { label: { en: 'Portrait', ro: 'Vertical' }, ar: '3 / 4', sizes: ['a4', '30x40', '50x70', '70x100'] },
-    square: { label: { en: 'Square', ro: 'Pătrat' }, ar: '1 / 1', sizes: ['30x30', '50x50', '70x70'] },
+    square: { label: { en: 'Square', ro: 'Pătrat' }, ar: '1 / 1', sizes: ['50x50', '70x70', '100x100'] },
     landscape: { label: { en: 'Landscape', ro: 'Orizontal' }, ar: '4 / 3', sizes: ['a4l', '40x30', '70x50', '100x70'] }
   },
   frames: [
