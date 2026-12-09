@@ -1,6 +1,6 @@
 /* My account: orders, favourites, details, preferences. Artists and the curator also get their own desk. */
 window.renderPage = function () {
-  const { $, S, user, href, money, esc, t, productById, sizeOf, LANG, icons } = window.Dor;
+  const { $, S, user, href, money, fmt, local, esc, t, productById, sizeOf, LANG, icons } = window.Dor;
   const L = (en, ro) => (LANG === 'ro' ? ro : en);
   const root = $('[data-root]');
   const u = user();
@@ -15,8 +15,8 @@ window.renderPage = function () {
   }
 
   const orders = [
-    { no: 'DOR-10427', date: L('12 Nov 2026', '12 nov. 2026'), id: 'kitchen', size: '50x70', framed: L('DOR frame, Natural Oak', 'Ramă DOR, Natural Oak'), total: 158, status: 'delivered' },
-    { no: 'DOR-10512', date: L('28 Nov 2026', '28 nov. 2026'), id: 'winter-window', size: null, framed: L('Print only', 'Doar print'), total: 149, status: 'shipped' }
+    { no: 'DOR-10427', date: L('12 Nov 2026', '12 nov. 2026'), id: 'kitchen', size: '50x70', framed: L('DOR frame, Natural Oak', 'Ramă DOR, Natural Oak'), total: [79, 79], status: 'delivered' },
+    { no: 'DOR-10512', date: L('28 Nov 2026', '28 nov. 2026'), id: 'winter-window', size: null, framed: L('Print only', 'Doar print'), total: [149], status: 'shipped' }
   ];
   const statusTxt = { delivered: L('Delivered', 'Livrată'), shipped: L('On its way · DHL', 'Pe drum · DHL') };
   const desk = u.role === 'artist'
@@ -41,7 +41,7 @@ window.renderPage = function () {
             return `<div class="order">
               <span class="wthumb" style="--ar:${window.Dor.arOf(p)}"><img src="${p.img}" alt=""></span>
               <span class="order-info"><b>${esc(t(p.title))}</b><span class="muted small">${o.size ? sizeOf(o.size).label + ' · ' : ''}${o.framed}</span><span class="muted small">${o.no} · ${o.date}</span></span>
-              <span class="order-side"><span class="status ${o.status === 'delivered' ? 'ok' : 'wait'}">${o.status === 'delivered' ? icons.check : ''}${statusTxt[o.status]}</span><span class="price">${money(o.total)}</span></span>
+              <span class="order-side"><span class="status ${o.status === 'delivered' ? 'ok' : 'wait'}">${o.status === 'delivered' ? icons.check : ''}${statusTxt[o.status]}</span><span class="price">${fmt(o.total.reduce((s, x) => s + local(x), 0))}</span></span>
             </div>`;
           }).join('')}
         </article>

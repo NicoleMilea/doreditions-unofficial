@@ -15,7 +15,7 @@ window.renderPage = function () {
       return;
     }
   }
-  const { $, $$, esc, t, money, href, card, hydrateArt, artistById, productById, sizeOf, frameById, LANG } = window.Dor;
+  const { $, $$, esc, t, money, href, card, leiOf, hydrateArt, artistById, productById, sizeOf, frameById, LANG } = window.Dor;
   const D = window.DOR;
   const ro = LANG === 'ro';
   const L = (en, r) => (ro ? r : en);
@@ -113,14 +113,14 @@ window.renderPage = function () {
         <section class="step" data-for="limited" hidden><h2 class="h-small"><span class="step-n">4</span>${L('Edition', 'Ediția')}</h2>
           <div class="form-grid">
             <div class="field"><label for="ed-n">${L('Edition size', 'Tiraj')}</label><input id="ed-n" type="text" inputmode="numeric"></div>
-            <div class="field"><label for="ed-p">${L('Price (€)', 'Preț (€)')}</label><input id="ed-p" type="text" inputmode="numeric"></div>
+            <div class="field"><label for="ed-p">${L('Price (€)', 'Preț (€)')}</label><input id="ed-p" type="text" inputmode="numeric" data-lei-src><span class="small muted" data-lei-out></span></div>
             <div class="field full"><label for="ed-s">${L('Size', 'Dimensiune')}</label><select id="ed-s" data-ed-size></select></div>
           </div>
         </section>
 
         <section class="step" data-for="object" hidden><h2 class="h-small"><span class="step-n">4</span>${L('Price and pieces', 'Preț și bucăți')}</h2>
           <div class="form-grid">
-            <div class="field"><label for="o-price">${L('Price (€)', 'Preț (€)')}</label><input id="o-price" type="text" inputmode="numeric" required><span class="err" hidden>${L('Set a price.', 'Pune un preț.')}</span></div>
+            <div class="field"><label for="o-price">${L('Price (€)', 'Preț (€)')}</label><input id="o-price" type="text" inputmode="numeric" required data-lei-src><span class="small muted" data-lei-out></span><span class="err" hidden>${L('Set a price.', 'Pune un preț.')}</span></div>
             <div class="field"><span class="label" id="o-made-l">${L('Pieces made', 'Bucăți făcute')}</span>
               <div class="stepper wide" role="group" aria-labelledby="o-made-l"><button type="button" data-made="-1" aria-label="${L('One less', 'Una mai puțin')}">${window.Dor.icons.minus}</button><output data-made-out></output><button type="button" data-made="1" aria-label="${L('One more', 'Una în plus')}">${window.Dor.icons.plus}</button></div>
               <span class="small muted" data-made-note></span></div>
@@ -367,6 +367,13 @@ window.renderPage = function () {
   f.artist.addEventListener('change', () => { s.artist = f.artist.value; preview(); });
   f.edN.addEventListener('input', () => { s.edition = f.edN.value.replace(/\D/g, ''); preview(); });
   f.edP.addEventListener('input', () => { s.edPrice = f.edP.value.replace(/\D/g, ''); preview(); });
+  /* Prices are entered in euro; show what the Romanian site will display. */
+  const leiHint = () => $$('[data-lei-src]').forEach((inp) => {
+    const n = Number(inp.value.replace(/\D/g, ''));
+    inp.parentElement.querySelector('[data-lei-out]').textContent = n ? L(`Romanian site: ${leiOf(n)} lei`, `Pe site-ul în română: ${leiOf(n)} lei`) : L('Shown in lei on the Romanian site.', 'Pe site-ul în română apare în lei.');
+  });
+  root.addEventListener('input', (e) => { if (e.target.matches('[data-lei-src]')) leiHint(); });
+  leiHint();
   f.edS.addEventListener('change', () => { s.edSize = f.edS.value; preview(); });
   $$('.cur-form .swatch').forEach((b) => b.addEventListener('click', () => { s.frame = b.dataset.frame; drawFrame(); preview(); }));
 
@@ -375,7 +382,7 @@ window.renderPage = function () {
     Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['30x30'], def: '30x30', frame: 'oak', type: keepType,
       photos: [], maker: '', objPrice: '', made: 1, matEn: '', matRo: '', dims: '', careEn: '' });
     s.img = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#EFEBE4"/></svg>');
-    fill(); setType(keepType); drawFile(); drawSizes(); drawFrame(); drawPhotos(); preview();
+    fill(); setType(keepType); drawFile(); drawSizes(); drawFrame(); drawPhotos(); preview();  leiHint();
     $('[data-ratio-note]').textContent = L('Upload a file and the shape is detected for you.', 'Încarcă un fișier și forma se detectează singură.');
     $('[data-ratio-note]').className = 'small muted';
   });
@@ -451,5 +458,5 @@ window.renderPage = function () {
     });
   }
 
-  fill(); drawFile(); drawSizes(); drawFrame(); drawPhotos(); setType(s.type); drawCatalogue(); drawObjects();
+  fill(); drawFile(); drawSizes(); drawFrame(); drawPhotos(); setType(s.type); drawCatalogue(); drawObjects(); leiHint();
 };

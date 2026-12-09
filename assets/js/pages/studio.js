@@ -15,7 +15,7 @@ window.renderPage = function () {
       return;
     }
   }
-  const { href, $, $$, esc, t, money, productById, sizeOf, artistById, LANG } = window.Dor;
+  const { href, $, $$, esc, t, moneyExact: money, productById, sizeOf, artistById, LANG } = window.Dor;
   const ro = LANG === 'ro';
   const L = (en, r) => (ro ? r : en);
   const root = $('[data-root]');

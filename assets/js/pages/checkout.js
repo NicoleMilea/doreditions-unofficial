@@ -1,11 +1,11 @@
 /* Checkout: contact, address, delivery, payment placeholder, confirmation. Nothing is sent anywhere. */
 window.renderPage = function () {
-  const { t, esc, money, href, qs, $, $$, productById, icons, LANG } = window.Dor;
+  const { t, esc, money, fmt, local, href, qs, $, $$, productById, icons, LANG } = window.Dor;
   const D = window.DOR;
   const ro = LANG === 'ro';
   const lines = D.cart;
   const state = {
-    country: D.shipping.some((c) => c.code === qs('country')) ? qs('country') : 'DE',
+    country: D.shipping.some((c) => c.code === qs('country')) ? qs('country') : (LANG === 'ro' ? 'RO' : 'DE'),
     speed: qs('speed') === 'exp' ? 'exp' : 'std'
   };
   const root = $('[data-checkout]');
@@ -15,9 +15,9 @@ window.renderPage = function () {
     `<div class="field ${full ? 'full' : ''}"><label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>`;
 
   function sums() {
-    const sub = lines.reduce((s, l) => s + l.price * l.qty, 0);
+    const sub = lines.reduce((s, l) => s + local(l.price) * l.qty, 0);
     const c = D.shipping.find((x) => x.code === state.country);
-    return { sub, ship: c[state.speed], c };
+    return { sub, ship: local(c[state.speed]), c };
   }
 
   function summaryHtml() {
@@ -25,12 +25,12 @@ window.renderPage = function () {
     return `<h2 class="h-small">${L('Your order', 'Comanda ta')}</h2>
       <ul class="mini-lines">${lines.map((l) => {
         const p = productById(l.id);
-        return `<li><span class="mini-thumb"><img src="${p.img}" alt=""></span><span><b class="serif">${esc(t(p.title))}</b><br><span class="small muted">${l.size ? window.Dor.sizeOf(l.size).label : esc(t(p.maker))} · × ${l.qty}</span></span><span class="price">${money(l.price * l.qty)}</span></li>`;
+        return `<li><span class="mini-thumb"><img src="${p.img}" alt=""></span><span><b class="serif">${esc(t(p.title))}</b><br><span class="small muted">${l.size ? window.Dor.sizeOf(l.size).label : esc(t(p.maker))} · × ${l.qty}</span></span><span class="price">${fmt(local(l.price) * l.qty)}</span></li>`;
       }).join('')}</ul>
       <dl class="sum">
-        <div><dt>Subtotal</dt><dd>${money(sub)}</dd></div>
-        <div><dt>${L('Shipping', 'Livrare')} · ${t(c.name)}</dt><dd>${money(ship)}</dd></div>
-        <div class="total"><dt>Total</dt><dd>${money(sub + ship)}</dd></div>
+        <div><dt>Subtotal</dt><dd>${fmt(sub)}</dd></div>
+        <div><dt>${L('Shipping', 'Livrare')} · ${t(c.name)}</dt><dd>${fmt(ship)}</dd></div>
+        <div class="total"><dt>Total</dt><dd>${fmt(sub + ship)}</dd></div>
       </dl>
       ${c.duties ? `<p class="note">${L('Local import duties may apply, paid on delivery.', 'Se pot aplica taxe vamale locale, plătite la livrare.')}</p>` : ''}`;
   }
@@ -72,7 +72,7 @@ window.renderPage = function () {
       <label class="speed"><input type="radio" name="speed" value="exp" ${state.speed === 'exp' ? 'checked' : ''}><span><b>DHL Express</b><span class="small muted">${L('2–3 working days', '2–3 zile lucrătoare')}</span></span><span class="price">${money(c.exp)}</span></label>`;
     $$('input[name=speed]').forEach((r) => r.addEventListener('change', () => { state.speed = r.value; refresh(); }));
     $('[data-summary]').innerHTML = summaryHtml();
-    $('[data-total]').textContent = money(sub + ship);
+    $('[data-total]').textContent = fmt(sub + ship);
   }
   $('#country').addEventListener('change', (e) => { state.country = e.target.value; refresh(); });
   refresh();
@@ -105,7 +105,7 @@ window.renderPage = function () {
         <p class="muted">${L('Order', 'Comanda')} DOR-10427</p>
         <h1>${L(`Thank you, ${esc(name)}!`, `Mulțumim, ${esc(name)}!`)}</h1>
         <p class="lede">${L('Your piece leaves Cluj soon. We will email you the tracking number as soon as it ships.', 'Lucrarea ta pleacă din Cluj în curând. Îți trimitem pe email numărul de urmărire imediat ce pleacă.')}</p>
-        <p class="price" style="font-size:20px">${L('Paid', 'Plătit')} ${money(sub + ship)}</p>
+        <p class="price" style="font-size:20px">${L('Paid', 'Plătit')} ${fmt(sub + ship)}</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
           <a class="btn" href="${href('shop.html')}">${L('Keep looking', 'Mai privește')}</a>
           <a class="btn ghost" href="${href('index.html')}">${L('Back home', 'Înapoi acasă')}</a>

@@ -1,6 +1,6 @@
 /* Product: one template for prints, limited editions and objects */
 window.renderPage = function () {
-  const { t, ui, esc, money, href, qs, $, $$, art, card, artistById, productById, addToBag, LANG, icons, sizeOf, frameById } = window.Dor;
+  const { t, ui, esc, money, fmt, local, href, qs, $, $$, art, card, artistById, productById, addToBag, LANG, icons, sizeOf, frameById } = window.Dor;
   const D = window.DOR;
   const p = productById(qs('id')) || D.products[0];
   const a = artistById(p.artist);
@@ -21,7 +21,7 @@ window.renderPage = function () {
   };
   const basePrice = () => (p.type === 'print' ? sizeOf(state.size).price : p.price);
   const framePrice = () => (state.framed && state.size ? sizeOf(state.size).frame : 0);
-  const total = () => basePrice() + framePrice();
+  const total = () => local(basePrice()) + (framePrice() ? local(framePrice()) : 0); // in the visitor's currency
   const variantLabel = () => {
     if (p.type === 'object') return p.dims;
     const parts = [sizeOf(state.size).label];
@@ -71,7 +71,7 @@ window.renderPage = function () {
         <label class="label" for="notify-email">${ui('notifyObj')}</label>
         <div class="inline-form"><input id="notify-email" type="email" placeholder="${ui('emailPh')}" autocomplete="email"><button class="btn" type="submit">${LANG === 'ro' ? 'Anunță-mă' : 'Notify me'}</button></div>
       </form>`
-    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${money(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>`;
+    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>`;
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]
@@ -95,7 +95,7 @@ window.renderPage = function () {
     <div class="buybox">
       <p class="muted">${by}</p>
       <h1 class="product-title">${esc(title)}</h1>
-      <p class="product-price"><span data-price-main>${money(total())}</span>${canFrame ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
+      <p class="product-price"><span data-price-main>${fmt(total())}</span>${canFrame ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
       ${typeBlock}
       ${frameBlock}
       <div data-buy>${buy}</div>
@@ -115,7 +115,7 @@ window.renderPage = function () {
 
   /* size, frame on/off, finish: one refresh for price, labels and the framed preview */
   function refresh() {
-    $$('[data-price], [data-price-main]').forEach((el) => { el.textContent = money(total()); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); });
+    $$('[data-price], [data-price-main]').forEach((el) => { el.textContent = fmt(total()); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); });
     $$('[data-variant], [data-bar-variant]').forEach((el) => (el.textContent = variantLabel()));
     if (!canFrame) return;
     $('[data-frame-price]').textContent = '+' + money(sizeOf(state.size).frame);
@@ -132,7 +132,7 @@ window.renderPage = function () {
   /* add to bag (+ sticky bar on phones) */
   const bar = $('[data-buybar]');
   if (!soldOut) {
-    bar.innerHTML = `<div class="wrap buy-bar-inner"><span><b class="serif">${esc(title)}</b><br><span class="small muted"><span data-bar-variant>${variantLabel()}</span> · <span data-price>${money(total())}</span></span></span>
+    bar.innerHTML = `<div class="wrap buy-bar-inner"><span><b class="serif">${esc(title)}</b><br><span class="small muted"><span data-bar-variant>${variantLabel()}</span> · <span data-price>${fmt(total())}</span></span></span>
       <button class="btn" type="button" data-add-bar>${ui('addToBag')}</button></div>`;
     const go = (btn) => addToBag(btn, p, variantLabel(), total());
     $('[data-add]').addEventListener('click', (e) => go(e.currentTarget));

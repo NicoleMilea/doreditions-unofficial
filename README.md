@@ -60,6 +60,19 @@ Who sees what: the header shows a person icon (sign in) or, once signed in, an i
 
 English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the header and every internal link keeps the language. Static texts carry both versions in `data-en` / `data-ro` attributes; UI strings and product content live in `assets/js/data.js`.
 
+## Currency
+
+Prices are stored in euro. The English site shows euro; the Romanian site shows lei, everywhere: cards, product page, bag, checkout, shipping, account orders, artist Studio and the help pages.
+
+- **Catalogue prices** (sizes, frames, editions, objects, shipping) become lei list prices: euro × rate, rounded to the nearest amount ending in 9. At 5.35: 45 € → 239 lei, 49 € → 259, 69 € → 369, 79 € → 419, 99 € → 529, 119 € → 639.
+- **Totals** are the sum of those lei prices, so a 419 lei print with a 419 lei frame is 838 lei, never a separately converted 845.
+- **Artist earnings** in the Studio convert at the exact rate, without the rounding.
+- The rate is one value, `currency.rate` in `data.js`. Helpers in `main.js`: `leiOf()`, `local()`, `fmt()`, `money()`, `moneyExact()`.
+- On the Romanian site the bag and checkout open with delivery to Romania.
+- In the curator desk prices are typed in euro; under each price field the page shows what the Romanian site will display.
+
+For the real platform: keep a lei price list per size and product, reviewed now and then, rather than converting every day, so a print doesn't cost 419 lei on Monday and 424 on Friday. Charge the customer in the currency they saw.
+
 ## Motion and loading states
 
 - Home hero: static; the three columns fade up on load. The door GIF (`assets/art/hero-door.gif`) is a placeholder for a real loop, for example an artist at work; on the real site a short muted video (MP4/WebM) is lighter than a GIF.

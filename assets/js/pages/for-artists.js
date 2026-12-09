@@ -2,7 +2,7 @@
    an AI) and still be understood without us in the room. The exact share is NOT here: it is in the private
    offer sheet sent after the first call. Text in [brackets] is still to be confirmed. */
 window.renderPage = function () {
-  const { href, $, $$, icons, LANG } = window.Dor;
+  const { href, $, $$, icons, LANG, money } = window.Dor;
   const ro = LANG === 'ro';
   const L = (en, r) => (ro ? r : en);
   const root = $('[data-root]');
@@ -32,7 +32,7 @@ window.renderPage = function () {
 
   const pay = [
     [L('From the print price, without VAT.', 'Din prețul printului, fără TVA.'), L('Your share is a percentage of what the customer pays for the print, once VAT is taken out. Shipping is not part of it.', 'Partea ta e un procent din ce plătește clientul pentru print, după ce se scade TVA-ul. Livrarea nu intră în calcul.')],
-    [L('Prices are set by Dor, the same for every artist.', 'Prețurile le stabilește Dor, la fel pentru toți artiștii.'), L('By size: from €45 to €119 for prints. Numbered editions are priced together with you.', 'În funcție de dimensiune: de la 45 la 119 € pentru printuri. Edițiile numerotate se stabilesc împreună cu tine.')],
+    [L('Prices are set by Dor, the same for every artist.', 'Prețurile le stabilește Dor, la fel pentru toți artiștii.'), L(`By size: from ${money(45)} to ${money(119)} for prints. Numbered editions are priced together with you.`, `În funcție de dimensiune: de la ${money(45)} la ${money(119)} pentru printuri. Edițiile numerotate se stabilesc împreună cu tine.`)],
     [L('Every month.', 'În fiecare lună.'), L('By bank transfer, by the 15th, for the previous month’s sales, with a statement in your Studio. [In EUR or RON, your choice.]', 'Prin transfer bancar, până pe 15, pentru vânzările lunii trecute, cu raport în Studio. [În EUR sau RON, cum preferi.]')],
     [L('Only sales that are kept.', 'Doar vânzările care rămân.'), L('Returned pieces are not counted.', 'Piesele returnate nu se socotesc.')],
     [L('Trade orders count too.', 'Și comenzile profesioniștilor se socotesc.'), L('Sales to interior designers and hotels count, calculated on the price they actually pay (trade prices are 15% lower).', 'Vânzările către designeri și hoteluri se socotesc, calculate din prețul plătit efectiv (prețurile pentru profesioniști sunt cu 15% mai mici).')],

@@ -273,6 +273,12 @@ window.DOR = {
     { id: 'mug', size: null, frame: null, price: 38, qty: 1 }
   ],
 
+  /* Currency. Prices are kept in euro; the Romanian version shows them in lei.
+     Lei price = euro price × rate, rounded to the nearest amount ending in 9 (79 € → 419 lei).
+     Rate: BNR reference, early December 2026. In the real platform the lei prices are a set price list,
+     reviewed now and then, not converted every day. */
+  currency: { rate: 5.35 },
+
   /* Sample shipping, estimate only. */
   shipping: [
     { code: 'RO', name: { en: 'Romania', ro: 'România' }, std: 4, exp: 9 },

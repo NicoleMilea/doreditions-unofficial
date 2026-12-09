@@ -1,10 +1,10 @@
 /* Bag: sample lines, quantity, remove, shipping estimate by country */
 window.renderPage = function () {
-  const { t, esc, money, href, $, $$, art, productById, hydrateArt, icons, LANG } = window.Dor;
+  const { t, esc, money, fmt, local, href, $, $$, art, productById, hydrateArt, icons, LANG } = window.Dor;
   const D = window.DOR;
   const lines = D.cart.map((l) => ({ ...l }));
   const ro = LANG === 'ro';
-  const state = { country: 'DE', speed: 'std' };
+  const state = { country: LANG === 'ro' ? 'RO' : 'DE', speed: 'std' };
   const root = $('[data-cart]');
 
   const countryOpts = () => D.shipping.map((c) => `<option value="${c.code}" ${c.code === state.country ? 'selected' : ''}>${t(c.name)}</option>`).join('');
@@ -26,14 +26,14 @@ window.renderPage = function () {
           <button type="button" class="text-btn" data-remove>${ro ? 'Elimină' : 'Remove'}</button>
         </div>
       </div>
-      <span class="price line-price">${money(l.price * l.qty)}</span>
+      <span class="price line-price">${fmt(local(l.price) * l.qty)}</span>
     </li>`;
   }
 
   function totals() {
-    const sub = lines.reduce((s, l) => s + l.price * l.qty, 0);
+    const sub = lines.reduce((s, l) => s + local(l.price) * l.qty, 0);
     const c = D.shipping.find((x) => x.code === state.country);
-    const ship = c[state.speed];
+    const ship = local(c[state.speed]);
     return { sub, ship, total: sub + ship, c };
   }
 
@@ -59,9 +59,9 @@ window.renderPage = function () {
         </fieldset>
         ${c.duties ? `<p class="note">${ro ? 'Pentru această țară se pot aplica taxe vamale locale, plătite la livrare.' : 'Local import duties may apply in this country, paid on delivery.'}</p>` : ''}
         <dl class="sum">
-          <div><dt>${ro ? 'Subtotal' : 'Subtotal'}</dt><dd>${money(sub)}</dd></div>
-          <div><dt>${ro ? 'Livrare (estimativ)' : 'Shipping (estimate)'}</dt><dd>${money(ship)}</dd></div>
-          <div class="total"><dt>Total</dt><dd>${money(total)}</dd></div>
+          <div><dt>${ro ? 'Subtotal' : 'Subtotal'}</dt><dd>${fmt(sub)}</dd></div>
+          <div><dt>${ro ? 'Livrare (estimativ)' : 'Shipping (estimate)'}</dt><dd>${fmt(ship)}</dd></div>
+          <div class="total"><dt>Total</dt><dd>${fmt(total)}</dd></div>
         </dl>
         <a class="btn block" href="${href(`checkout.html?country=${state.country}&speed=${state.speed}`)}">${ro ? 'Continuă spre plată' : 'Go to checkout'}</a>
         <p class="small muted">${ro ? 'Fiecare comandă pleacă din Cluj, cu o carte poștală cu povestea lucrării.' : 'Every order leaves Cluj with a postcard telling the story of the work.'}</p>

@@ -11,7 +11,15 @@
   const t = (v) => (v && typeof v === 'object' && 'en' in v ? v[LANG] : v);
   const ui = (key) => t(D.ui[key]) ?? key;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = (n) => '€' + n.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB');
+  /* Money. Amounts in the data are in euro. On the Romanian version they show in lei:
+     a catalogue price becomes a lei list price ending in 9 (leiOf), other amounts convert exactly.
+     local() gives a catalogue price in the visitor's currency; sums are built from local() values and shown with fmt(). */
+  const RATE = (D.currency && D.currency.rate) || 5.35;
+  const leiOf = (eur) => { const x = eur * RATE; return x < 10 ? Math.round(x) : Math.round((x + 1) / 10) * 10 - 1; };
+  const local = (eur) => (LANG === 'ro' ? leiOf(eur) : eur);
+  const fmt = (n) => (LANG === 'ro' ? n.toLocaleString('ro-RO') + '\u00a0lei' : '€' + n.toLocaleString('en-GB'));
+  const money = (eur) => fmt(local(eur));
+  const moneyExact = (eur) => fmt(LANG === 'ro' ? Math.round(eur * RATE) : eur);
   /* Prototype state travels in the link, like the language: ?fav=id,id (favourites) and ?as=role (signed in).
      The real platform keeps both in the account. */
   const S = {
@@ -355,7 +363,7 @@
       $$('[data-cart-count]').forEach((c) => { c.textContent = Number(c.textContent) + 1; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
       $('[data-bag-body]').innerHTML = `
         <div class="mini-item"><div class="thumb">${art(p)}</div>
-          <div><p class="serif" style="font-size:19px;font-weight:600">${esc(t(p.title))}</p><p class="muted small">${esc(variantLabel)}</p><p class="price">${money(price)}</p></div></div>
+          <div><p class="serif" style="font-size:19px;font-weight:600">${esc(t(p.title))}</p><p class="muted small">${esc(variantLabel)}</p><p class="price">${fmt(price)}</p></div></div>
         <a class="btn block" href="${href('cart.html')}">${ui('viewBag')}</a>
         <button class="btn ghost block" type="button" data-continue>${ui('continue')}</button>
         <p class="muted small">${ui('protoBagNote')}</p>`;
@@ -469,7 +477,7 @@
 
   /* ---------- static translations and links ---------- */
   function applyStatic() {
-    $$('[data-en]').forEach((el) => { el.textContent = el.dataset[LANG]; });
+    $$('[data-en]').forEach((el) => { el.textContent = el.dataset[LANG].replace('{p}', () => money(Number(el.dataset.from) || 0)); });
     $$('[data-en-html]').forEach((el) => { el.innerHTML = LANG === 'ro' ? el.dataset.roHtml : el.dataset.enHtml; });
     $$('[data-en-ph]').forEach((el) => { el.placeholder = el.dataset[LANG + 'Ph']; });
     syncLinks();
@@ -477,7 +485,7 @@
     if (ti?.dataset.en) document.title = ti.dataset[LANG];
   }
 
-  window.Dor = { initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  window.Dor = { initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();
