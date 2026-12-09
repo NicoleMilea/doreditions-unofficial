@@ -68,7 +68,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const artistById = (id) => D.artists.find((a) => a.id === id);
   const productById = (id) => D.products.find((p) => p.id === id);
-  const sizeOf = (key) => D.sizeCatalog[key];
+  const sizeOf = (key) => { const z = D.sizeCatalog[key]; return z && typeof z.label === 'object' ? { ...z, label: t(z.label) } : z; };
   const frameById = (id) => D.frames.find((f) => f.id === id);
   const arOf = (p) => (p.ratio ? D.ratios[p.ratio].ar : '3 / 4');
   const fromPrice = (p) => (p.type === 'print' ? Math.min(...p.sizes.map((k) => sizeOf(k).price)) : p.price);

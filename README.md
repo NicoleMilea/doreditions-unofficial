@@ -40,9 +40,9 @@ Each print has a shape (`ratio`) and the list of sizes it may be sold in (`sizes
 
 | Shape | Sizes | Print | DOR frame |
 | --- | --- | --- | --- |
-| Portrait 3:4 | 30 × 40, 50 × 70, 70 × 100 (XL) | €49 / €79 / €119 | + same amount |
-| Square 1:1 | 30 × 30, 50 × 50, 70 × 70 (XL) | €45 / €69 / €99 | + same amount |
-| Landscape 4:3 | 40 × 30, 70 × 50, 100 × 70 (XL) | €49 / €79 / €119 | + same amount |
+| Portrait | A4 (21 × 29.7), 30 × 40, 50 × 70, 70 × 100 (XL) | €40 / €45 / €79 / €119 | + same amount |
+| Square 1:1 | 30 × 30, 50 × 50, 70 × 70 (XL) | €45 / €69 / €99 [to be confirmed] | + same amount |
+| Landscape | A4 (29.7 × 21), 40 × 30, 70 × 50, 100 × 70 (XL) | €40 / €45 / €79 / €119 | + same amount |
 
 Frames: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory. The curator desk flags a size as sharp at 240 dpi or more, "check proof" from 150 dpi, and too small below that.
 
@@ -64,7 +64,7 @@ English by default; Romanian with `?lang=ro`. The EN / RO switch sits in the hea
 
 Prices are stored in euro. The English site shows euro; the Romanian site shows lei, everywhere: cards, product page, bag, checkout, shipping, account orders, artist Studio and the help pages.
 
-- **Catalogue prices** (sizes, frames, editions, objects, shipping) become lei list prices: euro × rate, rounded to the nearest amount ending in 9. At 5.35: 45 € → 239 lei, 49 € → 259, 69 € → 369, 79 € → 419, 99 € → 529, 119 € → 639.
+- **Catalogue prices** (sizes, frames, editions, objects, shipping) become lei list prices: euro × rate, rounded to the nearest amount ending in 9. At 5.35: 40 € → 219 lei, 45 € → 239, 69 € → 369, 79 € → 419, 99 € → 529, 119 € → 639.
 - **Totals** are the sum of those lei prices, so a 419 lei print with a 419 lei frame is 838 lei, never a separately converted 845.
 - **Artist earnings** in the Studio convert at the exact rate, without the rounding.
 - The rate is one value, `currency.rate` in `data.js`. Helpers in `main.js`: `leiOf()`, `local()`, `fmt()`, `money()`, `moneyExact()`.

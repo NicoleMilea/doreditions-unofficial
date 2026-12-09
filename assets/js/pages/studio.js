@@ -28,7 +28,7 @@ window.renderPage = function () {
     { id: 'delta', sold: { '40x30': 6, '70x50': 8, '100x70': 3 } },
     { id: 'sheepfold', sold: { ed: 25 } }
   ];
-  const share = { '30x40': 10, '40x30': 10, '50x70': 16, '70x50': 16, '70x100': 24, '100x70': 24, ed: 40 };
+  const share = { a4: 9, a4l: 9, '30x40': 10, '40x30': 10, '50x70': 16, '70x50': 16, '70x100': 24, '100x70': 24, ed: 40 };
   works.forEach((w) => {
     w.total = Object.values(w.sold).reduce((s, n) => s + n, 0);
     w.earned = Object.entries(w.sold).reduce((s, [k, n]) => s + n * share[k], 0);
