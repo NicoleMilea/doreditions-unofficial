@@ -11,13 +11,14 @@ window.renderPage = function () {
     L('Make the work.', 'Creezi lucrările.'),
     L('Send high-resolution files (we help with scanning).', 'Trimiți fișiere la rezoluție mare (te ajutăm cu scanarea).'),
     L('Approve the proof print, the sizes and the crops.', 'Aprobi proba de tipar, dimensiunile și încadrarea.'),
-    L('Send us a few photos of you and your studio, following a short guide.', 'Ne trimiți câteva fotografii cu tine și atelierul tău, după un ghid scurt.')
+    L('To start, send us a few photos of you and your studio, following a short guide.', 'La început, ne trimiți câteva fotografii cu tine și atelierul tău, după un ghid scurt.')
   ];
   const dor = [
     L('Printing on archival paper, in Cluj.', 'Tipar pe hârtie de arhivă, în Cluj.'),
     L('Packing and shipping across Europe.', 'Ambalare și livrare în toată Europa.'),
     L('The online shop, payments, customer service and returns.', 'Magazinul online, plățile, relația cu clienții și retururile.'),
     L('Photos of your prints on real walls, your story, the launch on the site and on social media.', 'Fotografii cu printurile tale pe pereți reali, povestea ta, lansarea pe site și pe rețele.'),
+    L('A professional photo shoot at your home and studio once you reach [50] sales, paid by Dor. The photos are yours to use too.', 'O ședință foto profesionistă acasă, în atelierul tău, când ajungi la [50] de vânzări, plătită de Dor. Pozele le poți folosi și tu.'),
     L('Marketing and advertising.', 'Marketing și reclamă.'),
     L('Sales to interior designers, architects, hotels and cafés.', 'Vânzări către designeri de interior, arhitecți, hoteluri și cafenele.'),
     L('A monthly statement and payment.', 'Un raport și o plată în fiecare lună.')
@@ -64,7 +65,8 @@ window.renderPage = function () {
     [L('Does it cost me anything?', 'Mă costă ceva?'), L('No. You pay nothing to join, to be printed or to be promoted.', 'Nu. Nu plătești nimic ca să intri, să fii tipărit sau promovat.')],
     [L('How many works do I start with?', 'Cu câte lucrări încep?'), L('Usually 3 to 6, chosen together after our call. More can follow.', 'De obicei 3–6, alese împreună după apel. Pot urma și altele.')],
     [L('What files do you need?', 'Ce fișiere vă trebuie?'), L('High-resolution files, ideally 300 dpi at the largest size you want to offer. If you work on paper, we help with scanning [partner to be confirmed].', 'Fișiere la rezoluție mare, ideal 300 dpi la cea mai mare dimensiune pe care vrei s-o oferi. Dacă lucrezi pe hârtie, te ajutăm cu scanarea [partener de confirmat].')],
-    [L('What photos do you need of me?', 'Ce fotografii vă trebuie cu mine?'), L('A few simple ones, following a one-page guide: a portrait in your space, your hands at work, your desk, a work in progress. A phone is enough.', 'Câteva simple, după un ghid de o pagină: un portret în spațiul tău, mâinile la lucru, masa de lucru, o lucrare în progres. Ajunge un telefon.')],
+    [L('What photos do you need of me?', 'Ce fotografii vă trebuie cu mine?'), L('To start, a few simple ones, following a one-page guide: a portrait in your space, your hands at work, your desk, a work in progress. A phone is enough.', 'La început, câteva simple, după un ghid de o pagină: un portret în spațiul tău, mâinile la lucru, masa de lucru, o lucrare în progres. Ajunge un telefon.')],
+    [L('Will you photograph me professionally?', 'Mă fotografiați profesionist?'), L('Yes, once you reach [50] sales. A photographer comes to your home and studio for a few hours: portraits, your hands at work, your tools, your prints on your own walls. Dor pays for it. You see every photo and choose what gets published; nothing that shows your address or your family goes online. You can use the photos too, on your site and social media, with credit to the photographer.', 'Da, când ajungi la [50] de vânzări. Un fotograf vine la tine acasă și în atelier pentru câteva ore: portrete, mâinile la lucru, uneltele, printurile tale pe pereții tăi. Ședința o plătește Dor. Vezi fiecare poză și alegi ce se publică; nimic din care se vede adresa sau familia ta nu apare online. Pozele le poți folosi și tu, pe site-ul tău și pe rețele, cu creditul fotografului.')],
     [L('Can I show the offer to someone before signing?', 'Pot arăta oferta cuiva înainte să semnez?'), L('Please do. The offer sheet is written for exactly that.', 'Te rugăm. Fișa ofertei e scrisă exact pentru asta.')]
   ];
 
