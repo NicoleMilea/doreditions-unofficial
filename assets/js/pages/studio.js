@@ -75,16 +75,16 @@ window.renderPage = function () {
     email: 'facturi@mihaitoma.ro', selfBilling: true
   };
   const subs = [
-    { id: 's1', story: L('The well at the bottom of the valley in Breb, where everyone stops on the way up. I painted it in October, when the grass had already turned.', 'Fântâna din fundul văii, la Breb, unde se oprește oricine urcă. Am pictat-o în octombrie, când iarba se îngălbenise deja.'), title: L('Well in the valley', 'Fântâna din vale'), img: 'assets/art/plain.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), sent: day(28, 9, 2026), status: 'proof', note: L('Accepted. The proof is on its way to you: check colours and paper, then approve it here.', 'Acceptată. Proba de tipar e pe drum spre tine: verifică culorile și hârtia, apoi aprob-o aici.') },
+    { id: 's1', story: L('The well at the bottom of the valley in Breb, where everyone stops on the way up. I painted it in October, when the grass had already turned.', 'Fântâna din fundul văii, la Breb, unde se oprește oricine urcă. Am pictat-o în octombrie, când iarba se îngălbenise deja.'), title: L('Well in the valley', 'Fântâna din vale'), img: 'assets/art/plain.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), sent: day(28, 9, 2026), status: 'proof', note: L('The curator accepted it. We have sent you a test print by courier: it is your work, so you tell us if the colours and the paper are right. Nothing goes on the site without your yes.', 'Curatorul a acceptat-o. Ți-am trimis prin curier un print de probă: e lucrarea ta, așa că tu ne spui dacă culorile și hârtia arată cum trebuie. Nimic nu apare pe site fără acordul tău.') },
     { id: 's2', story: L('My grandparents’ kitchen window in Bistrița, the frost growing in from the corners while the stove was lit.', 'Fereastra bucătăriei bunicilor din Bistrița, cu gheața crescând din colțuri în timp ce ardea soba.'), title: L('Winter at the window', 'Iarna la fereastră'), img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), sent: day(2, 11, 2026), status: 'review', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') },
     { id: 's3', title: L('Block in the fog', 'Bloc în ceață'), img: 'assets/art/belt.svg', tech: L('Linocut', 'Linogravură'), sent: day(12, 8, 2026), status: 'declined', note: L('“We love it, but it sits very close to Ridges, already in the shop. Would you try a portrait version?” · Nicole, curator', '„Ne place mult, dar e foarte aproape de Creste, care e deja în magazin. Ai încerca o variantă pe verticală?” · Nicole, curator') }
   ];
   const stLabel = {
     sent: [L('Sent', 'Trimisă'), 'wait', clockIcon],
     review: [L('In review', 'În analiză'), 'wait', clockIcon],
-    proof: [L('Accepted · proof to approve', 'Acceptată · probă de aprobat'), 'act', alertIcon],
-    approved: [L('Proof approved · launching soon', 'Probă aprobată · urmează lansarea'), 'ok', window.Dor.icons.check],
-    changes: [L('Changes asked for the proof', 'Ai cerut modificări la probă'), 'wait', clockIcon],
+    proof: [L('Accepted by the curator · check the test print', 'Acceptată de curator · verifică printul de probă'), 'act', alertIcon],
+    approved: [L('Test print approved by you', 'Print de probă aprobat de tine'), 'ok', window.Dor.icons.check],
+    changes: [L('You asked for a new test print', 'Ai cerut un nou print de probă'), 'wait', clockIcon],
     signed: [L('Annex signed · launching soon', 'Act adițional semnat · urmează lansarea'), 'ok', window.Dor.icons.check],
     declined: [L('Not this time', 'Nu de data asta'), 'no', xIcon]
   };
@@ -205,7 +205,7 @@ window.renderPage = function () {
         </form>
         <div class="sub-side">
           <h3 class="h-small">${L('Your proposals', 'Propunerile tale')}</h3>
-          <ol class="sub-steps" aria-label="${L('How it goes', 'Cum decurge')}">${[L('Sent', 'Trimisă'), L('In review', 'În analiză'), L('Accepted', 'Acceptată'), L('Proof approved', 'Probă aprobată'), L('On the site', 'Pe site')].map((x) => `<li>${x}</li>`).join('')}</ol>
+          <ol class="sub-steps" aria-label="${L('How it goes', 'Cum decurge')}">${[L('Sent', 'Trimisă'), L('Curator reviews', 'Curatorul analizează'), L('Curator accepts', 'Curatorul acceptă'), L('You approve the test print', 'Tu aprobi printul de probă'), L('On the site', 'Pe site')].map((x) => `<li>${x}</li>`).join('')}</ol>
           <ul class="sub-list" data-sublist></ul>
           <p class="muted small">${L('Each accepted work is added to your contract with a short annex, which you sign here before launch.', 'Fiecare lucrare acceptată se adaugă la contract printr-un act adițional scurt, pe care îl semnezi aici înainte de lansare.')}</p>
         </div>
@@ -242,7 +242,7 @@ window.renderPage = function () {
     $('[data-badge]').hidden = !n;
     const al = $('[data-alert]');
     al.hidden = !n;
-    al.innerHTML = n ? `${alertIcon}<span>${L('A print proof is waiting for your approval.', 'O probă de tipar așteaptă aprobarea ta.')}</span><button type="button" class="linkish" data-go="works">${L('See it', 'Vezi')}</button>` : '';
+    al.innerHTML = n ? `${alertIcon}<span>${L('A test print of your work is on its way: tell us if it looks right.', 'Un print de probă al lucrării tale e pe drum: spune-ne dacă arată cum trebuie.')}</span><button type="button" class="linkish" data-go="works">${L('See it', 'Vezi')}</button>` : '';
   };
 
   /* ---------- new work ---------- */
@@ -257,7 +257,7 @@ window.renderPage = function () {
           <span class="status ${cls}">${ic}${lbl}</span>
           ${x.story ? `<span class="sub-story small">${esc(x.story.length > 140 ? x.story.slice(0, 140).trim() + '…' : x.story)}</span>` : ''}
           ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}
-          ${x.status === 'proof' ? `<span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('Approve the proof', 'Aprob proba')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Ask for a change', 'Cer o modificare')}</button></span>
+          ${x.status === 'proof' ? `<span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></span>
             <span class="sub-ask" data-ask="${x.id}" hidden><label class="sr" for="ask-${x.id}">${L('What should change?', 'Ce ar trebui schimbat?')}</label><textarea id="ask-${x.id}" rows="2" placeholder="${L('For example: the reds are too dark, the paper too shiny.', 'De exemplu: roșul e prea închis, hârtia prea lucioasă.')}"></textarea><button type="button" class="btn ghost" data-send-ask="${x.id}">${L('Send', 'Trimite')}</button></span>` : ''}
         </span>
       </li>`;
@@ -269,7 +269,7 @@ window.renderPage = function () {
     if (ap) {
       const x = subs.find((y) => y.id === ap.dataset.approve);
       x.status = 'approved'; x.note = L('Next: sign the short annex in Contract. Then we launch it.', 'Urmează: semnezi actul adițional scurt din Contract. Apoi o lansăm.');
-      drawSubs(); drawContract(); window.Dor.toast(L('Proof approved. Thank you!', 'Probă aprobată. Mulțumim!'));
+      drawSubs(); drawContract(); window.Dor.toast(L('Thank you! The test print is approved.', 'Mulțumim! Printul de probă e aprobat.'));
     }
     if (ch) { const box = $(`[data-ask="${ch.dataset.changes}"]`); box.hidden = false; box.querySelector('textarea').focus(); }
     if (sa) {
