@@ -539,7 +539,7 @@ window.renderPage = function () {
             <dt>${L('Parties', 'Părți')}</dt><dd>Dor Editions [SRL] · ${esc(billing.type === 'pf' ? billing.person : billing.name)}</dd>
             <dt>${L('Founding bonus', 'Bonus de fondator')}</dt><dd>${L(`Active: ${totalSold} of ${goal} sales`, `Activ: ${totalSold} din ${goal} vânzări`)}</dd>
             <dt>${L('Payments', 'Plăți')}</dt><dd>${L('Monthly, by the 15th', 'Lunar, până pe 15')}</dd>
-            <dt>${L('Exclusivity', 'Exclusivitate')}</dt><dd>${L('Wall prints of the works below, 12 months from each launch, then renewed yearly', 'Printurile de perete ale lucrărilor de mai jos, 12 luni de la fiecare lansare, apoi prelungit anual')}</dd>
+            <dt>${L('Exclusivity', 'Exclusivitate')}</dt><dd>${L('Wall prints of the works below. No end date; each work stays at least 12 months from its launch', 'Printurile de perete ale lucrărilor de mai jos. Fără dată de final; fiecare lucrare stă cel puțin 12 luni de la lansare')}</dd>
           </dl>
           <div class="sub-actions"><button class="btn ghost" type="button" data-doc>${L('Download the signed PDF', 'Descarcă PDF-ul semnat')}</button></div>
         </article>
@@ -552,7 +552,7 @@ window.renderPage = function () {
       <article class="panel">
         <h3 class="h-small">${L('Works in the contract', 'Lucrările din contract')}</h3>
         <div class="table-scroll"><table class="dtable">
-          <thead><tr><th>${L('Work', 'Lucrare')}</th><th>${L('Launched', 'Lansată')}</th><th>${L('Exclusive until', 'Exclusivă până la')}</th><th>${L('Withdraw', 'Retragere')}</th></tr></thead>
+          <thead><tr><th>${L('Work', 'Lucrare')}</th><th>${L('Launched', 'Lansată')}</th><th>${L('Minimum until', 'Minimum până la')}</th><th>${L('Withdraw', 'Retragere')}</th></tr></thead>
           <tbody>${contractWorks.map((w) => {
             const p = productById(w.id);
             const until = addMonths(w.launched, 12);
