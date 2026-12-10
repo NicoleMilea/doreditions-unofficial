@@ -1058,3 +1058,14 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .add-contract.need { border-color: var(--pom); }
 .sub-body > .err { color: var(--pom); }
 .pv-bottom .add-contract { max-width: 640px; }
+/* curator: product page opens only from In progress */
+.cur-layout[hidden] { display: none; }
+.cur-layout { margin-top: clamp(24px, 4vw, 40px); padding-top: clamp(20px, 3vw, 32px); border-top: 2px solid var(--fir); }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px; padding: 18px 20px; background: #EEF3EE; border: 1px solid #CADBCB; }
+.sheet-head h2 { margin: 2px 0 4px; font-size: clamp(22px, 2.4vw, 30px); }
+.sheet-head p { margin: 0; }
+.cur-actions { align-items: center; flex-wrap: wrap; }
+.wip-head { display: flex !important; flex-wrap: wrap; justify-content: space-between !important; align-items: end; gap: 12px 24px; }
+.wip-head > div { display: grid; gap: 8px; }
+.wip-steps.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 50%; }
+@media (max-width: 1100px) { .wip-steps.two { max-width: none; } }

@@ -59,41 +59,28 @@ window.renderPage = function () {
       <div class="wrap studio-head">
         <span class="studio-face cur"><svg viewBox="0 0 104 124" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122" fill="none" stroke="currentColor" stroke-width="5"/></svg></span>
         <div>
-          <p class="kicker">${L('Curator desk', 'Birou curator')}</p>
-          <h1>${L('Add something new', 'Adaugă ceva nou')}</h1>
-          <p class="muted" data-intro></p>
+          <p class="kicker">DOR Editions</p>
+          <h1>${L('Curator desk', 'Biroul curatorului')}</h1>
+          <p class="muted">${L('Proposals from artists, the works on their way to the site, what is already in the shop and who has access.', 'Propunerile artiștilor, lucrările care urmează să apară pe site, ce e deja în magazin și cine are acces.')}</p>
         </div>
         <p class="placeholder-note studio-flag">${L('Prototype · nothing is saved', 'Prototip · nu se salvează nimic')}</p>
       </div>
     </section>
 
     <section class="wrap cur-inbox" data-inbox-wrap>
-      <div class="section-head"><h2>${L('From artists', 'De la artiști')} <span class="count-pill" data-inbox-n></span></h2><p class="muted">${L('New works and profile changes artists sent from their Studio. Accept a work and add it below, or decline it with a few kind words; publish a profile or ask for a change. The artist sees your answer in their Studio.', 'Lucrări noi și modificări de profil trimise de artiști din Studio. Acceptă o lucrare și adaug-o mai jos sau refuz-o cu câteva cuvinte; publică un profil sau cere o modificare. Artistul îți vede răspunsul în Studio.')}</p></div>
+      <div class="section-head"><h2>${L('From artists', 'De la artiști')} <span class="count-pill" data-inbox-n></span></h2><p class="muted">${L('New works and profile changes artists sent from their Studio. An accepted work moves to “In progress”; a declined one gets a few words from you. Publish a profile or ask for a change. The artist sees your answer in their Studio.', 'Lucrări noi și modificări de profil trimise de artiști din Studio. O lucrare acceptată trece în „În lucru”; una refuzată primește câteva cuvinte de la tine. Un profil îl publici sau ceri o modificare. Artistul îți vede răspunsul în Studio.')}</p></div>
       <ul class="inbox-list" data-inbox></ul>
     </section>
 
     <section class="wrap cur-wip">
-      <div class="section-head"><h2>${L('In progress', 'În lucru')} <span class="count-pill done" data-wip-n></span></h2><p class="muted">${L('Works you accepted, until they are on the site. Each row tells you what comes next.', 'Lucrările pe care le-ai acceptat, până ajung pe site. Fiecare rând îți spune ce urmează.')}</p></div>
+      <div class="section-head wip-head"><div><h2>${L('In progress', 'În lucru')} <span class="count-pill done" data-wip-n></span></h2><p class="muted">${L('Everything on its way to the site: works you accepted from artists, and what you add yourself (works agreed at launch, objects from makers). Each row tells you what comes next. Works go live only from here.', 'Tot ce urmează să apară pe site: lucrările acceptate de la artiști și ce adaugi tu (lucrările stabilite la lansare, obiectele meșterilor). Fiecare rând îți spune ce urmează. Doar de aici se publică pe site.')}</p></div><button type="button" class="btn ghost" data-w-new>+ ${L('Add a work or an object', 'Adaugă o lucrare sau un obiect')}</button></div>
       <ol class="wip-list" data-wip></ol>
     </section>
 
-    <section class="wrap cur-access">
-      <div class="section-head"><h2>${L('Artists and access', 'Artiști și acces')}</h2><p class="muted">${L('Only people added here can open the Studio or this desk. They sign in with a link by email, never with a password, Google or Apple. Adding someone sends them a welcome email with their first link.', 'Doar cei adăugați aici pot deschide Studio sau acest birou. Intră cu link pe email, niciodată cu parolă, Google sau Apple. Când adaugi pe cineva, primește un email de bun venit cu primul link.')}</p></div>
-      <form class="panel access-add" novalidate data-access-form>
-        <div class="field"><label for="ac-name">${L('Name', 'Nume')}</label><input id="ac-name" type="text" autocomplete="off" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
-        <div class="field"><label for="ac-email">Email</label><input id="ac-email" type="email" inputmode="email" autocomplete="off" required><span class="err" hidden>${L('Check the email address.', 'Verifică adresa de email.')}</span></div>
-        <div class="field"><label for="ac-role">${L('Role', 'Rol')}</label><select id="ac-role"><option value="artist">${L('Artist', 'Artist')}</option><option value="curator">${L('Curator', 'Curator')}</option></select></div>
-        <button class="btn" type="submit">${L('Add and send the welcome email', 'Adaugă și trimite emailul de bun venit')}</button>
-      </form>
-      <div class="table-scroll"><table class="dtable access-table">
-        <thead><tr><th>${L('Name', 'Nume')}</th><th>Email</th><th>${L('Role', 'Rol')}</th><th>${L('Status', 'Stare')}</th><th><span class="sr">${L('Actions', 'Acțiuni')}</span></th></tr></thead>
-        <tbody data-access></tbody>
-      </table></div>
-    </section>
 
-    <section class="wrap cur-layout">
+    <section class="wrap cur-layout" data-sheet hidden>
       <form class="cur-form" novalidate data-form>
-        <div class="wip-banner" data-wip-banner hidden></div>
+        <div class="sheet-head"><div><p class="kicker">${L('Product page', 'Fișa lucrării')}</p><h2 data-sheet-title></h2><p class="muted" data-intro></p></div><button type="button" class="btn ghost" data-w-cancel>${L('Close without saving', 'Închide fără să salvezi')}</button></div>
         <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('What are you adding?', 'Ce adaugi?')}</h2>
           <div class="seg three kind" role="radiogroup" aria-label="${L('What are you adding?', 'Ce adaugi?')}">
             <label><input type="radio" name="type" value="print"><span>${L('Print', 'Print')}</span></label>
@@ -163,8 +150,9 @@ window.renderPage = function () {
         </section>
 
         <div class="cur-actions">
-          <button class="btn big" type="submit" data-publish>${L('Publish to the shop', 'Publică în magazin')}</button>
-          <button class="btn ghost big" type="button" data-reset>${L('Start again', 'De la capăt')}</button>
+          <button class="btn big" type="submit" data-publish>${L('Save the page', 'Salvează fișa')}</button>
+          <button class="btn ghost big" type="button" data-reset hidden>${L('Start again', 'De la capăt')}</button>
+          <span class="muted small">${L('Saving does not publish: the work goes live from “In progress”.', 'Salvarea nu publică: lucrarea apare pe site din „În lucru”.')}</span>
         </div>
       </form>
 
@@ -182,6 +170,19 @@ window.renderPage = function () {
     <section class="wrap section cur-catalogue" style="padding-top:0">
       <div class="section-head"><h2>${L('Objects in stock', 'Obiecte în stoc')}</h2><p class="muted">${L('Objects are made in small numbers. Adjust what is left as pieces sell or come back from the workshop.', 'Obiectele se fac în număr mic. Ajustează câte au rămas pe măsură ce se vând sau vin din atelier.')}</p></div>
       <div class="table-scroll"><table class="dtable cat-table" data-objects></table></div>
+    </section>
+    <section class="wrap cur-access">
+      <div class="section-head"><h2>${L('Artists and access', 'Artiști și acces')}</h2><p class="muted">${L('Only people added here can open the Studio or this desk. They sign in with a link by email, never with a password, Google or Apple. Adding someone sends them a welcome email with their first link.', 'Doar cei adăugați aici pot deschide Studio sau acest birou. Intră cu link pe email, niciodată cu parolă, Google sau Apple. Când adaugi pe cineva, primește un email de bun venit cu primul link.')}</p></div>
+      <form class="panel access-add" novalidate data-access-form>
+        <div class="field"><label for="ac-name">${L('Name', 'Nume')}</label><input id="ac-name" type="text" autocomplete="off" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
+        <div class="field"><label for="ac-email">Email</label><input id="ac-email" type="email" inputmode="email" autocomplete="off" required><span class="err" hidden>${L('Check the email address.', 'Verifică adresa de email.')}</span></div>
+        <div class="field"><label for="ac-role">${L('Role', 'Rol')}</label><select id="ac-role"><option value="artist">${L('Artist', 'Artist')}</option><option value="curator">${L('Curator', 'Curator')}</option></select></div>
+        <button class="btn" type="submit">${L('Add and send the welcome email', 'Adaugă și trimite emailul de bun venit')}</button>
+      </form>
+      <div class="table-scroll"><table class="dtable access-table">
+        <thead><tr><th>${L('Name', 'Nume')}</th><th>Email</th><th>${L('Role', 'Rol')}</th><th>${L('Status', 'Stare')}</th><th><span class="sr">${L('Actions', 'Acțiuni')}</span></th></tr></thead>
+        <tbody data-access></tbody>
+      </table></div>
     </section>
     <div style="height:clamp(32px,6vw,64px)"></div>`;
 
@@ -607,6 +608,7 @@ window.renderPage = function () {
   drawInbox();
 
   /* ---------- in progress: accepted works on their way to the site ---------- */
+  const STEPS_OBJ = [['sheet', L('Object page', 'Fișa obiectului')], ['ready', L('Launch', 'Lansarea')]];
   const STEPS = [['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['ready', L('Launch', 'Lansarea')]];
   const wip = [
     { id: 'w3', title: { en: 'Sunday table', ro: 'Masa de duminică' }, artist: 'ana', img: 'assets/art/bread.svg', step: 'ready', accepted: '14 nov',
@@ -616,43 +618,51 @@ window.renderPage = function () {
   ];
   let wipFor = null;
   const first = (id) => (artistById(id) ? artistById(id).name.split(' ')[0] : '');
+  const stepsFor = (w) => (w.kind === 'object' ? STEPS_OBJ : STEPS);
+  const whoOf = (w) => (w.kind === 'object' ? (w.maker || L('Object', 'Obiect')) : artistById(w.artist) ? artistById(w.artist).name : '');
+  const blankArt = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 124"><rect width="104" height="124" fill="#EFEBE4"/><path d="M24 104V62a28 28 0 0 1 56 0v42" fill="none" stroke="#B9AFA2" stroke-width="3"/></svg>');
   const wipAction = (w) => {
     const a = first(w.artist);
     switch (w.step) {
-      case 'sheet': return `<span class="wip-next">${L('Next: fill in its product page', 'Urmează: completezi fișa lucrării')}</span><button type="button" class="btn" data-w-sheet="${w.id}">${L('Fill in the page', 'Completează fișa')}</button>`;
+      case 'sheet': return `<span class="wip-next">${w.unsaved ? L('New, not saved yet', 'Nouă, încă nesalvată') : L('Next: fill in its product page', 'Urmează: completezi fișa lucrării')}</span><button type="button" class="btn" data-w-sheet="${w.id}">${L('Fill in the page', 'Completează fișa')}</button>`;
       case 'photos': return `<span class="wip-next">${L('Next: send it to the print studio, then upload two photos of the test print (whole and close-up)', 'Urmează: o trimiți la tipografie, apoi încarci două fotografii ale printului de test (întreg și detaliu)')}</span><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-w-photos="${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label>`;
       case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview and add it to the contract · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea și s-o adauge la contract · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
       case 'ready': return w.picking
         ? `<span class="wip-next">${L('Launch on', 'Lansează pe')}</span><span class="sub-actions"><input type="date" id="wd-${w.id}" value="2026-12-15" min="2026-12-11" aria-label="${L('Launch date', 'Data lansării')}"><button type="button" class="btn" data-w-sched-ok="${w.id}">${L('Schedule', 'Programează')}</button><button type="button" class="linkish" data-w-sched-no="${w.id}">${L('Cancel', 'Renunță')}</button></span>`
         : `<span class="wip-next">${L('Everything is ready', 'Totul e gata')}</span><span class="sub-actions"><button type="button" class="btn" data-w-live="${w.id}">${L('Publish now', 'Publică acum')}</button><button type="button" class="btn ghost" data-w-sched="${w.id}">${L('Schedule', 'Programează')}</button></span>`;
       case 'scheduled': return `<span class="status wait">${L(`Goes live on ${w.on}`, `Apare pe site pe ${w.on}`)}</span><button type="button" class="linkish" data-w-unsched="${w.id}">${L('Cancel the date', 'Anulează data')}</button>`;
-      default: return `<span class="status ok">${window.Dor.icons.check}${L('On the site since 10 Dec · the artist was told', 'Pe site din 10 dec · artistul a fost anunțat')}</span>`;
+      default: return `<span class="status ok">${window.Dor.icons.check}${w.kind === 'object' ? L('On the site since 10 Dec', 'Pe site din 10 dec') : L('On the site since 10 Dec · the artist was told', 'Pe site din 10 dec · artistul a fost anunțat')}</span>`;
     }
   };
   const drawWip = () => {
     const open = wip.filter((w) => w.step !== 'live').length;
     $('[data-wip-n]').textContent = open ? L(`${open} in progress`, `${open} în lucru`) : L('nothing waiting', 'nimic în așteptare');
     $('[data-wip]').innerHTML = wip.map((w) => {
-      const at = w.step === 'live' || w.step === 'scheduled' ? STEPS.length : STEPS.findIndex(([k]) => k === w.step);
+      const ST = stepsFor(w);
+      const at = w.step === 'live' || w.step === 'scheduled' ? ST.length : ST.findIndex(([k]) => k === w.step);
       return `<li class="wip-row ${w.fresh ? 'fresh' : ''} ${w.step === 'live' ? 'is-live' : ''}" data-wrow="${w.id}">
-        <span class="ib-thumb"><img src="${w.img}" alt=""></span>
-        <div class="wip-who"><h3>${esc(t(w.title))}</h3><p class="ib-meta"><b>${esc(artistById(w.artist).name)}</b> · ${L('accepted', 'acceptată')} ${w.accepted}</p></div>
-        <ol class="wip-steps" aria-label="${L('Progress', 'Progres')}">${STEPS.map(([k, lbl], i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : i + 1}</i><span>${lbl}</span></li>`).join('')}</ol>
+        <span class="ib-thumb"><img src="${w.img || blankArt}" alt=""></span>
+        <div class="wip-who"><h3>${t(w.title) ? esc(t(w.title)) : `<span class="muted">${L('Untitled yet', 'Fără titlu încă')}</span>`}</h3><p class="ib-meta">${whoOf(w) ? `<b>${esc(whoOf(w))}</b> · ` : ''}${w.manual ? L('added', 'adăugată') : L('accepted', 'acceptată')} ${w.accepted}</p></div>
+        <ol class="wip-steps ${ST.length === 2 ? 'two' : ''}" aria-label="${L('Progress', 'Progres')}">${ST.map(([k, lbl], i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : i + 1}</i><span>${lbl}</span></li>`).join('')}</ol>
         <div class="wip-act">${wipAction(w)}</div>
       </li>`;
-    }).join('') || `<li class="muted">${L('Nothing in progress. Accept a work above and it appears here.', 'Nimic în lucru. Acceptă o lucrare de mai sus și apare aici.')}</li>`;
+    }).join('') || `<li class="muted">${L('Nothing in progress. Accept a work above, or add one yourself.', 'Nimic în lucru. Acceptă o lucrare de mai sus sau adaugă una tu.')}</li>`;
     wip.forEach((w) => { w.fresh = false; });
   };
   const launch = (w) => {
-    if (w.product && !D.products.includes(w.product)) { D.products.push(w.product); added.push(w.product); drawCatalogue(); }
+    if (w.product && !D.products.includes(w.product)) { D.products.push(w.product); added.push(w.product); drawCatalogue(); drawObjects(); }
   };
-  const banner = $('[data-wip-banner]');
-  const publishLabel = $('[data-publish]').innerHTML;
-  const endSheet = () => { wipFor = null; banner.hidden = true; $('[data-publish]').innerHTML = publishLabel; };
+  const sheet = $('[data-sheet]');
+  const endSheet = (saved) => {
+    const w = wipFor;
+    wipFor = null; sheet.hidden = true;
+    if (w && w.unsaved && !saved) { wip.splice(wip.indexOf(w), 1); drawWip(); }
+    return w;
+  };
   const startSheet = (w) => {
     $('[data-reset]').click();
     wipFor = w;
-    if (s.type !== 'print') setType('print');
+    setType(w.kind === 'object' ? 'object' : w.kind === 'limited' ? 'limited' : 'print');
     if (w.file) {
       Object.assign(s, { img: w.img, example: false, fileName: w.file.name, px: { w: w.file.w, h: w.file.h } });
       s.detected = s.ratio = detect(s.px.w, s.px.h);
@@ -661,31 +671,42 @@ window.renderPage = function () {
       s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
       $$('input[name=ratio]').forEach((x) => (x.checked = x.value === s.ratio));
     }
-    f.tEn.value = w.title.en; f.tRo.value = w.title.ro; f.artist.value = w.artist;
-    s.titleEn = w.title.en; s.titleRo = w.title.ro; s.artist = w.artist;
+    f.tEn.value = w.title.en; f.tRo.value = w.title.ro;
+    s.titleEn = w.title.en; s.titleRo = w.title.ro;
+    if (w.artist) { f.artist.value = w.artist; s.artist = w.artist; }
     drawFile(); drawSizes(); preview();
-    banner.hidden = false;
-    banner.innerHTML = `<span><b>${L('Product page for', 'Fișa pentru')} „${esc(t(w.title))}”</b> · ${esc(artistById(w.artist).name)} · ${L('from In progress. Sizes are pre-selected from the file quality.', 'din „În lucru”. Formatele sunt preselectate după calitatea fișierului.')}</span><button type="button" class="linkish" data-w-cancel>${L('Leave it for later', 'Las-o pe mai târziu')}</button>`;
-    $('[data-publish]').innerHTML = L('Save the page · next: test print', 'Salvează fișa · urmează printul de test');
-    $('.cur-layout').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => f.tRo.focus({ preventScroll: true }), 500);
+    $('[data-sheet-title]').textContent = t(w.title) ? `„${t(w.title)}”${whoOf(w) ? ' · ' + whoOf(w) : ''}` : L('New work or object', 'Lucrare sau obiect nou');
+    sheet.hidden = false;
+    sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => (w.unsaved ? $('input[name=type]:checked') : f.tRo).focus({ preventScroll: true }), 500);
   };
-  banner.addEventListener('click', (e) => { if (e.target.closest('[data-w-cancel]')) { endSheet(); $('.cur-wip').scrollIntoView({ behavior: 'smooth' }); } });
-  $('[data-reset]').addEventListener('click', () => { if (wipFor) endSheet(); });
+  $('[data-w-cancel]').addEventListener('click', () => { const w = endSheet(false); const row = w && $(`[data-wrow="${w.id}"]`); (row || $('.cur-wip')).scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('[data-w-new]').addEventListener('click', () => {
+    const w = { id: 'n' + (wip.length + 1), title: { en: '', ro: '' }, step: 'sheet', accepted: '10 dec', manual: true, unsaved: true, fresh: true };
+    wip.unshift(w); drawWip(); startSheet(w);
+  });
   /* saving the form for a work in progress keeps it off the shop until launch */
   $('[data-form]').addEventListener('submit', (e) => {
     if (!wipFor) return;
     e.stopImmediatePropagation(); e.preventDefault();
     let bad = null;
-    [f.tEn, f.tRo].forEach((inp) => { const empty = !inp.value.trim(); const fl = inp.closest('.field'); fl.classList.toggle('error', empty); fl.querySelector('.err').hidden = !empty; if (empty && !bad) bad = inp; });
-    if (!s.sizes.length) { $('[data-size-err]').hidden = false; bad = bad || $('[data-sizes] input'); }
-    if (bad) { bad.focus(); return; }
+    const need = s.type === 'object' ? [f.tEn, f.tRo, f.maker, f.oPrice] : [f.tEn, f.tRo];
+    need.forEach((inp) => { const empty = !inp.value.trim(); const fl = inp.closest('.field'); fl.classList.toggle('error', empty); fl.querySelector('.err').hidden = !empty; if (empty && !bad) bad = inp; });
+    if (s.type !== 'object' && !s.sizes.length) { $('[data-size-err]').hidden = false; bad = bad || $('[data-sizes] input'); }
+    if (s.type === 'object' && !s.photos.length) { $('[data-photo-err]').hidden = false; bad = bad || $('.ph.add'); }
+    if (bad) { bad.focus(); bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const w = wipFor;
-    w.product = Object.assign(draftProduct(), { id: 'wip-' + w.id, style: 'painting', story: w.story ? { en: w.story, ro: w.story } : undefined });
-    w.step = 'photos';
-    endSheet(); $('[data-reset]').click();
+    const obj = s.type === 'object';
+    w.product = Object.assign(draftProduct(), { id: 'wip-' + w.id }, obj ? {} : { style: 'painting', story: w.story ? { en: w.story, ro: w.story } : undefined });
+    w.kind = obj ? 'object' : s.type;
+    w.title = { en: f.tEn.value.trim(), ro: f.tRo.value.trim() };
+    w.img = w.product.img;
+    if (obj) w.maker = f.maker.value.trim(); else w.artist = s.artist;
+    w.step = obj ? 'ready' : 'photos';
+    w.unsaved = false;
+    endSheet(true); $('[data-reset]').click();
     drawWip();
-    window.Dor.toast(L('Page saved. Next: the test print.', 'Fișa e salvată. Urmează printul de test.'));
+    window.Dor.toast(obj ? L('Saved. The object is ready to launch.', 'Salvat. Obiectul e gata de lansare.') : L('Page saved. Next: the test print.', 'Fișa e salvată. Urmează printul de test.'));
     $(`[data-wrow="${w.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, true);
   $('[data-wip]').addEventListener('click', (e) => {
@@ -698,7 +719,7 @@ window.renderPage = function () {
     if (k === 'wSheet') return startSheet(w);
     if (k === 'wRemind') window.Dor.toast(L(`Reminder sent to ${a}.`, `Memento trimis lui ${a}.`));
     if (k === 'wApprove') { w.step = 'ready'; window.Dor.toast(L(`${a} approved the preview and added the work to their contract. Ready to launch.`, `${a} a aprobat previzualizarea și a adăugat lucrarea la contract. Gata de lansare.`)); }
-    if (k === 'wLive') { w.step = 'live'; launch(w); window.Dor.toast(L(`“${t(w.title)}” is on the site. ${a} was told.`, `„${t(w.title)}” e pe site. ${a} a fost anunțat.`)); }
+    if (k === 'wLive') { w.step = 'live'; launch(w); window.Dor.toast(w.kind === 'object' ? L(`“${t(w.title)}” is on the site.`, `„${t(w.title)}” e pe site.`) : L(`“${t(w.title)}” is on the site. ${a} was told.`, `„${t(w.title)}” e pe site. ${a} a fost anunțat.`)); }
     if (k === 'wSched') w.picking = true;
     if (k === 'wSchedNo') w.picking = false;
     if (k === 'wSchedOk') {
@@ -707,7 +728,7 @@ window.renderPage = function () {
       const [y, m, d] = v.split('-').map(Number);
       w.on = `${d} ${(LANG === 'ro' ? ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])[m - 1]} ${y}`;
       w.picking = false; w.step = 'scheduled';
-      window.Dor.toast(L(`Scheduled for ${w.on}. ${a} was told.`, `Programată pe ${w.on}. ${a} a fost anunțat.`));
+      window.Dor.toast(w.kind === 'object' ? L(`Scheduled for ${w.on}.`, `Programat pe ${w.on}.`) : L(`Scheduled for ${w.on}. ${a} was told.`, `Programată pe ${w.on}. ${a} a fost anunțat.`));
     }
     if (k === 'wUnsched') { w.step = 'ready'; w.on = null; }
     drawWip();
