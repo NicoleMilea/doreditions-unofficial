@@ -68,7 +68,7 @@ window.renderPage = function () {
     </section>
 
     <section class="wrap cur-inbox" data-inbox-wrap>
-      <div class="section-head"><h2>${L('Proposals from artists', 'Propuneri de la artiști')} <span class="tab-badge" data-inbox-n></span></h2><p class="muted">${L('Works artists sent from their Studio. Accept one and add it below, or decline it with a few kind words: the artist sees your answer in their Studio.', 'Lucrări trimise de artiști din Studio. Acceptă una și adaug-o mai jos, sau refuz-o cu câteva cuvinte: artistul îți vede răspunsul în Studio.')}</p></div>
+      <div class="section-head"><h2>${L('From artists', 'De la artiști')} <span class="tab-badge" data-inbox-n></span></h2><p class="muted">${L('New works and profile changes artists sent from their Studio. Accept a work and add it below, or decline it with a few kind words; publish a profile or ask for a change. The artist sees your answer in their Studio.', 'Lucrări noi și modificări de profil trimise de artiști din Studio. Acceptă o lucrare și adaug-o mai jos sau refuz-o cu câteva cuvinte; publică un profil sau cere o modificare. Artistul îți vede răspunsul în Studio.')}</p></div>
       <ul class="inbox-list" data-inbox></ul>
     </section>
 
@@ -469,6 +469,7 @@ window.renderPage = function () {
   const inbox = [
     { id: 'p1', artist: 'mihai', title: { en: 'Winter at the window', ro: 'Iarna la fereastră' }, img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), as: L('Print', 'Print'), sent: '2 dec 2026', story: L('The kitchen window at my grandparents’ in Bistrița, frost growing in from the corners.', 'Fereastra bucătăriei de la bunici, din Bistrița, cu gheața crescând din colțuri.') },
     { id: 'p2', artist: 'ana', title: { en: 'Saturday market', ro: 'Piața de sâmbătă' }, img: 'assets/art/pomegranates.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), as: L('Print or numbered edition', 'Print sau ediție numerotată'), sent: '5 dec 2026', story: L('Piața Mihai Viteazu in Cluj, early, when the stalls are still being set up.', 'Piața Mihai Viteazu din Cluj, dimineața devreme, când tarabele abia se montează.') },
+    { id: 'p4', kind: 'profile', artist: 'ioana', title: { en: 'Profile update', ro: 'Profil actualizat' }, img: 'assets/art/studio-ioana.svg', tech: L('New biography and portrait', 'Biografie și portret noi'), as: '', sent: '9 dec 2026', story: L('I draw in fine ink and leaf gold, in a room on Strada Arcului that gets the morning sun. My doors come from my grandmother’s village near Câmpulung…', 'Desenez în tuș fin și foiță de aur, într-o cameră de pe strada Arcului în care intră soarele dimineața. Ușile mele vin din satul bunicii, de lângă Câmpulung…') },
     { id: 'p3', artist: 'ioana', title: { en: 'Grandmother’s belt', ro: 'Brâul bunicii' }, img: 'assets/art/stitch.svg', tech: L('Embroidery, photographed', 'Broderie, fotografiată'), as: L('Numbered edition', 'Ediție numerotată'), sent: '8 dec 2026', story: '' }
   ];
   const drawInbox = () => {
@@ -477,17 +478,18 @@ window.renderPage = function () {
     $('[data-inbox-n]').hidden = !open;
     $('[data-inbox]').innerHTML = inbox.map((x) => {
       const ar = artistById(x.artist);
-      const state = x.done === 'yes' ? `<span class="status ok">${window.Dor.icons.check}${L('Accepted · fill in its page below', 'Acceptată · completează-i fișa mai jos')}</span>`
-        : x.done === 'no' ? `<span class="status no">${L('Declined · the artist sees your note', 'Refuzată · artistul îți vede mesajul')}</span>` : '';
+      const prof = x.kind === 'profile';
+      const state = x.done === 'yes' ? `<span class="status ok">${window.Dor.icons.check}${prof ? L('Published on the artist’s page', 'Publicat pe pagina artistului') : L('Accepted · fill in its page below', 'Acceptată · completează-i fișa mai jos')}</span>`
+        : x.done === 'no' ? `<span class="status no">${prof ? L('Sent back · the artist sees your note', 'Trimis înapoi · artistul îți vede mesajul') : L('Declined · the artist sees your note', 'Refuzată · artistul îți vede mesajul')}</span>` : '';
       return `<li class="inbox-item">
         <span class="sub-thumb"><img src="${x.img}" alt=""></span>
         <span class="sub-body">
           <b>${esc(t(x.title))}</b>
           <span class="muted small">${esc(ar ? ar.name : '')} · ${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</span>
-          <span class="small">${L('Sees it as', 'O vede ca')}: ${esc(x.as)}</span>
+          ${x.as ? `<span class="small">${L('Sees it as', 'O vede ca')}: ${esc(x.as)}</span>` : ''}
           ${x.story ? `<span class="sub-note small">${esc(x.story)}</span>` : ''}
-          ${state || `<span class="sub-actions"><button type="button" class="btn" data-acc="${x.id}">${L('Accept', 'Acceptă')}</button><button type="button" class="btn ghost" data-dec="${x.id}">${L('Decline', 'Refuză')}</button><button type="button" class="linkish" data-file>${L('Open the file', 'Deschide fișierul')}</button></span>
-          <span class="sub-ask" data-why="${x.id}" hidden><label for="why-${x.id}">${L('A few words for the artist', 'Câteva cuvinte pentru artist')}</label><textarea id="why-${x.id}" rows="3" placeholder="${L('What you liked, and why not now.', 'Ce ți-a plăcut și de ce nu acum.')}"></textarea><button type="button" class="btn ghost" data-dec-send="${x.id}">${L('Send and decline', 'Trimite și refuză')}</button></span>`}
+          ${state || `<span class="sub-actions"><button type="button" class="btn" data-acc="${x.id}">${prof ? L('Publish', 'Publică') : L('Accept', 'Acceptă')}</button><button type="button" class="btn ghost" data-dec="${x.id}">${prof ? L('Ask for a change', 'Cere o modificare') : L('Decline', 'Refuză')}</button><button type="button" class="linkish" data-file>${prof ? L('See all changes', 'Vezi toate modificările') : L('Open the file', 'Deschide fișierul')}</button></span>
+          <span class="sub-ask" data-why="${x.id}" hidden><label for="why-${x.id}">${L('A few words for the artist', 'Câteva cuvinte pentru artist')}</label><textarea id="why-${x.id}" rows="3" placeholder="${L('What you liked, and why not now.', 'Ce ți-a plăcut și de ce nu acum.')}"></textarea><button type="button" class="btn ghost" data-dec-send="${x.id}">${prof ? L('Send', 'Trimite') : L('Send and decline', 'Trimite și refuză')}</button></span>`}
         </span>
       </li>`;
     }).join('');
@@ -498,6 +500,7 @@ window.renderPage = function () {
     if (acc) {
       const x = inbox.find((y) => y.id === acc.dataset.acc);
       x.done = 'yes'; drawInbox();
+      if (x.kind === 'profile') { window.Dor.toast(L('Published.', 'Publicat.')); return; }
       if (s.type === 'object') setType('print');
       f.tEn.value = x.title.en; f.tRo.value = x.title.ro; f.artist.value = x.artist;
       f.tEn.dispatchEvent(new Event('input', { bubbles: true })); f.artist.dispatchEvent(new Event('change', { bubbles: true }));
@@ -508,7 +511,8 @@ window.renderPage = function () {
     if (send) {
       const ta = $(`#why-${send.dataset.decSend}`);
       if (!ta.value.trim()) { ta.focus(); window.Dor.toast(L('Write a few words first: the artist will read them.', 'Scrie întâi câteva cuvinte: artistul le va citi.')); return; }
-      inbox.find((y) => y.id === send.dataset.decSend).done = 'no'; drawInbox();
+      const gone = inbox.find((y) => y.id === send.dataset.decSend); gone.done = 'no'; drawInbox();
+      if (gone.kind === 'profile') { window.Dor.toast(L('Sent back to the artist with your note.', 'Trimis înapoi artistului, cu mesajul tău.')); return; }
       window.Dor.toast(L('Declined. The artist sees your note in their Studio.', 'Refuzată. Artistul îți vede mesajul în Studio.'));
     }
   });

@@ -75,8 +75,8 @@ window.renderPage = function () {
     email: 'facturi@mihaitoma.ro', selfBilling: true
   };
   const subs = [
-    { id: 's1', title: L('Well in the valley', 'Fântâna din vale'), img: 'assets/art/plain.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), sent: day(28, 9, 2026), status: 'proof', note: L('Accepted. The proof is on its way to you: check colours and paper, then approve it here.', 'Acceptată. Proba de tipar e pe drum spre tine: verifică culorile și hârtia, apoi aprob-o aici.') },
-    { id: 's2', title: L('Winter at the window', 'Iarna la fereastră'), img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), sent: day(2, 11, 2026), status: 'review', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') },
+    { id: 's1', story: L('The well at the bottom of the valley in Breb, where everyone stops on the way up. I painted it in October, when the grass had already turned.', 'Fântâna din fundul văii, la Breb, unde se oprește oricine urcă. Am pictat-o în octombrie, când iarba se îngălbenise deja.'), title: L('Well in the valley', 'Fântâna din vale'), img: 'assets/art/plain.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), sent: day(28, 9, 2026), status: 'proof', note: L('Accepted. The proof is on its way to you: check colours and paper, then approve it here.', 'Acceptată. Proba de tipar e pe drum spre tine: verifică culorile și hârtia, apoi aprob-o aici.') },
+    { id: 's2', story: L('My grandparents’ kitchen window in Bistrița, the frost growing in from the corners while the stove was lit.', 'Fereastra bucătăriei bunicilor din Bistrița, cu gheața crescând din colțuri în timp ce ardea soba.'), title: L('Winter at the window', 'Iarna la fereastră'), img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), sent: day(2, 11, 2026), status: 'review', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') },
     { id: 's3', title: L('Block in the fog', 'Bloc în ceață'), img: 'assets/art/belt.svg', tech: L('Linocut', 'Linogravură'), sent: day(12, 8, 2026), status: 'declined', note: L('“We love it, but it sits very close to Ridges, already in the shop. Would you try a portrait version?” · Nicole, curator', '„Ne place mult, dar e foarte aproape de Creste, care e deja în magazin. Ai încerca o variantă pe verticală?” · Nicole, curator') }
   ];
   const stLabel = {
@@ -100,6 +100,7 @@ window.renderPage = function () {
   const TABS = [
     ['sales', L('Sales', 'Vânzări')],
     ['works', L('New work', 'Lucrări noi')],
+    ['profile', L('Profile', 'Profil')],
     ['payments', L('Payments', 'Plăți')],
     ['billing', L('Payment details', 'Date de plată')],
     ['contract', L('Contract', 'Contract')]
@@ -187,7 +188,12 @@ window.renderPage = function () {
             <div class="field full"><label for="w-title">${L('Title', 'Titlu')}</label><input id="w-title" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
             <div class="field"><label for="w-tech">${L('Technique', 'Tehnica')}</label><select id="w-tech">${[L('Painting', 'Pictură'), L('Drawing', 'Desen'), L('Printmaking', 'Gravură'), L('Digital illustration', 'Ilustrație digitală'), L('Photography', 'Fotografie'), L('Other', 'Altă tehnică')].map((o) => `<option>${o}</option>`).join('')}</select></div>
             <div class="field"><label for="w-year">${L('Year', 'Anul')}</label><input id="w-year" type="text" inputmode="numeric" value="2026"></div>
-            <div class="field full"><label for="w-story">${L('The story behind it', 'Povestea din spatele ei')} <span class="muted">${L('(optional)', '(opțional)')}</span></label><textarea id="w-story" rows="3" placeholder="${L('Where it comes from, what it means to you. A few lines are enough.', 'De unde vine, ce înseamnă pentru tine. Câteva rânduri ajung.')}"></textarea></div>
+            <div class="field full story-field">
+              <label for="w-story">${L('The story of the work', 'Povestea lucrării')}</label>
+              <span class="muted small" id="w-story-hint">${L('Where it comes from, when and how you made it, what you would like someone to feel with it on their wall. This text goes on the work’s page, so write it as you would tell it. We read it together with you and translate it into English.', 'De unde vine, când și cum ai făcut-o, ce ai vrea să simtă cine o are pe perete. Textul ajunge pe pagina lucrării, așa că scrie-l cum l-ai povesti. Îl citim împreună cu tine și îl traducem noi în engleză.')}</span>
+              <textarea id="w-story" rows="7" maxlength="1500" required aria-describedby="w-story-hint w-story-count" placeholder="${L('For example: The well at the bottom of the valley in Breb, where everyone stops on the way up…', 'De exemplu: Fântâna din fundul văii, la Breb, unde se oprește oricine urcă…')}"></textarea>
+              <span class="story-foot"><span class="err" hidden>${L('Write at least a few lines: it is what makes the work yours on the site.', 'Scrie măcar câteva rânduri: povestea face lucrarea a ta pe site.')}</span><span class="muted small" id="w-story-count" aria-live="polite">0 / 1500</span></span>
+            </div>
           </div>
           <fieldset class="checks"><legend>${L('You see it as', 'O vezi ca')}</legend>
             <label class="switch"><input type="checkbox" name="as" value="print" checked><span class="track" aria-hidden="true"></span><span>${L('A print', 'Print')}</span></label>
@@ -206,6 +212,7 @@ window.renderPage = function () {
       </div>
     </section>
 
+    <section class="wrap studio-pane" role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" data-panel="profile" hidden></section>
     <section class="wrap studio-pane" role="tabpanel" id="panel-payments" aria-labelledby="tab-payments" data-panel="payments" hidden></section>
     <section class="wrap studio-pane" role="tabpanel" id="panel-billing" aria-labelledby="tab-billing" data-panel="billing" hidden></section>
     <section class="wrap studio-pane" role="tabpanel" id="panel-contract" aria-labelledby="tab-contract" data-panel="contract" hidden></section>
@@ -248,6 +255,7 @@ window.renderPage = function () {
           <b>${esc(x.title)}</b>
           <span class="muted small">${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</span>
           <span class="status ${cls}">${ic}${lbl}</span>
+          ${x.story ? `<span class="sub-story small">${esc(x.story.length > 140 ? x.story.slice(0, 140).trim() + '…' : x.story)}</span>` : ''}
           ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}
           ${x.status === 'proof' ? `<span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('Approve the proof', 'Aprob proba')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Ask for a change', 'Cer o modificare')}</button></span>
             <span class="sub-ask" data-ask="${x.id}" hidden><label class="sr" for="ask-${x.id}">${L('What should change?', 'Ce ar trebui schimbat?')}</label><textarea id="ask-${x.id}" rows="2" placeholder="${L('For example: the reds are too dark, the paper too shiny.', 'De exemplu: roșul e prea închis, hârtia prea lucioasă.')}"></textarea><button type="button" class="btn ghost" data-send-ask="${x.id}">${L('Send', 'Trimite')}</button></span>` : ''}
@@ -273,6 +281,7 @@ window.renderPage = function () {
     }
   });
 
+  $('#w-story').addEventListener('input', (e) => { $('#w-story-count').textContent = `${e.target.value.length} / 1500`; });
   const fileIn = $('[data-file]');
   let fileImg = null, fileName = '';
   fileIn.addEventListener('change', () => {
@@ -298,14 +307,85 @@ window.renderPage = function () {
     let ok = true;
     if (!fileName) { $('[data-err-file]').hidden = false; ok = false; }
     title.nextElementSibling.hidden = !!title.value.trim(); if (!title.value.trim()) ok = false;
+    const story = $('#w-story');
+    const storyOk = story.value.trim().length >= 40;
+    $('.story-foot .err').hidden = storyOk; if (!storyOk) ok = false;
     $('[data-err-own]').hidden = $('#w-own').checked; if (!$('#w-own').checked) ok = false;
-    if (!ok) { (fileName ? (title.value.trim() ? $('#w-own') : title) : fileIn).focus(); return; }
+    if (!ok) { (!fileName ? fileIn : !title.value.trim() ? title : !storyOk ? story : $('#w-own')).focus(); return; }
     const d = today;
-    subs.unshift({ id: 'n' + subs.length, title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
-    e.target.reset(); fileImg = null; fileName = '';
+    subs.unshift({ id: 'n' + subs.length, story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
+    e.target.reset(); fileImg = null; fileName = ''; $('#w-story-count').textContent = '0 / 1500';
     $('[data-thumb]').style.backgroundImage = ''; $('[data-fname]').textContent = L('Choose the artwork file', 'Alege fișierul lucrării');
     drawSubs();
     window.Dor.toast(L('Sent. You will find the answer here.', 'Trimisă. Răspunsul îl găsești aici.'));
+  });
+
+  /* ---------- profile ---------- */
+  const prof = { place: t(a.place), short: t(a.short), bio: a.bio.ro, bioEn: a.bio.en, site: 'mihaitoma.ro', insta: '@mihai.toma.desenează', portrait: a.portrait, pending: false };
+  const drawPreview = () => {
+    $('[data-pv-place]').textContent = prof.place;
+    $('[data-pv-short]').textContent = prof.short;
+    $('[data-pv-bio]').textContent = ro ? prof.bio : (prof.bioEn || prof.bio);
+    $('[data-pv-img]').src = prof.portrait;
+    $('[data-pv-links]').textContent = [prof.site, prof.insta].filter(Boolean).join(' · ');
+  };
+  const drawProfile = () => {
+    const pane = $('[data-panel="profile"]');
+    pane.innerHTML = `
+      <div class="pane-head">
+        <h2>${L('Your profile', 'Profilul tău')}</h2>
+        <p class="muted">${L('What people read about you on your artist page and next to every work. Changes go to the curator first; until they are approved, the site keeps the current version.', 'Ce citesc oamenii despre tine pe pagina ta de artist și lângă fiecare lucrare. Modificările ajung întâi la curator; până le aprobă, pe site rămâne versiunea de acum.')}</p>
+      </div>
+      <div class="studio-alert ${prof.pending ? '' : 'ok'}">${prof.pending ? clockIcon : window.Dor.icons.check}<span>${prof.pending ? L('Your changes are with the curator. You will see here when they are live.', 'Modificările tale sunt la curator. Vezi aici când apar pe site.') : L('Your profile is live.', 'Profilul tău e publicat.')}</span><a class="linkish" href="${href('artist.html?id=' + a.id)}">${L('See your public page', 'Vezi pagina ta publică')}</a></div>
+      <div class="pane-grid">
+        <form class="panel sub-form" novalidate data-profform>
+          <label class="drop big"><input type="file" accept="image/*" data-pfile><span class="drop-in"><span class="drop-thumb" style="background-image:url('${prof.portrait}')" data-pthumb></span><span><b>${L('Portrait', 'Portret')}</b><span class="muted small">${L('A photo of you, ideally where you work. Upright, at least 1200 px tall.', 'O fotografie cu tine, ideal acolo unde lucrezi. Pe verticală, cel puțin 1200 px înălțime.')}</span></span></span></label>
+          <div class="form-grid">
+            <div class="field"><label for="p-place">${L('Where you work', 'Unde lucrezi')}</label><input id="p-place" type="text" value="${esc(prof.place)}" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
+            <div class="field"><label for="p-short">${L('In one line', 'Într-un rând')}</label><input id="p-short" type="text" maxlength="90" value="${esc(prof.short)}" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span><span class="muted small">${L('Shown under your name on cards. Up to 90 characters.', 'Apare sub numele tău pe carduri. Cel mult 90 de caractere.')}</span></div>
+            <div class="field full story-field"><label for="p-bio">${L('About you', 'Despre tine')}</label><span class="muted small">${L('How you started, what you make and why, where you work. Written in the first or third person, as you prefer.', 'Cum ai început, ce faci și de ce, unde lucrezi. La persoana întâi sau a treia, cum preferi.')}</span><textarea id="p-bio" rows="6" maxlength="1200" required>${esc(prof.bio)}</textarea><span class="err" hidden>${L('Write at least a few lines.', 'Scrie măcar câteva rânduri.')}</span></div>
+            <div class="field full"><label for="p-bio-en">${L('About you, in English', 'Despre tine, în engleză')} <span class="muted">${L('(optional: otherwise we translate it)', '(opțional: altfel îl traducem noi)')}</span></label><textarea id="p-bio-en" rows="4" maxlength="1200">${esc(prof.bioEn)}</textarea></div>
+            <div class="field"><label for="p-site">${L('Website', 'Site')} <span class="muted">${L('(optional)', '(opțional)')}</span></label><input id="p-site" type="text" value="${esc(prof.site)}"></div>
+            <div class="field"><label for="p-insta">Instagram <span class="muted">${L('(optional)', '(opțional)')}</span></label><input id="p-insta" type="text" value="${esc(prof.insta)}"></div>
+          </div>
+          <button class="btn" type="submit">${L('Send to the curator', 'Trimite curatorului')}</button>
+        </form>
+        <aside class="prof-preview" aria-label="${L('Preview', 'Previzualizare')}">
+          <p class="kicker">${L('Preview of your page', 'Așa arată pagina ta')}</p>
+          <div class="pv-card">
+            <span class="studio-face"><img src="" alt="" data-pv-img></span>
+            <div><h3>${esc(a.name)}</h3><p class="muted small" data-pv-place></p></div>
+            <p class="pv-short" data-pv-short></p>
+            <p class="pv-bio" data-pv-bio></p>
+            <p class="muted small" data-pv-links></p>
+          </div>
+        </aside>
+      </div>`;
+    drawPreview();
+  };
+  const profPane = $('[data-panel="profile"]');
+  profPane.addEventListener('input', (e) => {
+    const map = { 'p-place': 'place', 'p-short': 'short', 'p-bio': 'bio', 'p-bio-en': 'bioEn', 'p-site': 'site', 'p-insta': 'insta' };
+    if (map[e.target.id]) { prof[map[e.target.id]] = e.target.value; drawPreview(); }
+  });
+  profPane.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-pfile]')) return;
+    const fl = e.target.files[0];
+    if (!fl || !fl.type.startsWith('image/')) return;
+    const r = new FileReader();
+    r.onload = () => { prof.portrait = r.result; $('[data-pthumb]').style.backgroundImage = `url("${r.result}")`; drawPreview(); };
+    r.readAsDataURL(fl);
+  });
+  profPane.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let first = null;
+    [['p-place', 1], ['p-short', 1], ['p-bio', 40]].forEach(([id, min]) => {
+      const el = $('#' + id); const bad = el.value.trim().length < min;
+      el.parentElement.querySelector('.err').hidden = !bad; el.setAttribute('aria-invalid', bad); if (bad && !first) first = el;
+    });
+    if (first) { first.focus(); return; }
+    prof.pending = true; drawProfile();
+    window.Dor.toast(L('Sent. The curator will look at it soon.', 'Trimis. Curatorul se uită în curând.'));
   });
 
   /* ---------- payments ---------- */
@@ -475,7 +555,7 @@ window.renderPage = function () {
     if (e.target.closest('[data-wno]')) drawContract();
   });
 
-  drawSubs(); drawPayments(); drawBilling(); drawContract();
+  drawSubs(); drawProfile(); drawPayments(); drawBilling(); drawContract();
   setTab(tab);
 
   /* Hover and focus tooltip for the monthly bars */
