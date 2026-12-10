@@ -10,7 +10,7 @@ window.renderPage = function () {
   const you = [
     L('Make the work.', 'Creezi lucrările.'),
     L('Send high-resolution files (we help with scanning).', 'Trimiți fișiere la rezoluție mare (te ajutăm cu scanarea).'),
-    L('Approve the proof print, the sizes and the crops.', 'Aprobi proba de tipar, dimensiunile și încadrarea.'),
+    L('Approve the preview of each work: the sizes, the crops and a photo of the test print.', 'Aprobi previzualizarea fiecărei lucrări: dimensiunile, încadrarea și o fotografie a printului de test.'),
     L('To start, send us a few photos of you and your studio, following a short guide.', 'La început, ne trimiți câteva fotografii cu tine și atelierul tău, după un ghid scurt.')
   ];
   const dor = [
@@ -43,7 +43,7 @@ window.renderPage = function () {
   const steps = [
     [L('Apply', 'Aplici'), L('Send us 5 to 10 works and a few words about you.', 'Ne trimiți 5–10 lucrări și câteva cuvinte despre tine.')],
     [L('We talk', 'Vorbim'), L('A video call to get to know each other and choose the first works. Afterwards you get the offer sheet.', 'Un apel video ca să ne cunoaștem și să alegem primele lucrări. După el primești fișa ofertei.')],
-    [L('Proof print', 'Proba de tipar'), L('We print a proof and send it to you. Nothing goes live until you are happy with it.', 'Tipărim o probă și ți-o trimitem. Nimic nu apare pe site până nu ești mulțumit.')],
+    [L('Preview', 'Previzualizarea'), L('We make a test print at our print studio and show you a photo of it in your Studio, with the sizes and crops. Nothing goes live until you approve it. For numbered editions we also send you a physical proof.', 'Facem un print de test la tipografia noastră și îți arătăm o fotografie a lui în Studio, cu dimensiunile și încadrarea. Nimic nu apare pe site până nu aprobi. Pentru edițiile numerotate îți trimitem și o probă fizică.')],
     [L('Launch', 'Lansare'), L('We photograph your prints on real walls and write your story with you; the work goes live on the site and on social media.', 'Fotografiem printurile tale pe pereți reali și scriem povestea ta împreună; lucrarea apare pe site și pe rețele.')],
     [L('Studio', 'Studio'), L('You follow sales and payments in your own DOR Artist Studio.', 'Urmărești vânzările și plățile în propriul DOR Artist Studio.')]
   ];
