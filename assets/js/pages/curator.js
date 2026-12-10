@@ -45,7 +45,7 @@ window.renderPage = function () {
   const dpiFor = (k) => { const z = sizeOf(k); return Math.round(Math.min(s.px.w / (z.w / 2.54), s.px.h / (z.h / 2.54))); };
   const dpiBadge = (k) => {
     const d = dpiFor(k);
-    const [cls, txt] = d >= 240 ? ['ok', L('Sharp', 'Clar')] : d >= 150 ? ['mid', L('Check proof', 'Verifică proba')] : ['bad', L('Too small', 'Prea mică')];
+    const [cls, txt] = d >= 240 ? ['ok', L('Sharp', 'Clar')] : d >= 150 ? ['mid', L('Check the test print', 'Verifică printul de test')] : ['bad', L('Too small', 'Prea mică')];
     return `<span class="dpi ${cls}">${d} dpi · ${txt}</span>`;
   };
 
@@ -481,10 +481,10 @@ window.renderPage = function () {
 
   /* ---------- proposals from artists (sample) ---------- */
   const inbox = [
-    { id: 'p1', artist: 'mihai', title: { en: 'Winter at the window', ro: 'Iarna la fereastră' }, img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), as: L('Print', 'Print'), sent: '2 dec 2026', story: L('The kitchen window at my grandparents’ in Bistrița, frost growing in from the corners.', 'Fereastra bucătăriei de la bunici, din Bistrița, cu gheața crescând din colțuri.') },
-    { id: 'p2', artist: 'ana', title: { en: 'Saturday market', ro: 'Piața de sâmbătă' }, img: 'assets/art/pomegranates.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), as: L('Print or numbered edition', 'Print sau ediție numerotată'), sent: '5 dec 2026', story: L('Piața Mihai Viteazu in Cluj, early, when the stalls are still being set up.', 'Piața Mihai Viteazu din Cluj, dimineața devreme, când tarabele abia se montează.') },
-    { id: 'p4', kind: 'profile', artist: 'ioana', title: { en: 'Profile update', ro: 'Profil actualizat' }, img: 'assets/art/studio-ioana.svg', tech: L('New biography and portrait', 'Biografie și portret noi'), as: '', sent: '9 dec 2026', story: L('I draw in fine ink and leaf gold, in a room on Strada Arcului that gets the morning sun. My doors come from my grandmother’s village near Câmpulung…', 'Desenez în tuș fin și foiță de aur, într-o cameră de pe strada Arcului în care intră soarele dimineața. Ușile mele vin din satul bunicii, de lângă Câmpulung…') },
-    { id: 'p3', artist: 'ioana', title: { en: 'Grandmother’s belt', ro: 'Brâul bunicii' }, img: 'assets/art/stitch.svg', tech: L('Embroidery, photographed', 'Broderie, fotografiată'), as: L('Numbered edition', 'Ediție numerotată'), sent: '8 dec 2026', story: L('My grandmother’s belt from Muscel, embroidered in the sixties. I photographed it on her kitchen table, in the light she sewed by.', 'Brâul bunicii mele din Muscel, brodat prin anii ’60. L-am fotografiat pe masa ei din bucătărie, în lumina în care cosea.') }
+    { id: 'p1', file: { name: 'iarna-la-fereastra.png', w: 6000, h: 8000, mb: 61.4, profile: 'Adobe RGB (1998)' }, year: 2026, artist: 'mihai', title: { en: 'Winter at the window', ro: 'Iarna la fereastră' }, img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), as: L('Print', 'Print'), sent: '2 dec 2026', story: L('The kitchen window at my grandparents’ in Bistrița, frost growing in from the corners.', 'Fereastra bucătăriei de la bunici, din Bistrița, cu gheața crescând din colțuri.') },
+    { id: 'p2', file: { name: 'piata-de-sambata.tif', w: 3508, h: 4677, mb: 47.2, profile: 'sRGB IEC61966-2.1' }, year: 2025, artist: 'ana', title: { en: 'Saturday market', ro: 'Piața de sâmbătă' }, img: 'assets/art/pomegranates.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), as: L('Print or numbered edition', 'Print sau ediție numerotată'), sent: '5 dec 2026', story: L('Piața Mihai Viteazu in Cluj, early, when the stalls are still being set up.', 'Piața Mihai Viteazu din Cluj, dimineața devreme, când tarabele abia se montează.') },
+    { id: 'p4', kind: 'profile', newPortrait: 'assets/art/photo-hands.svg', newShort: L('Ink and leaf gold: doors, windows and pomegranates from Muscel.', 'Tuș și foiță de aur: uși, ferestre și rodii din Muscel.'), artist: 'ioana', title: { en: 'Profile update', ro: 'Profil actualizat' }, img: 'assets/art/studio-ioana.svg', tech: L('New biography and portrait', 'Biografie și portret noi'), as: '', sent: '9 dec 2026', story: L('I draw in fine ink and leaf gold, in a room on Strada Arcului that gets the morning sun. My doors come from my grandmother’s village near Câmpulung…', 'Desenez în tuș fin și foiță de aur, într-o cameră de pe strada Arcului în care intră soarele dimineața. Ușile mele vin din satul bunicii, de lângă Câmpulung…') },
+    { id: 'p3', file: { name: 'braul-bunicii.jpg', w: 4000, h: 4000, mb: 9.8, profile: L('none embedded', 'neinclus') }, year: 2026, artist: 'ioana', title: { en: 'Grandmother’s belt', ro: 'Brâul bunicii' }, img: 'assets/art/stitch.svg', tech: L('Embroidery, photographed', 'Broderie, fotografiată'), as: L('Numbered edition', 'Ediție numerotată'), sent: '8 dec 2026', story: L('My grandmother’s belt from Muscel, embroidered in the sixties. I photographed it on her kitchen table, in the light she sewed by.', 'Brâul bunicii mele din Muscel, brodat prin anii ’60. L-am fotografiat pe masa ei din bucătărie, în lumina în care cosea.') }
   ];
   const drawInbox = () => {
     const open = inbox.filter((x) => !x.done).length;
@@ -502,7 +502,7 @@ window.renderPage = function () {
           <h3>${prof ? esc(ar ? ar.name : '') : esc(t(x.title))}</h3>
           <p class="ib-meta">${prof ? '' : `<b>${esc(ar ? ar.name : '')}</b> · `}${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</p>
           ${x.story ? `<p class="ib-story">${esc(x.story)}</p>` : `<p class="ib-story muted">${L('No story yet.', 'Fără poveste încă.')}</p>`}
-          <button type="button" class="linkish ib-open" data-file>${prof ? L('See all changes', 'Vezi toate modificările') : L('Open the file', 'Deschide fișierul')}</button>
+          <button type="button" class="linkish ib-open" data-file="${x.id}">${prof ? L('See all changes', 'Vezi toate modificările') : L('Open the file', 'Deschide fișierul')}</button>
         </div>
         <div class="ib-foot">
           ${state || `<span class="sub-actions"><button type="button" class="btn" data-acc="${x.id}">${prof ? L('Publish', 'Publică') : L('Accept', 'Acceptă')}</button><button type="button" class="btn ghost" data-dec="${x.id}">${prof ? L('Ask for a change', 'Cere o modificare') : L('Decline', 'Refuză')}</button></span>
@@ -513,7 +513,8 @@ window.renderPage = function () {
   };
   $('[data-inbox]').addEventListener('click', (e) => {
     const acc = e.target.closest('[data-acc]'), dec = e.target.closest('[data-dec]'), send = e.target.closest('[data-dec-send]');
-    if (e.target.closest('[data-file]')) window.Dor.toast(L('Prototype: this opens the full-size file.', 'Prototip: aici se deschide fișierul la mărime completă.'));
+    const of = e.target.closest('[data-file]');
+    if (of) openReview(inbox.find((y) => y.id === of.dataset.file), of);
     if (acc) {
       const x = inbox.find((y) => y.id === acc.dataset.acc);
       x.done = 'yes'; drawInbox();
@@ -533,6 +534,70 @@ window.renderPage = function () {
       window.Dor.toast(L('Declined. The artist sees your note in their Studio.', 'Refuzată. Artistul îți vede mesajul în Studio.'));
     }
   });
+  /* Review window: everything the curator needs to decide on one proposal */
+  const rv = document.createElement('dialog');
+  rv.className = 'rv';
+  document.body.appendChild(rv);
+  let rvFrom = null;
+  const pxDpi = (f, k) => { const z = sizeOf(k); return Math.round(Math.min(f.w / (z.w / 2.54), f.h / (z.h / 2.54))); };
+  const quality = (d) => (d >= 240 ? ['ok', L('Sharp', 'Clar')] : d >= 150 ? ['mid', L('Check the test print', 'Verifică printul de test')] : ['bad', L('Too small', 'Prea mică')]);
+  const openReview = (x, from) => {
+    rvFrom = from;
+    const ar = artistById(x.artist);
+    const prof = x.kind === 'profile';
+    const others = D.products.filter((p) => p.artist === x.artist).slice(0, 4);
+    const actions = x.done ? '' : `<div class="sub-actions"><button type="button" class="btn" data-rv-acc="${x.id}">${prof ? L('Publish', 'Publică') : L('Accept', 'Acceptă')}</button><button type="button" class="btn ghost" data-rv-dec="${x.id}">${prof ? L('Ask for a change', 'Cere o modificare') : L('Decline', 'Refuză')}</button></div>`;
+    let main;
+    if (prof) {
+      main = `<div class="rv-compare">
+        <section><p class="ib-kind">${L('On the site now', 'Acum pe site')}</p><span class="ib-thumb face big"><img src="${ar.portrait}" alt=""></span><p class="pv-short">${esc(t(ar.short))}</p><p class="pv-bio">${esc(t(ar.bio))}</p></section>
+        <section class="is-new"><p class="ib-kind">${L('Proposed', 'Propus')} <span class="chg">${L('portrait, one line and biography changed', 'portret, rând scurt și biografie modificate')}</span></p><span class="ib-thumb face big"><img src="${x.newPortrait}" alt=""></span><p class="pv-short">${esc(x.newShort)}</p><p class="pv-bio">${esc(x.story.replace('…', '.'))} ${L('Her pomegranates come from a stall in Obor market she passes every morning.', 'Rodiile vin de la o tarabă din Piața Obor, pe lângă care trece în fiecare dimineață.')}</p></section>
+      </div>`;
+    } else {
+      const f = x.file;
+      const ratio = detect(f.w, f.h);
+      const sizes = D.ratios[ratio].sizes;
+      main = `<div class="rv-main">
+        <div class="rv-view">
+          <div class="rv-stage" data-rv-stage><img src="${x.img}" alt="${esc(t(x.title))}"></div>
+          <div class="seg rv-seg" role="radiogroup" aria-label="${L('Zoom', 'Mărire')}"><label><input type="radio" name="rvz" value="fit" checked><span>${L('Whole work', 'Lucrarea întreagă')}</span></label><label><input type="radio" name="rvz" value="full"><span>${L('Actual pixels', 'Pixeli reali (100%)')}</span></label></div>
+        </div>
+        <aside class="rv-side">
+          <section><h3 class="h-small">${L('The story', 'Povestea')}</h3><p class="rv-story">${esc(x.story)}</p></section>
+          <section><h3 class="h-small">${L('About the work', 'Despre lucrare')}</h3><dl class="doc-dl"><dt>${L('Technique', 'Tehnica')}</dt><dd>${esc(x.tech)}</dd><dt>${L('Year', 'Anul')}</dt><dd>${x.year}</dd><dt>${L('Sees it as', 'O vede ca')}</dt><dd>${esc(x.as)}</dd></dl></section>
+          <section><h3 class="h-small">${L('The file', 'Fișierul')}</h3><dl class="doc-dl"><dt>${L('Name', 'Nume')}</dt><dd>${esc(f.name)}</dd><dt>${L('Pixels', 'Pixeli')}</dt><dd>${f.w.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} × ${f.h.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} · ${ratioNames[ratio]}</dd><dt>${L('Size', 'Mărime')}</dt><dd>${f.mb.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} MB</dd><dt>${L('Colour profile', 'Profil de culoare')}</dt><dd>${esc(f.profile)}</dd></dl></section>
+          <section><h3 class="h-small">${L('Print quality by size', 'Calitatea de tipar pe formate')}</h3><ul class="rv-sizes">${sizes.map((k) => { const d = pxDpi(f, k); const [c, tx] = quality(d); return `<li><span>${sizeOf(k).label}</span><span class="dpi ${c}">${d} dpi · ${tx}</span></li>`; }).join('')}</ul></section>
+          ${others.length ? `<section><h3 class="h-small">${L(`Already on Dor by ${ar.name.split(' ')[0]}`, `Deja pe Dor de la ${ar.name.split(' ')[0]}`)}</h3><div class="rv-others">${others.map((p) => `<a href="${href('product.html?id=' + p.id)}" title="${esc(t(p.title))}"><img src="${p.img}" alt="${esc(t(p.title))}"></a>`).join('')}</div></section>` : ''}
+        </aside>
+      </div>`;
+    }
+    rv.innerHTML = `
+      <div class="rv-top"><div><p class="ib-kind">${prof ? L('Profile change', 'Modificare de profil') : L('New work', 'Lucrare nouă')}</p><h2>${prof ? esc(ar.name) : esc(t(x.title))}</h2><p class="ib-meta">${prof ? '' : `<b>${esc(ar.name)}</b> · `}${L('sent', 'trimisă')} ${x.sent}</p></div><button type="button" class="pv-close" data-rv-close aria-label="${L('Close', 'Închide')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      ${main}
+      <div class="rv-foot">${prof ? '' : `<button type="button" class="linkish" data-rv-dl>${L('Download the original file', 'Descarcă fișierul original')}</button>`}${actions}</div>`;
+    rv.showModal();
+    rv.querySelector('[data-rv-close]').focus();
+  };
+  rv.addEventListener('close', () => { if (rvFrom && document.body.contains(rvFrom)) rvFrom.focus(); });
+  rv.addEventListener('click', (e) => {
+    if (e.target === rv || e.target.closest('[data-rv-close]')) rv.close();
+    if (e.target.closest('[data-rv-dl]')) window.Dor.toast(L('Prototype: the original file would download here.', 'Prototip: aici s-ar descărca fișierul original.'));
+    const a = e.target.closest('[data-rv-acc]'), d = e.target.closest('[data-rv-dec]');
+    if (a) { rv.close(); $(`[data-acc="${a.dataset.rvAcc}"]`).click(); }
+    if (d) { rv.close(); $(`[data-dec="${d.dataset.rvDec}"]`).click(); }
+  });
+  rv.addEventListener('change', (e) => {
+    if (e.target.name !== 'rvz') return;
+    const st = rv.querySelector('[data-rv-stage]');
+    st.classList.toggle('full', e.target.value === 'full');
+    requestAnimationFrame(() => { st.scrollLeft = (st.scrollWidth - st.clientWidth) / 2; st.scrollTop = (st.scrollHeight - st.clientHeight) * 0.6; });
+  });
+  /* drag to move around the work at actual pixels */
+  let drag = null;
+  rv.addEventListener('pointerdown', (e) => { const st = e.target.closest('.rv-stage.full'); if (!st) return; drag = { st, x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop }; st.setPointerCapture(e.pointerId); st.style.cursor = 'grabbing'; e.preventDefault(); });
+  rv.addEventListener('pointermove', (e) => { if (!drag) return; drag.st.scrollLeft = drag.l - (e.clientX - drag.x); drag.st.scrollTop = drag.t - (e.clientY - drag.y); });
+  rv.addEventListener('pointerup', () => { if (drag) { drag.st.style.cursor = ''; drag = null; } });
+
   drawInbox();
 
   /* ---------- artists and access (sample) ---------- */
