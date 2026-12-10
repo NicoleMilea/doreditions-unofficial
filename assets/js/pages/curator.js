@@ -607,7 +607,7 @@ window.renderPage = function () {
   drawInbox();
 
   /* ---------- in progress: accepted works on their way to the site ---------- */
-  const STEPS = [['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['annex', L('Annex signed', 'Actul adițional')], ['ready', L('Launch', 'Lansarea')]];
+  const STEPS = [['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['ready', L('Launch', 'Lansarea')]];
   const wip = [
     { id: 'w3', title: { en: 'Sunday table', ro: 'Masa de duminică' }, artist: 'ana', img: 'assets/art/bread.svg', step: 'ready', accepted: '14 nov',
       product: { id: 'wip-sunday', type: 'print', artist: 'ana', img: 'assets/art/bread.svg', isNew: true, style: 'painting', title: { en: 'Sunday table', ro: 'Masa de duminică' }, ratio: 'portrait', sizes: ['a4', '30x40', '50x70'], defSize: '50x70', frameRec: 'oak', story: { en: 'Bread, salt and the good tablecloth: Sunday at my grandmother’s.', ro: 'Pâine, sare și fața de masă cea bună: duminica la bunica.' } } },
@@ -621,8 +621,7 @@ window.renderPage = function () {
     switch (w.step) {
       case 'sheet': return `<span class="wip-next">${L('Next: fill in its product page', 'Urmează: completezi fișa lucrării')}</span><button type="button" class="btn" data-w-sheet="${w.id}">${L('Fill in the page', 'Completează fișa')}</button>`;
       case 'photos': return `<span class="wip-next">${L('Next: send it to the print studio, then upload two photos of the test print (whole and close-up)', 'Urmează: o trimiți la tipografie, apoi încarci două fotografii ale printului de test (întreg și detaliu)')}</span><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-w-photos="${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label>`;
-      case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
-      case 'annex': return `<span class="wip-next">${L(`Waiting for ${a} to sign the annex in the Studio`, `Așteaptă ca ${a} să semneze actul adițional în Studio`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-sign="${w.id}">${L('Prototype: artist signs', 'Prototip: artistul semnează')}</button></span>`;
+      case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview and add it to the contract · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea și s-o adauge la contract · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
       case 'ready': return w.picking
         ? `<span class="wip-next">${L('Launch on', 'Lansează pe')}</span><span class="sub-actions"><input type="date" id="wd-${w.id}" value="2026-12-15" min="2026-12-11" aria-label="${L('Launch date', 'Data lansării')}"><button type="button" class="btn" data-w-sched-ok="${w.id}">${L('Schedule', 'Programează')}</button><button type="button" class="linkish" data-w-sched-no="${w.id}">${L('Cancel', 'Renunță')}</button></span>`
         : `<span class="wip-next">${L('Everything is ready', 'Totul e gata')}</span><span class="sub-actions"><button type="button" class="btn" data-w-live="${w.id}">${L('Publish now', 'Publică acum')}</button><button type="button" class="btn ghost" data-w-sched="${w.id}">${L('Schedule', 'Programează')}</button></span>`;
@@ -698,8 +697,7 @@ window.renderPage = function () {
     const a = first(w.artist);
     if (k === 'wSheet') return startSheet(w);
     if (k === 'wRemind') window.Dor.toast(L(`Reminder sent to ${a}.`, `Memento trimis lui ${a}.`));
-    if (k === 'wApprove') { w.step = 'annex'; window.Dor.toast(L(`${a} approved the preview. The annex went to their Studio.`, `${a} a aprobat previzualizarea. Actul adițional a ajuns în Studio-ul lui.`)); }
-    if (k === 'wSign') { w.step = 'ready'; window.Dor.toast(L(`${a} signed. Ready to launch.`, `${a} a semnat. Gata de lansare.`)); }
+    if (k === 'wApprove') { w.step = 'ready'; window.Dor.toast(L(`${a} approved the preview and added the work to their contract. Ready to launch.`, `${a} a aprobat previzualizarea și a adăugat lucrarea la contract. Gata de lansare.`)); }
     if (k === 'wLive') { w.step = 'live'; launch(w); window.Dor.toast(L(`“${t(w.title)}” is on the site. ${a} was told.`, `„${t(w.title)}” e pe site. ${a} a fost anunțat.`)); }
     if (k === 'wSched') w.picking = true;
     if (k === 'wSchedNo') w.picking = false;

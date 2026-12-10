@@ -427,7 +427,7 @@
 .founding-card .lede { color: #DCE5DC; }
 .founding-arch { width: clamp(88px, 12vw, 150px); }
 .founding-arch path { fill: none; stroke: var(--field); stroke-width: 3; }
-.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; counter-reset: s; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; counter-reset: s; }
 .steps li { counter-increment: s; display: grid; gap: 8px; align-content: start; position: relative; padding-top: 56px; }
 .steps li::before { content: counter(s); position: absolute; top: 0; left: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--fir); color: var(--fir); display: grid; place-items: center; font-family: var(--serif); font-size: 19px; background: var(--paper); z-index: 1; }
 .steps li::after { content: ''; position: absolute; top: 20px; left: 40px; right: -24px; height: 1px; background: var(--stone); }
@@ -1029,7 +1029,7 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .wip-who { display: grid; gap: 4px; min-width: 0; }
 .wip-who > * { margin: 0; }
 .wip-who h3 { font-family: var(--serif); font-size: 20px; line-height: 1.15; }
-.wip-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.wip-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wip-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12px; line-height: 1.25; color: var(--ink-2); padding: 0 2px; }
 .wip-steps li::before { content: ""; position: absolute; top: 12px; left: -50%; width: 100%; height: 2px; background: var(--stone); z-index: 0; }
 .wip-steps li:first-child::before { content: none; }
@@ -1054,3 +1054,7 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
   .wip-steps span { font-size: 11px; }
 }
 .cur-layout, .cur-wip, .wip-row { scroll-margin-top: calc(var(--header-h) + 16px); }
+.add-contract { font-size: 14px; padding: 10px 12px; background: #F6F3EC; border: 1px solid var(--stone-2); }
+.add-contract.need { border-color: var(--pom); }
+.sub-body > .err { color: var(--pom); }
+.pv-bottom .add-contract { max-width: 640px; }

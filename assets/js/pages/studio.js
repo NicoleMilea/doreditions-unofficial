@@ -83,11 +83,15 @@ window.renderPage = function () {
     sent: [L('Sent', 'Trimisă'), 'wait', clockIcon],
     review: [L('In review', 'În analiză'), 'wait', clockIcon],
     proof: [L('Accepted by the curator · check the preview', 'Acceptată de curator · verifică previzualizarea'), 'act', alertIcon],
-    approved: [L('Preview approved by you', 'Previzualizare aprobată de tine'), 'ok', window.Dor.icons.check],
+    approved: [L('Preview approved · added to your contract', 'Previzualizare aprobată · adăugată la contract'), 'ok', window.Dor.icons.check],
     changes: [L('You asked for a change', 'Ai cerut o modificare'), 'wait', clockIcon],
-    signed: [L('Annex signed · launching soon', 'Act adițional semnat · urmează lansarea'), 'ok', window.Dor.icons.check],
     declined: [L('Not this time', 'Nu de data asta'), 'no', xIcon]
   };
+  const annexes = [
+    { n: 1, title: L('Works at launch', 'Lucrările de la lansare'), date: day(14, 10, 2025) },
+    { n: 2, title: L('Ridges', 'Creste'), date: day(20, 1, 2026), how: 'studio' },
+    { n: 3, title: L('Delta at dawn', 'Delta în zori'), date: day(2, 5, 2026), how: 'studio' }
+  ];
   const contractWorks = [
     { id: 'firs', launched: [1, 11, 2025] },
     { id: 'sheepfold', launched: [1, 11, 2025], edition: true },
@@ -207,7 +211,7 @@ window.renderPage = function () {
           <h3 class="h-small">${L('Your proposals', 'Propunerile tale')}</h3>
           <ol class="sub-steps" aria-label="${L('How it goes', 'Cum decurge')}">${[L('Sent', 'Trimisă'), L('Curator reviews', 'Curatorul analizează'), L('Curator accepts', 'Curatorul acceptă'), L('You approve the preview', 'Tu aprobi previzualizarea'), L('On the site', 'Pe site')].map((x) => `<li>${x}</li>`).join('')}</ol>
           <ul class="sub-list" data-sublist></ul>
-          <p class="muted small">${L('Each accepted work is added to your contract with a short annex, which you sign here before launch.', 'Fiecare lucrare acceptată se adaugă la contract printr-un act adițional scurt, pe care îl semnezi aici înainte de lansare.')}</p>
+          <p class="muted small">${L('When you approve the preview you also add the work to your contract, with one tick. You get the annex as a PDF; nothing else to sign.', 'Când aprobi previzualizarea, adaugi lucrarea și la contract, cu o bifă. Primești anexa în PDF; nu mai semnezi nimic altceva.')}</p>
         </div>
       </div>
     </section>
@@ -257,7 +261,7 @@ window.renderPage = function () {
           <span class="status ${cls}">${ic}${lbl}</span>
           ${x.story ? `<span class="sub-story small">${esc(x.story.length > 140 ? x.story.slice(0, 140).trim() + '…' : x.story)}</span>` : ''}
           ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}
-          ${x.status === 'proof' ? `<span class="preview-box"><button type="button" class="pv-photo" data-zoom="${x.id}" aria-label="${L('Open the photos of the test print', 'Deschide fotografiile printului de test')}"><img src="${x.img}" alt=""><span class="pv-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></span></button><span class="small"><b>${L('Photos of the test print, in daylight', 'Fotografiile printului de test, la lumină naturală')}</b><button type="button" class="linkish" data-zoom="${x.id}">${L('Open full size: whole print and a close-up of the paper', 'Deschide mare: printul întreg și un detaliu al hârtiei')}</button><span class="muted">${L('Sizes', 'Formate')}: ${x.sizes.join(' · ')} cm · ${L('paper', 'hârtie')}: [Hahnemühle Photo Rag 308 g]</span></span></span><span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></span>
+          ${x.status === 'proof' ? `<span class="preview-box"><button type="button" class="pv-photo" data-zoom="${x.id}" aria-label="${L('Open the photos of the test print', 'Deschide fotografiile printului de test')}"><img src="${x.img}" alt=""><span class="pv-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></span></button><span class="small"><b>${L('Photos of the test print, in daylight', 'Fotografiile printului de test, la lumină naturală')}</b><button type="button" class="linkish" data-zoom="${x.id}">${L('Open full size: whole print and a close-up of the paper', 'Deschide mare: printul întreg și un detaliu al hârtiei')}</button><span class="muted">${L('Sizes', 'Formate')}: ${x.sizes.join(' · ')} cm · ${L('paper', 'hârtie')}: [Hahnemühle Photo Rag 308 g]</span></span></span><label class="agree add-contract"><input type="checkbox" id="add-${x.id}"><span>${L(`I add “${esc(x.title)}” to my contract with Dor, on the same terms, in the sizes above.`, `Adaug „${esc(x.title)}” la contractul meu cu Dor, în aceleași condiții, în formatele de mai sus.`)}</span></label><span class="err small" data-add-err="${x.id}" hidden>${L('Tick this to approve: it is how the work joins your contract.', 'Bifează ca să aprobi: așa intră lucrarea în contract.')}</span><span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></span>
             <span class="sub-ask" data-ask="${x.id}" hidden><label class="sr" for="ask-${x.id}">${L('What should change?', 'Ce ar trebui schimbat?')}</label><textarea id="ask-${x.id}" rows="2" placeholder="${L('For example: the reds are too dark, the paper too shiny.', 'De exemplu: roșul e prea închis, hârtia prea lucioasă.')}"></textarea><button type="button" class="btn ghost" data-send-ask="${x.id}">${L('Send', 'Trimite')}</button></span>` : ''}
         </span>
       </li>`;
@@ -268,8 +272,12 @@ window.renderPage = function () {
     const ap = e.target.closest('[data-approve]'), ch = e.target.closest('[data-changes]'), sa = e.target.closest('[data-send-ask]');
     if (ap) {
       const x = subs.find((y) => y.id === ap.dataset.approve);
-      x.status = 'approved'; x.note = L('Next: sign the short annex in Contract. Then we launch it.', 'Urmează: semnezi actul adițional scurt din Contract. Apoi o lansăm.');
-      drawSubs(); drawContract(); window.Dor.toast(L('Thank you! The preview is approved.', 'Mulțumim! Previzualizarea e aprobată.'));
+      const box = $(`#add-${x.id}`);
+      if (!box.checked) { $(`[data-add-err="${x.id}"]`).hidden = false; box.focus(); return; }
+      const d = today;
+      annexes.push({ n: annexes.length + 1, title: x.title, date: day(d.getDate(), d.getMonth(), d.getFullYear()), how: 'studio' });
+      x.status = 'approved'; x.note = L(`Added to your contract as Annex ${annexes.length} (PDF in Contract). We are preparing the launch and will tell you the date.`, `Adăugată la contract ca Anexa ${annexes.length} (PDF în Contract). Pregătim lansarea și îți spunem data.`);
+      drawSubs(); drawContract(); window.Dor.toast(L('Thank you! Approved and added to your contract.', 'Mulțumim! Aprobată și adăugată la contract.'));
     }
     const z = e.target.closest('[data-zoom]');
     if (z) openViewer(subs.find((y) => y.id === z.dataset.zoom), z);
@@ -298,6 +306,7 @@ window.renderPage = function () {
       <div class="pv-bottom">
         <div class="seg pv-seg" role="radiogroup" aria-label="${L('View', 'Vedere')}"><label><input type="radio" name="pv" value="whole" checked><span>${L('Whole print', 'Printul întreg')}</span></label><label><input type="radio" name="pv" value="detail"><span>${L('Close-up of the paper', 'Detaliu al hârtiei')}</span></label></div>
         <p class="muted small">${L('Photographed in daylight, next to your original file. Screens differ a little; if something looks clearly off, tell us.', 'Fotografiat la lumină naturală, lângă fișierul tău original. Ecranele diferă puțin; dacă ceva arată clar altfel, spune-ne.')}</p>
+        ${x.status === 'proof' ? `<label class="agree add-contract"><input type="checkbox" id="vadd-${x.id}"><span>${L(`I add “${esc(x.title)}” to my contract with Dor, on the same terms.`, `Adaug „${esc(x.title)}” la contractul meu cu Dor, în aceleași condiții.`)}</span></label>` : ''}
         ${x.status === 'proof' ? `<div class="sub-actions"><button type="button" class="btn" data-v-ok="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-v-no="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></div>` : ''}
       </div>`;
     viewer.showModal();
@@ -308,7 +317,7 @@ window.renderPage = function () {
   viewer.addEventListener('click', (e) => {
     if (e.target === viewer || e.target.closest('[data-close]')) closeViewer();
     const ok = e.target.closest('[data-v-ok]'), no = e.target.closest('[data-v-no]');
-    if (ok) { closeViewer(); $(`[data-approve="${ok.dataset.vOk}"]`).click(); }
+    if (ok) { const v = $(`#vadd-${ok.dataset.vOk}`); if (!v.checked) { v.focus(); v.closest('.agree').classList.add('need'); return; } closeViewer(); $(`#add-${ok.dataset.vOk}`).checked = true; $(`[data-approve="${ok.dataset.vOk}"]`).click(); }
     if (no) { closeViewer(); $(`[data-changes="${no.dataset.vNo}"]`).click(); }
   });
   viewer.addEventListener('change', (e) => { if (e.target.name === 'pv') viewer.querySelector('[data-stage]').classList.toggle('detail', e.target.value === 'detail'); });
@@ -514,13 +523,11 @@ window.renderPage = function () {
   const fmtDate = (dt) => day(dt.getDate(), dt.getMonth(), dt.getFullYear());
   const drawContract = () => {
     const pane = $('[data-panel="contract"]');
-    const pending = subs.filter((x) => x.status === 'approved');
     pane.innerHTML = `
       <div class="pane-head">
         <h2>${L('Your contract', 'Contractul tău')}</h2>
         <p class="muted">${L('What you signed with Dor, the works it covers, and what you can do with each of them.', 'Ce ai semnat cu Dor, lucrările pe care le cuprinde și ce poți face cu fiecare dintre ele.')}</p>
       </div>
-      ${pending.length ? `<div class="studio-alert">${alertIcon}<span>${L(`An annex adding “${esc(pending[0].title)}” is ready to sign.`, `Actul adițional pentru „${esc(pending[0].title)}” e gata de semnat.`)}</span><span class="sub-actions"><button type="button" class="btn" data-sign="${pending[0].id}">${L('Read and sign', 'Citește și semnează')}</button></span></div>` : ''}
       <div class="pane-grid">
         <article class="panel doc-card">
           <span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 104 124"><path d="M4 122V52A48 48 0 0 1 100 52V122"/></svg></span>
@@ -537,11 +544,8 @@ window.renderPage = function () {
           <div class="sub-actions"><button class="btn ghost" type="button" data-doc>${L('Download the signed PDF', 'Descarcă PDF-ul semnat')}</button></div>
         </article>
         <article class="panel">
-          <h3 class="h-small">${L('Annexes', 'Acte adiționale')}</h3>
-          <ul class="annex-list">
-            <li><span>${L('Annex 1 · Works at launch', 'Anexa 1 · Lucrările de la lansare')}</span><span class="muted small">14 ${monthNames[10]} 2025</span><button type="button" class="linkish" data-doc>PDF</button></li>
-            <li><span>${L('Annex 2 · Ridges', 'Act adițional 2 · Creste')}</span><span class="muted small">20 ${monthNames[1]} 2026</span><button type="button" class="linkish" data-doc>PDF</button></li>
-            <li><span>${L('Annex 3 · Delta', 'Act adițional 3 · Delta')}</span><span class="muted small">2 ${monthNames[5]} 2026</span><button type="button" class="linkish" data-doc>PDF</button></li>
+          <h3 class="h-small">${L('Annexes: works added to the contract', 'Anexe: lucrările adăugate la contract')}</h3>
+          <ul class="annex-list">${annexes.map((x) => `<li><span>${L('Annex', 'Anexa')} ${x.n} · ${esc(x.title)}${x.how === 'studio' ? `<span class="muted small"> · ${L('confirmed in the Studio', 'confirmată în Studio')}</span>` : ''}</span><span class="muted small">${x.date}</span><button type="button" class="linkish" data-doc>PDF</button></li>`).join('')}
           </ul>
         </article>
       </div>
@@ -567,12 +571,6 @@ window.renderPage = function () {
   };
   $('[data-panel="contract"]').addEventListener('click', (e) => {
     if (e.target.closest('[data-doc]')) window.Dor.toast(L('Prototype: documents will come as PDF.', 'Prototip: documentele vor fi în format PDF.'));
-    const s = e.target.closest('[data-sign]');
-    if (s) {
-      const x = subs.find((y) => y.id === s.dataset.sign);
-      x.status = 'signed'; x.note = L('We are preparing the launch and will tell you the date.', 'Pregătim lansarea și îți spunem data.');
-      drawSubs(); drawContract(); window.Dor.toast(L('Signed. Thank you!', 'Semnat. Mulțumim!'));
-    }
     const w = e.target.closest('[data-withdraw]');
     if (w) {
       const id = w.dataset.withdraw;
