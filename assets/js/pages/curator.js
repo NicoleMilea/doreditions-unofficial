@@ -72,6 +72,20 @@ window.renderPage = function () {
       <ul class="inbox-list" data-inbox></ul>
     </section>
 
+    <section class="wrap cur-access">
+      <div class="section-head"><h2>${L('Artists and access', 'Artiști și acces')}</h2><p class="muted">${L('Only people added here can open the Studio or this desk. They sign in with a link by email, never with a password, Google or Apple. Adding someone sends them a welcome email with their first link.', 'Doar cei adăugați aici pot deschide Studio sau acest birou. Intră cu link pe email, niciodată cu parolă, Google sau Apple. Când adaugi pe cineva, primește un email de bun venit cu primul link.')}</p></div>
+      <form class="panel access-add" novalidate data-access-form>
+        <div class="field"><label for="ac-name">${L('Name', 'Nume')}</label><input id="ac-name" type="text" autocomplete="off" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
+        <div class="field"><label for="ac-email">Email</label><input id="ac-email" type="email" inputmode="email" autocomplete="off" required><span class="err" hidden>${L('Check the email address.', 'Verifică adresa de email.')}</span></div>
+        <div class="field"><label for="ac-role">${L('Role', 'Rol')}</label><select id="ac-role"><option value="artist">${L('Artist', 'Artist')}</option><option value="curator">${L('Curator', 'Curator')}</option></select></div>
+        <button class="btn" type="submit">${L('Add and send the welcome email', 'Adaugă și trimite emailul de bun venit')}</button>
+      </form>
+      <div class="table-scroll"><table class="dtable access-table">
+        <thead><tr><th>${L('Name', 'Nume')}</th><th>Email</th><th>${L('Role', 'Rol')}</th><th>${L('Status', 'Stare')}</th><th><span class="sr">${L('Actions', 'Acțiuni')}</span></th></tr></thead>
+        <tbody data-access></tbody>
+      </table></div>
+    </section>
+
     <section class="wrap cur-layout">
       <form class="cur-form" novalidate data-form>
         <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('What are you adding?', 'Ce adaugi?')}</h2>
@@ -517,4 +531,55 @@ window.renderPage = function () {
     }
   });
   drawInbox();
+
+  /* ---------- artists and access (sample) ---------- */
+  const people = [
+    { name: 'Nicole', email: 'nicole@doreditions.com', role: 'curator', status: 'active', last: '10 dec 2026', me: true },
+    { name: 'Ana Mureșan', email: 'ana.muresan@example.com', role: 'artist', status: 'active', last: '8 dec 2026' },
+    { name: 'Mihai Toma', email: 'mihai.toma@example.com', role: 'artist', status: 'active', last: '10 dec 2026' },
+    { name: 'Radu Ilie', email: 'radu.ilie@example.com', role: 'artist', status: 'active', last: '21 nov 2026' },
+    { name: 'Ioana Petrescu', email: 'ioana.petrescu@example.com', role: 'artist', status: 'active', last: '9 dec 2026' },
+    { name: 'Elena Dragomir', email: 'elena.dragomir@example.com', role: 'artist', status: 'invited', last: '' , sent: '9 dec 2026' }
+  ];
+  const roleName = (r) => (r === 'curator' ? L('Curator', 'Curator') : L('Artist', 'Artist'));
+  const drawAccess = () => {
+    $('[data-access]').innerHTML = people.map((x, i) => {
+      const st = x.status === 'active' ? `<span class="status ok">${window.Dor.icons.check}${L('Active', 'Activ')}</span><span class="muted small">${L('last in', 'ultima intrare')} ${x.last}</span>`
+        : x.status === 'invited' ? `<span class="status wait">${L('Invited', 'Invitat')}</span><span class="muted small">${L('welcome email sent', 'email de bun venit trimis')} ${x.sent}</span>`
+        : `<span class="status no">${L('Access stopped', 'Acces oprit')}</span>`;
+      const act = x.me ? `<span class="muted small">${L('you', 'tu')}</span>`
+        : x.confirm ? `<span class="confirm-inline"><span class="small">${L('They will no longer be able to sign in. Their works and payments stay.', 'Nu va mai putea intra. Lucrările și plățile rămân.')}</span><button type="button" class="btn ghost" data-stop-yes="${i}">${L('Stop access', 'Oprește accesul')}</button><button type="button" class="linkish" data-stop-no="${i}">${L('Cancel', 'Renunță')}</button></span>`
+        : x.status === 'invited' ? `<button type="button" class="linkish" data-resend="${i}">${L('Send the welcome email again', 'Retrimite emailul de bun venit')}</button>`
+        : x.status === 'active' ? `<button type="button" class="linkish" data-stop="${i}">${L('Stop access', 'Oprește accesul')}</button>`
+        : `<button type="button" class="linkish" data-reopen="${i}">${L('Give access again', 'Redă accesul')}</button>`;
+      return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.email)}</td><td>${roleName(x.role)}</td><td><span class="access-st">${st}</span></td><td>${act}</td></tr>`;
+    }).join('');
+  };
+  $('[data-access]').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const k = Object.keys(b.dataset)[0], x = people[Number(b.dataset[k])];
+    if (k === 'resend') { x.sent = '10 dec 2026'; window.Dor.toast(L(`Welcome email sent again to ${x.email}. Only the newest link works.`, `Email de bun venit retrimis la ${x.email}. Merge doar cel mai nou link.`)); }
+    if (k === 'stop') x.confirm = true;
+    if (k === 'stopNo') x.confirm = false;
+    if (k === 'stopYes') { x.confirm = false; x.status = 'stopped'; window.Dor.toast(L(`${x.name} can no longer sign in.`, `${x.name} nu mai poate intra.`)); }
+    if (k === 'reopen') { x.status = 'invited'; x.sent = '10 dec 2026'; window.Dor.toast(L(`Welcome email sent to ${x.email}.`, `Email de bun venit trimis la ${x.email}.`)); }
+    drawAccess();
+    const again = $('[data-access] [data-stop-yes], [data-access] [data-stop]');
+    if (k === 'stop' && again) $('[data-access] [data-stop-yes]').focus();
+  });
+  $('[data-access-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = $('#ac-name'), m = $('#ac-email');
+    const okN = !!n.value.trim(), okM = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim());
+    n.nextElementSibling.hidden = okN; m.nextElementSibling.hidden = okM;
+    if (!okN) return n.focus();
+    if (!okM) return m.focus();
+    const em = m.value.trim().toLowerCase();
+    if (people.some((x) => x.email === em)) { m.nextElementSibling.textContent = L('This email is already on the list.', 'Emailul e deja în listă.'); m.nextElementSibling.hidden = false; return m.focus(); }
+    people.push({ name: n.value.trim(), email: em, role: $('#ac-role').value, status: 'invited', sent: '10 dec 2026' });
+    e.target.reset(); drawAccess();
+    window.Dor.toast(L(`Added. A welcome email with the first sign-in link went to ${em}.`, `Adăugat. Emailul de bun venit, cu primul link de intrare, a plecat la ${em}.`));
+  });
+  drawAccess();
 };

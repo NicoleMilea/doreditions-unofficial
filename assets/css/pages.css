@@ -923,3 +923,24 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 @media (max-width: 600px) { .pv-stage { height: 52vh; } }
 .pv-stage { position: relative; }
 .pv-stage img { position: absolute; inset: clamp(16px, 4vw, 40px); margin: auto; width: auto; height: auto; max-width: calc(100% - 2 * clamp(16px, 4vw, 40px)); max-height: calc(100% - 2 * clamp(16px, 4vw, 40px)); }
+.auth-who span { min-height: 44px; font-size: 14px; }
+.auth-team, .auth-customer { display: grid; gap: 18px; }
+.auth-team[hidden], .auth-customer[hidden], .auth-sent[hidden], .auth-team form[hidden] { display: none; }
+.auth-team > p { margin: 0; }
+.auth-sent { display: grid; gap: 10px; justify-items: start; padding: 18px; background: #EEF3EE; border: 1px solid #CADBCB; color: var(--ink); }
+.auth-sent > svg { color: var(--fir); }
+.auth-sent h2 { margin: 0; }
+.auth-sent p { margin: 0; }
+.auth-sent [data-open-link] { margin-top: 6px; background: transparent; color: var(--fir); border: 1px dashed #8FA593; }
+.auth-sent [data-open-link]:hover { background: #E3EBE4; }
+.cur-access { padding-top: clamp(32px, 5vw, 56px); display: grid; gap: 16px; }
+.access-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .7fr) auto; align-items: end; gap: 14px; }
+.access-add .btn { min-height: 48px; }
+.access-st { display: grid; gap: 2px; }
+.access-table td { vertical-align: top; }
+@media (max-width: 900px) { .access-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .access-add .btn { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 600px) { .access-add { grid-template-columns: minmax(0, 1fr); } }
+.table-scroll { position: relative; }
+.access-add { align-items: start; }
+.access-add select { min-height: 50px; }
+.access-add .btn { align-self: end; }
