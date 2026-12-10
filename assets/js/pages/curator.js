@@ -72,6 +72,11 @@ window.renderPage = function () {
       <ul class="inbox-list" data-inbox></ul>
     </section>
 
+    <section class="wrap cur-wip">
+      <div class="section-head"><h2>${L('In progress', 'În lucru')} <span class="count-pill done" data-wip-n></span></h2><p class="muted">${L('Works you accepted, until they are on the site. Each row tells you what comes next.', 'Lucrările pe care le-ai acceptat, până ajung pe site. Fiecare rând îți spune ce urmează.')}</p></div>
+      <ol class="wip-list" data-wip></ol>
+    </section>
+
     <section class="wrap cur-access">
       <div class="section-head"><h2>${L('Artists and access', 'Artiști și acces')}</h2><p class="muted">${L('Only people added here can open the Studio or this desk. They sign in with a link by email, never with a password, Google or Apple. Adding someone sends them a welcome email with their first link.', 'Doar cei adăugați aici pot deschide Studio sau acest birou. Intră cu link pe email, niciodată cu parolă, Google sau Apple. Când adaugi pe cineva, primește un email de bun venit cu primul link.')}</p></div>
       <form class="panel access-add" novalidate data-access-form>
@@ -88,6 +93,7 @@ window.renderPage = function () {
 
     <section class="wrap cur-layout">
       <form class="cur-form" novalidate data-form>
+        <div class="wip-banner" data-wip-banner hidden></div>
         <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('What are you adding?', 'Ce adaugi?')}</h2>
           <div class="seg three kind" role="radiogroup" aria-label="${L('What are you adding?', 'Ce adaugi?')}">
             <label><input type="radio" name="type" value="print"><span>${L('Print', 'Print')}</span></label>
@@ -490,10 +496,10 @@ window.renderPage = function () {
     const open = inbox.filter((x) => !x.done).length;
     $('[data-inbox-n]').textContent = open ? L(`${open} to answer`, `${open} de răspuns`) : L('all answered', 'toate au răspuns');
     $('[data-inbox-n]').classList.toggle('done', !open);
-    $('[data-inbox]').innerHTML = inbox.map((x) => {
+    $('[data-inbox]').innerHTML = (inbox.filter((x) => !x.done || x.justDone).map((x) => {
       const ar = artistById(x.artist);
       const prof = x.kind === 'profile';
-      const state = x.done === 'yes' ? `<span class="status ok">${window.Dor.icons.check}${prof ? L('Published on the artist’s page', 'Publicat pe pagina artistului') : L('Accepted · its details are in the form below', 'Acceptată · datele ei sunt în formularul de mai jos')}</span>`
+      const state = x.done === 'yes' ? `<span class="status ok">${window.Dor.icons.check}${prof ? L('Published on the artist’s page', 'Publicat pe pagina artistului') : L('Accepted · now in “In progress”', 'Acceptată · acum în „În lucru”')}</span>`
         : x.done === 'no' ? `<span class="status no">${prof ? L('Sent back · the artist sees your note', 'Trimis înapoi · artistul îți vede mesajul') : L('Declined · the artist sees your note', 'Refuzată · artistul îți vede mesajul')}</span>` : '';
       return `<li class="inbox-item ${x.done ? 'is-done' : ''}">
         <span class="ib-thumb ${prof ? 'face' : ''}"><img src="${x.img}" alt=""></span>
@@ -509,7 +515,8 @@ window.renderPage = function () {
           <span class="sub-ask" data-why="${x.id}" hidden><label for="why-${x.id}">${L('A few words for the artist', 'Câteva cuvinte pentru artist')}</label><textarea id="why-${x.id}" rows="3" placeholder="${L('What you liked, and why not now.', 'Ce ți-a plăcut și de ce nu acum.')}"></textarea><button type="button" class="btn ghost" data-dec-send="${x.id}">${prof ? L('Send', 'Trimite') : L('Send and decline', 'Trimite și refuză')}</button></span>`}
         </div>
       </li>`;
-    }).join('');
+    }).join('')) || `<li class="muted">${L('Nothing new from artists. You are up to date.', 'Nimic nou de la artiști. Ești la zi.')}</li>`;
+    inbox.forEach((x) => { if (x.done) x.justDone = false; });
   };
   $('[data-inbox]').addEventListener('click', (e) => {
     const acc = e.target.closest('[data-acc]'), dec = e.target.closest('[data-dec]'), send = e.target.closest('[data-dec-send]');
@@ -517,19 +524,18 @@ window.renderPage = function () {
     if (of) openReview(inbox.find((y) => y.id === of.dataset.file), of);
     if (acc) {
       const x = inbox.find((y) => y.id === acc.dataset.acc);
-      x.done = 'yes'; drawInbox();
+      x.done = 'yes'; x.justDone = true; drawInbox();
       if (x.kind === 'profile') { window.Dor.toast(L('Published.', 'Publicat.')); return; }
-      if (s.type === 'object') setType('print');
-      f.tEn.value = x.title.en; f.tRo.value = x.title.ro; f.artist.value = x.artist;
-      f.tEn.dispatchEvent(new Event('input', { bubbles: true })); f.artist.dispatchEvent(new Event('change', { bubbles: true }));
-      window.Dor.toast(L('Accepted. Its details are now in the form below.', 'Acceptată. Datele ei sunt acum în formularul de mai jos.'));
-      $('.cur-layout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const w = { id: 'w' + (wip.length + 1), title: x.title, artist: x.artist, img: x.img, file: x.file, story: x.story, step: 'sheet', accepted: '10 dec', fresh: true };
+      wip.unshift(w); drawWip();
+      window.Dor.toast(L('Accepted. It is now in “In progress”, and the artist sees it in their Studio.', 'Acceptată. E acum în „În lucru”, iar artistul o vede în Studio.'));
+      $(`[data-wrow="${w.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     if (dec) { const box = $(`[data-why="${dec.dataset.dec}"]`); box.hidden = false; box.querySelector('textarea').focus(); }
     if (send) {
       const ta = $(`#why-${send.dataset.decSend}`);
       if (!ta.value.trim()) { ta.focus(); window.Dor.toast(L('Write a few words first: the artist will read them.', 'Scrie întâi câteva cuvinte: artistul le va citi.')); return; }
-      const gone = inbox.find((y) => y.id === send.dataset.decSend); gone.done = 'no'; drawInbox();
+      const gone = inbox.find((y) => y.id === send.dataset.decSend); gone.done = 'no'; gone.justDone = true; drawInbox();
       if (gone.kind === 'profile') { window.Dor.toast(L('Sent back to the artist with your note.', 'Trimis înapoi artistului, cu mesajul tău.')); return; }
       window.Dor.toast(L('Declined. The artist sees your note in their Studio.', 'Refuzată. Artistul îți vede mesajul în Studio.'));
     }
@@ -599,6 +605,124 @@ window.renderPage = function () {
   rv.addEventListener('pointerup', () => { if (drag) { drag.st.style.cursor = ''; drag = null; } });
 
   drawInbox();
+
+  /* ---------- in progress: accepted works on their way to the site ---------- */
+  const STEPS = [['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['annex', L('Annex signed', 'Actul adițional')], ['ready', L('Launch', 'Lansarea')]];
+  const wip = [
+    { id: 'w3', title: { en: 'Sunday table', ro: 'Masa de duminică' }, artist: 'ana', img: 'assets/art/bread.svg', step: 'ready', accepted: '14 nov',
+      product: { id: 'wip-sunday', type: 'print', artist: 'ana', img: 'assets/art/bread.svg', isNew: true, style: 'painting', title: { en: 'Sunday table', ro: 'Masa de duminică' }, ratio: 'portrait', sizes: ['a4', '30x40', '50x70'], defSize: '50x70', frameRec: 'oak', story: { en: 'Bread, salt and the good tablecloth: Sunday at my grandmother’s.', ro: 'Pâine, sare și fața de masă cea bună: duminica la bunica.' } } },
+    { id: 'w2', title: { en: 'Well in the valley', ro: 'Fântâna din vale' }, artist: 'mihai', img: 'assets/art/plain.svg', step: 'artist', accepted: '28 oct', sent: '9 dec' },
+    { id: 'w1', title: { en: 'Plain in July', ro: 'Câmpie în iulie' }, artist: 'radu', img: 'assets/art/haystacks.svg', step: 'photos', accepted: '2 dec' }
+  ];
+  let wipFor = null;
+  const first = (id) => (artistById(id) ? artistById(id).name.split(' ')[0] : '');
+  const wipAction = (w) => {
+    const a = first(w.artist);
+    switch (w.step) {
+      case 'sheet': return `<span class="wip-next">${L('Next: fill in its product page', 'Urmează: completezi fișa lucrării')}</span><button type="button" class="btn" data-w-sheet="${w.id}">${L('Fill in the page', 'Completează fișa')}</button>`;
+      case 'photos': return `<span class="wip-next">${L('Next: send it to the print studio, then upload two photos of the test print (whole and close-up)', 'Urmează: o trimiți la tipografie, apoi încarci două fotografii ale printului de test (întreg și detaliu)')}</span><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-w-photos="${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label>`;
+      case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
+      case 'annex': return `<span class="wip-next">${L(`Waiting for ${a} to sign the annex in the Studio`, `Așteaptă ca ${a} să semneze actul adițional în Studio`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-sign="${w.id}">${L('Prototype: artist signs', 'Prototip: artistul semnează')}</button></span>`;
+      case 'ready': return w.picking
+        ? `<span class="wip-next">${L('Launch on', 'Lansează pe')}</span><span class="sub-actions"><input type="date" id="wd-${w.id}" value="2026-12-15" min="2026-12-11" aria-label="${L('Launch date', 'Data lansării')}"><button type="button" class="btn" data-w-sched-ok="${w.id}">${L('Schedule', 'Programează')}</button><button type="button" class="linkish" data-w-sched-no="${w.id}">${L('Cancel', 'Renunță')}</button></span>`
+        : `<span class="wip-next">${L('Everything is ready', 'Totul e gata')}</span><span class="sub-actions"><button type="button" class="btn" data-w-live="${w.id}">${L('Publish now', 'Publică acum')}</button><button type="button" class="btn ghost" data-w-sched="${w.id}">${L('Schedule', 'Programează')}</button></span>`;
+      case 'scheduled': return `<span class="status wait">${L(`Goes live on ${w.on}`, `Apare pe site pe ${w.on}`)}</span><button type="button" class="linkish" data-w-unsched="${w.id}">${L('Cancel the date', 'Anulează data')}</button>`;
+      default: return `<span class="status ok">${window.Dor.icons.check}${L('On the site since 10 Dec · the artist was told', 'Pe site din 10 dec · artistul a fost anunțat')}</span>`;
+    }
+  };
+  const drawWip = () => {
+    const open = wip.filter((w) => w.step !== 'live').length;
+    $('[data-wip-n]').textContent = open ? L(`${open} in progress`, `${open} în lucru`) : L('nothing waiting', 'nimic în așteptare');
+    $('[data-wip]').innerHTML = wip.map((w) => {
+      const at = w.step === 'live' || w.step === 'scheduled' ? STEPS.length : STEPS.findIndex(([k]) => k === w.step);
+      return `<li class="wip-row ${w.fresh ? 'fresh' : ''} ${w.step === 'live' ? 'is-live' : ''}" data-wrow="${w.id}">
+        <span class="ib-thumb"><img src="${w.img}" alt=""></span>
+        <div class="wip-who"><h3>${esc(t(w.title))}</h3><p class="ib-meta"><b>${esc(artistById(w.artist).name)}</b> · ${L('accepted', 'acceptată')} ${w.accepted}</p></div>
+        <ol class="wip-steps" aria-label="${L('Progress', 'Progres')}">${STEPS.map(([k, lbl], i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : i + 1}</i><span>${lbl}</span></li>`).join('')}</ol>
+        <div class="wip-act">${wipAction(w)}</div>
+      </li>`;
+    }).join('') || `<li class="muted">${L('Nothing in progress. Accept a work above and it appears here.', 'Nimic în lucru. Acceptă o lucrare de mai sus și apare aici.')}</li>`;
+    wip.forEach((w) => { w.fresh = false; });
+  };
+  const launch = (w) => {
+    if (w.product && !D.products.includes(w.product)) { D.products.push(w.product); added.push(w.product); drawCatalogue(); }
+  };
+  const banner = $('[data-wip-banner]');
+  const publishLabel = $('[data-publish]').innerHTML;
+  const endSheet = () => { wipFor = null; banner.hidden = true; $('[data-publish]').innerHTML = publishLabel; };
+  const startSheet = (w) => {
+    $('[data-reset]').click();
+    wipFor = w;
+    if (s.type !== 'print') setType('print');
+    if (w.file) {
+      Object.assign(s, { img: w.img, example: false, fileName: w.file.name, px: { w: w.file.w, h: w.file.h } });
+      s.detected = s.ratio = detect(s.px.w, s.px.h);
+      const keys = D.ratios[s.ratio].sizes;
+      s.sizes = keys.filter((k) => dpiFor(k) >= 150); if (!s.sizes.length) s.sizes = [keys[0]];
+      s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
+      $$('input[name=ratio]').forEach((x) => (x.checked = x.value === s.ratio));
+    }
+    f.tEn.value = w.title.en; f.tRo.value = w.title.ro; f.artist.value = w.artist;
+    s.titleEn = w.title.en; s.titleRo = w.title.ro; s.artist = w.artist;
+    drawFile(); drawSizes(); preview();
+    banner.hidden = false;
+    banner.innerHTML = `<span><b>${L('Product page for', 'Fișa pentru')} „${esc(t(w.title))}”</b> · ${esc(artistById(w.artist).name)} · ${L('from In progress. Sizes are pre-selected from the file quality.', 'din „În lucru”. Formatele sunt preselectate după calitatea fișierului.')}</span><button type="button" class="linkish" data-w-cancel>${L('Leave it for later', 'Las-o pe mai târziu')}</button>`;
+    $('[data-publish]').innerHTML = L('Save the page · next: test print', 'Salvează fișa · urmează printul de test');
+    $('.cur-layout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => f.tRo.focus({ preventScroll: true }), 500);
+  };
+  banner.addEventListener('click', (e) => { if (e.target.closest('[data-w-cancel]')) { endSheet(); $('.cur-wip').scrollIntoView({ behavior: 'smooth' }); } });
+  $('[data-reset]').addEventListener('click', () => { if (wipFor) endSheet(); });
+  /* saving the form for a work in progress keeps it off the shop until launch */
+  $('[data-form]').addEventListener('submit', (e) => {
+    if (!wipFor) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    let bad = null;
+    [f.tEn, f.tRo].forEach((inp) => { const empty = !inp.value.trim(); const fl = inp.closest('.field'); fl.classList.toggle('error', empty); fl.querySelector('.err').hidden = !empty; if (empty && !bad) bad = inp; });
+    if (!s.sizes.length) { $('[data-size-err]').hidden = false; bad = bad || $('[data-sizes] input'); }
+    if (bad) { bad.focus(); return; }
+    const w = wipFor;
+    w.product = Object.assign(draftProduct(), { id: 'wip-' + w.id, style: 'painting', story: w.story ? { en: w.story, ro: w.story } : undefined });
+    w.step = 'photos';
+    endSheet(); $('[data-reset]').click();
+    drawWip();
+    window.Dor.toast(L('Page saved. Next: the test print.', 'Fișa e salvată. Urmează printul de test.'));
+    $(`[data-wrow="${w.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, true);
+  $('[data-wip]').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const k = Object.keys(b.dataset).find((x) => x.startsWith('w'));
+    if (!k) return;
+    const w = wip.find((y) => y.id === b.dataset[k]);
+    const a = first(w.artist);
+    if (k === 'wSheet') return startSheet(w);
+    if (k === 'wRemind') window.Dor.toast(L(`Reminder sent to ${a}.`, `Memento trimis lui ${a}.`));
+    if (k === 'wApprove') { w.step = 'annex'; window.Dor.toast(L(`${a} approved the preview. The annex went to their Studio.`, `${a} a aprobat previzualizarea. Actul adițional a ajuns în Studio-ul lui.`)); }
+    if (k === 'wSign') { w.step = 'ready'; window.Dor.toast(L(`${a} signed. Ready to launch.`, `${a} a semnat. Gata de lansare.`)); }
+    if (k === 'wLive') { w.step = 'live'; launch(w); window.Dor.toast(L(`“${t(w.title)}” is on the site. ${a} was told.`, `„${t(w.title)}” e pe site. ${a} a fost anunțat.`)); }
+    if (k === 'wSched') w.picking = true;
+    if (k === 'wSchedNo') w.picking = false;
+    if (k === 'wSchedOk') {
+      const v = $(`#wd-${w.id}`).value;
+      if (!v) return;
+      const [y, m, d] = v.split('-').map(Number);
+      w.on = `${d} ${(LANG === 'ro' ? ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])[m - 1]} ${y}`;
+      w.picking = false; w.step = 'scheduled';
+      window.Dor.toast(L(`Scheduled for ${w.on}. ${a} was told.`, `Programată pe ${w.on}. ${a} a fost anunțat.`));
+    }
+    if (k === 'wUnsched') { w.step = 'ready'; w.on = null; }
+    drawWip();
+  });
+  $('[data-wip]').addEventListener('change', (e) => {
+    const inp = e.target.closest('[data-w-photos]');
+    if (!inp || !inp.files.length) return;
+    const w = wip.find((y) => y.id === inp.dataset.wPhotos);
+    w.step = 'artist'; w.sent = '10 dec'; w.change = null;
+    drawWip();
+    window.Dor.toast(L(`${inp.files.length} photo(s) sent to ${first(w.artist)} for approval.`, `${inp.files.length} fotografi${inp.files.length === 1 ? 'e trimisă' : 'i trimise'} lui ${first(w.artist)} spre aprobare.`));
+  });
+  drawWip();
 
   /* ---------- artists and access (sample) ---------- */
   const people = [
