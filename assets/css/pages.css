@@ -905,3 +905,21 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .preview-box > span { display: grid; gap: 4px; }
 .pv-photo { padding: 8px; background: #E9E4DA; border: 0; cursor: zoom-in; box-shadow: inset 0 0 0 1px rgba(43,38,34,.06); }
 .pv-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #fff; box-shadow: 0 4px 10px rgba(43,38,34,.18); }
+.pv-photo { position: relative; }
+.pv-zoom { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--fir); display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.preview-box .linkish { justify-self: start; text-align: left; font-size: 14px; }
+.pv-viewer { width: min(1100px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 0; background: var(--paper); color: var(--ink); display: none; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.pv-viewer[open] { display: grid; }
+.pv-viewer::backdrop { background: rgba(28, 24, 21, .78); }
+.pv-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 64px 12px 20px; position: relative; border-bottom: 1px solid var(--stone); }
+.pv-close { position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--ink); }
+.pv-close:focus-visible { outline: 2px solid var(--fir); }
+.pv-stage { min-height: 0; height: min(68vh, 720px); background: #E2DCD1; display: grid; place-items: center; overflow: hidden; padding: clamp(16px, 4vw, 40px); }
+.pv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; box-shadow: 0 10px 30px rgba(43,38,34,.25); transition: transform .45s var(--ease); transform-origin: 62% 70%; }
+.pv-stage.detail img { transform: scale(3.2); box-shadow: none; }
+.pv-bottom { display: grid; gap: 10px; padding: 14px 20px 18px; }
+.pv-bottom p { margin: 0; }
+.pv-seg { max-width: 420px; }
+@media (max-width: 600px) { .pv-stage { height: 52vh; } }
+.pv-stage { position: relative; }
+.pv-stage img { position: absolute; inset: clamp(16px, 4vw, 40px); margin: auto; width: auto; height: auto; max-width: calc(100% - 2 * clamp(16px, 4vw, 40px)); max-height: calc(100% - 2 * clamp(16px, 4vw, 40px)); }

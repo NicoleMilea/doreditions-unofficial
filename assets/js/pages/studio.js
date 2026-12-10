@@ -257,7 +257,7 @@ window.renderPage = function () {
           <span class="status ${cls}">${ic}${lbl}</span>
           ${x.story ? `<span class="sub-story small">${esc(x.story.length > 140 ? x.story.slice(0, 140).trim() + '…' : x.story)}</span>` : ''}
           ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}
-          ${x.status === 'proof' ? `<span class="preview-box"><button type="button" class="pv-photo" data-zoom aria-label="${L('Enlarge the photo of the test print', 'Mărește fotografia printului de test')}"><img src="${x.img}" alt=""></button><span class="small"><b>${L('Photo of the test print, in daylight', 'Fotografia printului de test, la lumină naturală')}</b><span class="muted">${L('Sizes', 'Formate')}: ${x.sizes.join(' · ')} cm · ${L('paper', 'hârtie')}: [Hahnemühle Photo Rag 308 g]</span></span></span><span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></span>
+          ${x.status === 'proof' ? `<span class="preview-box"><button type="button" class="pv-photo" data-zoom="${x.id}" aria-label="${L('Open the photos of the test print', 'Deschide fotografiile printului de test')}"><img src="${x.img}" alt=""><span class="pv-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg></span></button><span class="small"><b>${L('Photos of the test print, in daylight', 'Fotografiile printului de test, la lumină naturală')}</b><button type="button" class="linkish" data-zoom="${x.id}">${L('Open full size: whole print and a close-up of the paper', 'Deschide mare: printul întreg și un detaliu al hârtiei')}</button><span class="muted">${L('Sizes', 'Formate')}: ${x.sizes.join(' · ')} cm · ${L('paper', 'hârtie')}: [Hahnemühle Photo Rag 308 g]</span></span></span><span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></span>
             <span class="sub-ask" data-ask="${x.id}" hidden><label class="sr" for="ask-${x.id}">${L('What should change?', 'Ce ar trebui schimbat?')}</label><textarea id="ask-${x.id}" rows="2" placeholder="${L('For example: the reds are too dark, the paper too shiny.', 'De exemplu: roșul e prea închis, hârtia prea lucioasă.')}"></textarea><button type="button" class="btn ghost" data-send-ask="${x.id}">${L('Send', 'Trimite')}</button></span>` : ''}
         </span>
       </li>`;
@@ -271,7 +271,8 @@ window.renderPage = function () {
       x.status = 'approved'; x.note = L('Next: sign the short annex in Contract. Then we launch it.', 'Urmează: semnezi actul adițional scurt din Contract. Apoi o lansăm.');
       drawSubs(); drawContract(); window.Dor.toast(L('Thank you! The preview is approved.', 'Mulțumim! Previzualizarea e aprobată.'));
     }
-    if (e.target.closest('[data-zoom]')) window.Dor.toast(L('Prototype: this opens the photo full size.', 'Prototip: aici se deschide fotografia la mărime completă.'));
+    const z = e.target.closest('[data-zoom]');
+    if (z) openViewer(subs.find((y) => y.id === z.dataset.zoom), z);
     if (ch) { const box = $(`[data-ask="${ch.dataset.changes}"]`); box.hidden = false; box.querySelector('textarea').focus(); }
     if (sa) {
       const x = subs.find((y) => y.id === sa.dataset.sendAsk);
@@ -283,6 +284,35 @@ window.renderPage = function () {
   });
 
   $('#w-story').addEventListener('input', (e) => { $('#w-story-count').textContent = `${e.target.value.length} / 1500`; });
+  /* Full-size viewer for the photos of a test print: the whole print and a close-up of the paper */
+  const viewer = document.createElement('dialog');
+  viewer.className = 'pv-viewer';
+  viewer.setAttribute('aria-label', L('Photos of the test print', 'Fotografiile printului de test'));
+  document.body.appendChild(viewer);
+  let viewerFrom = null;
+  const openViewer = (x, from) => {
+    viewerFrom = from;
+    viewer.innerHTML = `
+      <div class="pv-top"><b>${esc(x.title)}</b><span class="muted small">${L('Test print', 'Print de test')} · 50 × 70 cm · [Hahnemühle Photo Rag 308 g]</span><button type="button" class="pv-close" data-close aria-label="${L('Close', 'Închide')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="pv-stage" data-stage><img src="${x.img}" alt="${L('Test print of', 'Printul de test pentru')} ${esc(x.title)}"></div>
+      <div class="pv-bottom">
+        <div class="seg pv-seg" role="radiogroup" aria-label="${L('View', 'Vedere')}"><label><input type="radio" name="pv" value="whole" checked><span>${L('Whole print', 'Printul întreg')}</span></label><label><input type="radio" name="pv" value="detail"><span>${L('Close-up of the paper', 'Detaliu al hârtiei')}</span></label></div>
+        <p class="muted small">${L('Photographed in daylight, next to your original file. Screens differ a little; if something looks clearly off, tell us.', 'Fotografiat la lumină naturală, lângă fișierul tău original. Ecranele diferă puțin; dacă ceva arată clar altfel, spune-ne.')}</p>
+        ${x.status === 'proof' ? `<div class="sub-actions"><button type="button" class="btn" data-v-ok="${x.id}">${L('The print looks right', 'Printul arată bine')}</button><button type="button" class="btn ghost" data-v-no="${x.id}">${L('Something looks wrong', 'Ceva nu arată bine')}</button></div>` : ''}
+      </div>`;
+    viewer.showModal();
+    viewer.querySelector('[data-close]').focus();
+  };
+  const closeViewer = () => { viewer.close(); };
+  viewer.addEventListener('close', () => { if (viewerFrom && document.body.contains(viewerFrom)) viewerFrom.focus(); });
+  viewer.addEventListener('click', (e) => {
+    if (e.target === viewer || e.target.closest('[data-close]')) closeViewer();
+    const ok = e.target.closest('[data-v-ok]'), no = e.target.closest('[data-v-no]');
+    if (ok) { closeViewer(); $(`[data-approve="${ok.dataset.vOk}"]`).click(); }
+    if (no) { closeViewer(); $(`[data-changes="${no.dataset.vNo}"]`).click(); }
+  });
+  viewer.addEventListener('change', (e) => { if (e.target.name === 'pv') viewer.querySelector('[data-stage]').classList.toggle('detail', e.target.value === 'detail'); });
+
   const fileIn = $('[data-file]');
   let fileImg = null, fileName = '';
   fileIn.addEventListener('change', () => {
