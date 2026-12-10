@@ -67,6 +67,11 @@ window.renderPage = function () {
       </div>
     </section>
 
+    <section class="wrap cur-inbox" data-inbox-wrap>
+      <div class="section-head"><h2>${L('Proposals from artists', 'Propuneri de la artiști')} <span class="tab-badge" data-inbox-n></span></h2><p class="muted">${L('Works artists sent from their Studio. Accept one and add it below, or decline it with a few kind words: the artist sees your answer in their Studio.', 'Lucrări trimise de artiști din Studio. Acceptă una și adaug-o mai jos, sau refuz-o cu câteva cuvinte: artistul îți vede răspunsul în Studio.')}</p></div>
+      <ul class="inbox-list" data-inbox></ul>
+    </section>
+
     <section class="wrap cur-layout">
       <form class="cur-form" novalidate data-form>
         <section class="step"><h2 class="h-small"><span class="step-n">1</span>${L('What are you adding?', 'Ce adaugi?')}</h2>
@@ -459,4 +464,53 @@ window.renderPage = function () {
   }
 
   fill(); drawFile(); drawSizes(); drawFrame(); drawPhotos(); setType(s.type); drawCatalogue(); drawObjects(); leiHint();
+
+  /* ---------- proposals from artists (sample) ---------- */
+  const inbox = [
+    { id: 'p1', artist: 'mihai', title: { en: 'Winter at the window', ro: 'Iarna la fereastră' }, img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), as: L('Print', 'Print'), sent: '2 dec 2026', story: L('The kitchen window at my grandparents’ in Bistrița, frost growing in from the corners.', 'Fereastra bucătăriei de la bunici, din Bistrița, cu gheața crescând din colțuri.') },
+    { id: 'p2', artist: 'ana', title: { en: 'Saturday market', ro: 'Piața de sâmbătă' }, img: 'assets/art/pomegranates.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), as: L('Print or numbered edition', 'Print sau ediție numerotată'), sent: '5 dec 2026', story: L('Piața Mihai Viteazu in Cluj, early, when the stalls are still being set up.', 'Piața Mihai Viteazu din Cluj, dimineața devreme, când tarabele abia se montează.') },
+    { id: 'p3', artist: 'ioana', title: { en: 'Grandmother’s belt', ro: 'Brâul bunicii' }, img: 'assets/art/stitch.svg', tech: L('Embroidery, photographed', 'Broderie, fotografiată'), as: L('Numbered edition', 'Ediție numerotată'), sent: '8 dec 2026', story: '' }
+  ];
+  const drawInbox = () => {
+    const open = inbox.filter((x) => !x.done).length;
+    $('[data-inbox-n]').textContent = open || '';
+    $('[data-inbox-n]').hidden = !open;
+    $('[data-inbox]').innerHTML = inbox.map((x) => {
+      const ar = artistById(x.artist);
+      const state = x.done === 'yes' ? `<span class="status ok">${window.Dor.icons.check}${L('Accepted · fill in its page below', 'Acceptată · completează-i fișa mai jos')}</span>`
+        : x.done === 'no' ? `<span class="status no">${L('Declined · the artist sees your note', 'Refuzată · artistul îți vede mesajul')}</span>` : '';
+      return `<li class="inbox-item">
+        <span class="sub-thumb"><img src="${x.img}" alt=""></span>
+        <span class="sub-body">
+          <b>${esc(t(x.title))}</b>
+          <span class="muted small">${esc(ar ? ar.name : '')} · ${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</span>
+          <span class="small">${L('Sees it as', 'O vede ca')}: ${esc(x.as)}</span>
+          ${x.story ? `<span class="sub-note small">${esc(x.story)}</span>` : ''}
+          ${state || `<span class="sub-actions"><button type="button" class="btn" data-acc="${x.id}">${L('Accept', 'Acceptă')}</button><button type="button" class="btn ghost" data-dec="${x.id}">${L('Decline', 'Refuză')}</button><button type="button" class="linkish" data-file>${L('Open the file', 'Deschide fișierul')}</button></span>
+          <span class="sub-ask" data-why="${x.id}" hidden><label for="why-${x.id}">${L('A few words for the artist', 'Câteva cuvinte pentru artist')}</label><textarea id="why-${x.id}" rows="3" placeholder="${L('What you liked, and why not now.', 'Ce ți-a plăcut și de ce nu acum.')}"></textarea><button type="button" class="btn ghost" data-dec-send="${x.id}">${L('Send and decline', 'Trimite și refuză')}</button></span>`}
+        </span>
+      </li>`;
+    }).join('');
+  };
+  $('[data-inbox]').addEventListener('click', (e) => {
+    const acc = e.target.closest('[data-acc]'), dec = e.target.closest('[data-dec]'), send = e.target.closest('[data-dec-send]');
+    if (e.target.closest('[data-file]')) window.Dor.toast(L('Prototype: this opens the full-size file.', 'Prototip: aici se deschide fișierul la mărime completă.'));
+    if (acc) {
+      const x = inbox.find((y) => y.id === acc.dataset.acc);
+      x.done = 'yes'; drawInbox();
+      if (s.type === 'object') setType('print');
+      f.tEn.value = x.title.en; f.tRo.value = x.title.ro; f.artist.value = x.artist;
+      f.tEn.dispatchEvent(new Event('input', { bubbles: true })); f.artist.dispatchEvent(new Event('change', { bubbles: true }));
+      window.Dor.toast(L('Accepted. Its details are now in the form below.', 'Acceptată. Datele ei sunt acum în formularul de mai jos.'));
+      $('.cur-layout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (dec) { const box = $(`[data-why="${dec.dataset.dec}"]`); box.hidden = false; box.querySelector('textarea').focus(); }
+    if (send) {
+      const ta = $(`#why-${send.dataset.decSend}`);
+      if (!ta.value.trim()) { ta.focus(); window.Dor.toast(L('Write a few words first: the artist will read them.', 'Scrie întâi câteva cuvinte: artistul le va citi.')); return; }
+      inbox.find((y) => y.id === send.dataset.decSend).done = 'no'; drawInbox();
+      window.Dor.toast(L('Declined. The artist sees your note in their Studio.', 'Refuzată. Artistul îți vede mesajul în Studio.'));
+    }
+  });
+  drawInbox();
 };

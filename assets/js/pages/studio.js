@@ -60,6 +60,53 @@ window.renderPage = function () {
   }));
 
   const sizeLabel = (k) => (k === 'ed' ? L('Numbered edition', 'Ediție numerotată') : sizeOf(k).label);
+  const clockIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+  const alertIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.5"/></svg>';
+  const xIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>';
+  const fullMonths = ro ? ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const day = (d, m, y) => `${d} ${monthNames[m]} ${y}`;
+
+  /* ---------- state of this visit (nothing is stored) ---------- */
+  const billing = {
+    type: 'pfa', // pf: person paid as author's rights · pfa: PFA / II · srl: company
+    name: 'Toma Mihai PFA', person: 'Mihai Toma', cui: '41234567', reg: 'F12/1234/2019', cnp: '',
+    address: 'Str. Victoriei 21, Baia Mare, Maramureș', vat: false,
+    iban: 'RO49 BTRL RONC RT00 1234 5678', bank: 'Banca Transilvania', holder: 'Toma Mihai PFA',
+    email: 'facturi@mihaitoma.ro', selfBilling: true
+  };
+  const subs = [
+    { id: 's1', title: L('Well in the valley', 'Fântâna din vale'), img: 'assets/art/plain.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), sent: day(28, 9, 2026), status: 'proof', note: L('Accepted. The proof is on its way to you: check colours and paper, then approve it here.', 'Acceptată. Proba de tipar e pe drum spre tine: verifică culorile și hârtia, apoi aprob-o aici.') },
+    { id: 's2', title: L('Winter at the window', 'Iarna la fereastră'), img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), sent: day(2, 11, 2026), status: 'review', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') },
+    { id: 's3', title: L('Block in the fog', 'Bloc în ceață'), img: 'assets/art/belt.svg', tech: L('Linocut', 'Linogravură'), sent: day(12, 8, 2026), status: 'declined', note: L('“We love it, but it sits very close to Ridges, already in the shop. Would you try a portrait version?” · Nicole, curator', '„Ne place mult, dar e foarte aproape de Creste, care e deja în magazin. Ai încerca o variantă pe verticală?” · Nicole, curator') }
+  ];
+  const stLabel = {
+    sent: [L('Sent', 'Trimisă'), 'wait', clockIcon],
+    review: [L('In review', 'În analiză'), 'wait', clockIcon],
+    proof: [L('Accepted · proof to approve', 'Acceptată · probă de aprobat'), 'act', alertIcon],
+    approved: [L('Proof approved · launching soon', 'Probă aprobată · urmează lansarea'), 'ok', window.Dor.icons.check],
+    changes: [L('Changes asked for the proof', 'Ai cerut modificări la probă'), 'wait', clockIcon],
+    signed: [L('Annex signed · launching soon', 'Act adițional semnat · urmează lansarea'), 'ok', window.Dor.icons.check],
+    declined: [L('Not this time', 'Nu de data asta'), 'no', xIcon]
+  };
+  const contractWorks = [
+    { id: 'firs', launched: [1, 11, 2025] },
+    { id: 'sheepfold', launched: [1, 11, 2025], edition: true },
+    { id: 'ridges', launched: [3, 2, 2026] },
+    { id: 'delta', launched: [8, 5, 2026] }
+  ];
+  const today = new Date(2026, 11, 10);
+  const withdrawn = {};
+
+  const TABS = [
+    ['sales', L('Sales', 'Vânzări')],
+    ['works', L('New work', 'Lucrări noi')],
+    ['payments', L('Payments', 'Plăți')],
+    ['billing', L('Payment details', 'Date de plată')],
+    ['contract', L('Contract', 'Contract')]
+  ];
+  const want = new URLSearchParams(location.search).get('tab');
+  let tab = TABS.some(([k]) => k === want) ? want : 'sales';
+  const needsYou = () => subs.filter((x) => x.status === 'proof').length;
 
   root.innerHTML = `
     <section class="studio-top">
@@ -72,15 +119,17 @@ window.renderPage = function () {
         </div>
         <p class="placeholder-note studio-flag">${L('Prototype · sample figures', 'Prototip · cifre de probă')}</p>
       </div>
+      <div class="wrap"><nav class="studio-tabs" role="tablist" aria-label="DOR Artist Studio">${TABS.map(([k, lbl]) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" data-tab="${k}">${lbl}${k === 'works' ? '<span class="tab-badge" data-badge></span>' : ''}</button>`).join('')}</nav></div>
     </section>
 
-    <section class="wrap studio-grid">
+    <section class="wrap studio-grid" role="tabpanel" id="panel-sales" aria-labelledby="tab-sales" data-panel="sales">
       <div class="kpis">
         <div class="kpi"><span class="kpi-l">${L('Pieces sold, all time', 'Lucrări vândute, total')}</span><span class="kpi-v">${totalSold}</span></div>
         <div class="kpi"><span class="kpi-l">${L(`Sold in ${monthNames[lastFull.m]}`, `Vândute în ${monthNames[lastFull.m]}`)}</span><span class="kpi-v">${lastFull.n}</span><span class="kpi-d">+${lastFull.n - months[months.length - 3].n} ${L(`vs ${monthNames[months[months.length - 3].m]}`, `față de ${monthNames[months[months.length - 3].m]}`)}</span></div>
         <div class="kpi"><span class="kpi-l">${L('Earned, all time', 'Câștigat, total')}</span><span class="kpi-v">${money(totalEarned)}</span></div>
-        <div class="kpi"><span class="kpi-l">${L('Next payment', 'Următoarea plată')}</span><span class="kpi-v">${money(lastFull.eur)}</span><span class="kpi-d">${payments[0].date}</span></div>
+        <div class="kpi"><span class="kpi-l">${L('Next payment', 'Următoarea plată')}</span><span class="kpi-v">${money(lastFull.eur)}</span><span class="kpi-d">${payments[0].date} · <button type="button" class="linkish" data-go="payments">${L('all payments', 'toate plățile')}</button></span></div>
       </div>
+      <div class="studio-alert" data-alert hidden></div>
 
       <article class="panel goal">
         <h2 class="h-small">${L('Founding bonus', 'Bonus de fondator')}</h2>
@@ -120,17 +169,314 @@ window.renderPage = function () {
         <h2 class="h-small">${L('Where your work lives', 'Unde ajung lucrările tale')}</h2>
         <ul class="hbars">${countries.map(([c, n]) => `<li><span>${cName[c]}</span><span class="hb"><span style="width:${(n / countries[0][1]) * 100}%"></span></span><b>${n}</b></li>`).join('')}</ul>
       </article>
-
-      <article class="panel pays">
-        <h2 class="h-small">${L('Payments', 'Plăți')}</h2>
-        <div class="table-scroll"><table class="dtable">
-          <thead><tr><th>${L('Sales in', 'Vânzări din')}</th><th>${L('Paid on', 'Plătit pe')}</th><th class="num">${L('Amount', 'Sumă')}</th><th>${L('Status', 'Stare')}</th></tr></thead>
-          <tbody>${payments.slice(0, 6).map((p) => `<tr><td>${p.label}</td><td>${p.date}</td><td class="num">${money(p.eur)}</td><td><span class="status ${p.paid ? 'ok' : 'wait'}">${p.paid ? window.Dor.icons.check : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>'}${p.paid ? L('Paid', 'Plătit') : L('Scheduled', 'Programat')}</span></td></tr>`).join('')}</tbody>
-        </table></div>
-        <button class="btn ghost" type="button" data-statement>${L('Download statement (PDF)', 'Descarcă raportul (PDF)')}</button>
-      </article>
     </section>
+
+    <section class="wrap studio-pane" role="tabpanel" id="panel-works" aria-labelledby="tab-works" data-panel="works" hidden>
+      <div class="pane-head">
+        <h2>${L('Propose a new work', 'Propune o lucrare nouă')}</h2>
+        <p class="muted">${L('Send us a work you would like to see on Dor. The curator looks at every proposal and answers you here, yes or no, with a few words on why.', 'Trimite-ne o lucrare pe care ai vrea s-o vezi pe Dor. Curatorul se uită la fiecare propunere și îți răspunde aici, cu da sau nu și câteva cuvinte despre de ce.')}</p>
+      </div>
+      <div class="pane-grid">
+        <form class="panel sub-form" novalidate data-subform>
+          <label class="drop big" data-drop>
+            <input type="file" accept="image/*,.tif,.tiff,.pdf" data-file>
+            <span class="drop-in"><span class="drop-thumb" data-thumb></span><span><b data-fname>${L('Choose the artwork file', 'Alege fișierul lucrării')}</b><span class="muted small">${L('JPG, PNG, TIFF or PDF, as large as you have it. For a first look a smaller file is fine.', 'JPG, PNG, TIFF sau PDF, cât de mare îl ai. Pentru o primă privire merge și unul mai mic.')}</span></span></span>
+          </label>
+          <span class="err" data-err-file hidden>${L('Add the artwork file.', 'Adaugă fișierul lucrării.')}</span>
+          <div class="form-grid">
+            <div class="field full"><label for="w-title">${L('Title', 'Titlu')}</label><input id="w-title" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
+            <div class="field"><label for="w-tech">${L('Technique', 'Tehnica')}</label><select id="w-tech">${[L('Painting', 'Pictură'), L('Drawing', 'Desen'), L('Printmaking', 'Gravură'), L('Digital illustration', 'Ilustrație digitală'), L('Photography', 'Fotografie'), L('Other', 'Altă tehnică')].map((o) => `<option>${o}</option>`).join('')}</select></div>
+            <div class="field"><label for="w-year">${L('Year', 'Anul')}</label><input id="w-year" type="text" inputmode="numeric" value="2026"></div>
+            <div class="field full"><label for="w-story">${L('The story behind it', 'Povestea din spatele ei')} <span class="muted">${L('(optional)', '(opțional)')}</span></label><textarea id="w-story" rows="3" placeholder="${L('Where it comes from, what it means to you. A few lines are enough.', 'De unde vine, ce înseamnă pentru tine. Câteva rânduri ajung.')}"></textarea></div>
+          </div>
+          <fieldset class="checks"><legend>${L('You see it as', 'O vezi ca')}</legend>
+            <label class="switch"><input type="checkbox" name="as" value="print" checked><span class="track" aria-hidden="true"></span><span>${L('A print', 'Print')}</span></label>
+            <label class="switch"><input type="checkbox" name="as" value="ed"><span class="track" aria-hidden="true"></span><span>${L('A numbered edition', 'Ediție numerotată')}</span></label>
+          </fieldset>
+          <label class="agree"><input type="checkbox" id="w-own"><span>${L('The work is mine, and its prints are not sold anywhere else.', 'Lucrarea e a mea, iar printurile ei nu se vând în altă parte.')}</span></label>
+          <span class="err" data-err-own hidden>${L('Please confirm this.', 'Confirmă, te rog.')}</span>
+          <button class="btn" type="submit">${L('Send to the curator', 'Trimite curatorului')}</button>
+        </form>
+        <div class="sub-side">
+          <h3 class="h-small">${L('Your proposals', 'Propunerile tale')}</h3>
+          <ol class="sub-steps" aria-label="${L('How it goes', 'Cum decurge')}">${[L('Sent', 'Trimisă'), L('In review', 'În analiză'), L('Accepted', 'Acceptată'), L('Proof approved', 'Probă aprobată'), L('On the site', 'Pe site')].map((x) => `<li>${x}</li>`).join('')}</ol>
+          <ul class="sub-list" data-sublist></ul>
+          <p class="muted small">${L('Each accepted work is added to your contract with a short annex, which you sign here before launch.', 'Fiecare lucrare acceptată se adaugă la contract printr-un act adițional scurt, pe care îl semnezi aici înainte de lansare.')}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap studio-pane" role="tabpanel" id="panel-payments" aria-labelledby="tab-payments" data-panel="payments" hidden></section>
+    <section class="wrap studio-pane" role="tabpanel" id="panel-billing" aria-labelledby="tab-billing" data-panel="billing" hidden></section>
+    <section class="wrap studio-pane" role="tabpanel" id="panel-contract" aria-labelledby="tab-contract" data-panel="contract" hidden></section>
     <div style="height:clamp(48px,8vw,96px)"></div>`;
+
+  /* ---------- tabs ---------- */
+  const setTab = (k, focus) => {
+    tab = k;
+    $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); if (on) { const bar = b.parentElement; bar.scrollLeft = Math.max(0, b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2); } });
+    $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== k; });
+    const u = new URL(location.href);
+    k === 'sales' ? u.searchParams.delete('tab') : u.searchParams.set('tab', k);
+    history.replaceState(null, '', u);
+    window.Dor.syncLinks();
+  };
+  $$('[data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  $('.studio-tabs').addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const i = TABS.findIndex(([k]) => k === tab);
+    setTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0], true);
+  });
+  root.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) { setTab(g.dataset.go); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+
+  const drawAlert = () => {
+    const n = needsYou();
+    $('[data-badge]').textContent = n || '';
+    $('[data-badge]').hidden = !n;
+    const al = $('[data-alert]');
+    al.hidden = !n;
+    al.innerHTML = n ? `${alertIcon}<span>${L('A print proof is waiting for your approval.', 'O probă de tipar așteaptă aprobarea ta.')}</span><button type="button" class="linkish" data-go="works">${L('See it', 'Vezi')}</button>` : '';
+  };
+
+  /* ---------- new work ---------- */
+  const drawSubs = () => {
+    $('[data-sublist]').innerHTML = subs.map((x) => {
+      const [lbl, cls, ic] = stLabel[x.status];
+      return `<li class="sub-item" data-sub="${x.id}">
+        <span class="sub-thumb">${x.img ? `<img src="${x.img}" alt="">` : ''}</span>
+        <span class="sub-body">
+          <b>${esc(x.title)}</b>
+          <span class="muted small">${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</span>
+          <span class="status ${cls}">${ic}${lbl}</span>
+          ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}
+          ${x.status === 'proof' ? `<span class="sub-actions"><button type="button" class="btn" data-approve="${x.id}">${L('Approve the proof', 'Aprob proba')}</button><button type="button" class="btn ghost" data-changes="${x.id}">${L('Ask for a change', 'Cer o modificare')}</button></span>
+            <span class="sub-ask" data-ask="${x.id}" hidden><label class="sr" for="ask-${x.id}">${L('What should change?', 'Ce ar trebui schimbat?')}</label><textarea id="ask-${x.id}" rows="2" placeholder="${L('For example: the reds are too dark, the paper too shiny.', 'De exemplu: roșul e prea închis, hârtia prea lucioasă.')}"></textarea><button type="button" class="btn ghost" data-send-ask="${x.id}">${L('Send', 'Trimite')}</button></span>` : ''}
+        </span>
+      </li>`;
+    }).join('');
+    drawAlert();
+  };
+  $('[data-sublist]').addEventListener('click', (e) => {
+    const ap = e.target.closest('[data-approve]'), ch = e.target.closest('[data-changes]'), sa = e.target.closest('[data-send-ask]');
+    if (ap) {
+      const x = subs.find((y) => y.id === ap.dataset.approve);
+      x.status = 'approved'; x.note = L('Next: sign the short annex in Contract. Then we launch it.', 'Urmează: semnezi actul adițional scurt din Contract. Apoi o lansăm.');
+      drawSubs(); drawContract(); window.Dor.toast(L('Proof approved. Thank you!', 'Probă aprobată. Mulțumim!'));
+    }
+    if (ch) { const box = $(`[data-ask="${ch.dataset.changes}"]`); box.hidden = false; box.querySelector('textarea').focus(); }
+    if (sa) {
+      const x = subs.find((y) => y.id === sa.dataset.sendAsk);
+      const txt = $(`#ask-${x.id}`).value.trim();
+      if (!txt) { $(`#ask-${x.id}`).focus(); return; }
+      x.status = 'changes'; x.note = L(`You wrote: “${txt}”. We print a new proof and send it to you.`, `Ai scris: „${txt}”. Tipărim o probă nouă și ți-o trimitem.`);
+      drawSubs(); window.Dor.toast(L('Sent to the curator.', 'Trimis curatorului.'));
+    }
+  });
+
+  const fileIn = $('[data-file]');
+  let fileImg = null, fileName = '';
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files[0];
+    if (!f) return;
+    fileName = f.name;
+    $('[data-fname]').textContent = f.name;
+    $('[data-err-file]').hidden = true;
+    if (f.type.startsWith('image/') && f.size < 25e6) {
+      const r = new FileReader();
+      r.onload = () => { fileImg = r.result; $('[data-thumb]').style.backgroundImage = `url("${fileImg}")`; };
+      r.readAsDataURL(f);
+    } else { fileImg = null; $('[data-thumb]').style.backgroundImage = ''; }
+  });
+  const drop = $('[data-drop]');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) { fileIn.files = e.dataTransfer.files; fileIn.dispatchEvent(new Event('change')); } });
+
+  $('[data-subform]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#w-title');
+    let ok = true;
+    if (!fileName) { $('[data-err-file]').hidden = false; ok = false; }
+    title.nextElementSibling.hidden = !!title.value.trim(); if (!title.value.trim()) ok = false;
+    $('[data-err-own]').hidden = $('#w-own').checked; if (!$('#w-own').checked) ok = false;
+    if (!ok) { (fileName ? (title.value.trim() ? $('#w-own') : title) : fileIn).focus(); return; }
+    const d = today;
+    subs.unshift({ id: 'n' + subs.length, title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
+    e.target.reset(); fileImg = null; fileName = '';
+    $('[data-thumb]').style.backgroundImage = ''; $('[data-fname]').textContent = L('Choose the artwork file', 'Alege fișierul lucrării');
+    drawSubs();
+    window.Dor.toast(L('Sent. You will find the answer here.', 'Trimisă. Răspunsul îl găsești aici.'));
+  });
+
+  /* ---------- payments ---------- */
+  const isPerson = () => billing.type === 'pf';
+  const withheld = (eur) => Math.round(eur * 0.06); // sample only: 10% tax on 60% of the gross; the accountant sets the real figure
+  const drawPayments = () => {
+    const pane = $('[data-panel="payments"]');
+    const rows = payments.slice(0, 8);
+    const docName = (p, i) => (isPerson() ? L(`Payment slip · ${p.label}`, `Stat de plată · ${p.label}`) : L(`Invoice DOR-MT-${String(11 - i).padStart(3, '0')}`, `Factură DOR-MT-${String(11 - i).padStart(3, '0')}`));
+    pane.innerHTML = `
+      <div class="pane-head">
+        <h2>${L('Payments and documents', 'Plăți și documente')}</h2>
+        <p class="muted">${isPerson()
+          ? L('You are paid as an author, so you issue no invoice. Each month we withhold the income tax and any contributions due, pay them to the state for you and send you a payment slip. [To be confirmed with our accountant.]', 'Ești plătit ca autor, deci nu emiți factură. În fiecare lună reținem impozitul pe venit și contribuțiile datorate, le plătim la stat pentru tine și îți trimitem un stat de plată. [De confirmat cu contabilul.]')
+          : L('Each month we issue the invoice in your name and on your behalf (self-billing, as agreed in your contract) and send it to e-Factura. You have 3 days to check it; then it counts as accepted and the money leaves on the 15th.', 'În fiecare lună emitem factura în numele și pe seama ta (autofacturare, cum am stabilit în contract) și o trimitem în e-Factura. Ai 3 zile s-o verifici; apoi se consideră acceptată, iar banii pleacă pe 15.')}</p>
+      </div>
+      ${isPerson() ? '' : `<div class="studio-alert" data-inv-alert>${alertIcon}<span>${L(`Invoice DOR-MT-011 for ${fullMonths[lastFull.m]} is ready: ${money(payments[0].eur)}. Please check it by 12 Dec.`, `Factura DOR-MT-011 pentru ${fullMonths[lastFull.m]} e gata: ${money(payments[0].eur)}. Verific-o până pe 12 dec.`)}</span><span class="sub-actions"><button type="button" class="btn" data-inv-ok>${L('It is correct', 'E corectă')}</button><button type="button" class="btn ghost" data-inv-flag>${L('Something is wrong', 'Ceva nu e în regulă')}</button></span></div>`}
+      <article class="panel">
+        <div class="table-scroll"><table class="dtable pay-table">
+          <thead><tr><th>${L('Sales in', 'Vânzări din')}</th><th>${L('Paid on', 'Plătit pe')}</th>${isPerson() ? `<th class="num">${L('Gross', 'Brut')}</th><th class="num">${L('Withheld', 'Reținut')}</th><th class="num">${L('Paid to you', 'Primit')}</th>` : `<th class="num">${L('Amount', 'Sumă')}</th>`}<th>${L('Document', 'Document')}</th><th>${L('Status', 'Stare')}</th></tr></thead>
+          <tbody>${rows.map((p, i) => `<tr><td>${p.label}</td><td>${p.date}</td>${isPerson() ? `<td class="num">${money(p.eur)}</td><td class="num muted">−${money(withheld(p.eur))}</td><td class="num"><b>${money(p.eur - withheld(p.eur))}</b></td>` : `<td class="num">${money(p.eur)}</td>`}<td><button type="button" class="linkish" data-doc>${docName(p, i)} · PDF</button></td><td><span class="status ${p.paid ? 'ok' : 'wait'}">${p.paid ? window.Dor.icons.check : clockIcon}${p.paid ? L('Paid', 'Plătit') : L('Scheduled', 'Programat')}</span></td></tr>`).join('')}</tbody>
+        </table></div>
+        ${isPerson() ? `<p class="muted small">${L('Withheld amounts here are a sample. The exact tax and contributions depend on your situation and are worked out by our accountant.', 'Sumele reținute de aici sunt de probă. Impozitul și contribuțiile exacte depind de situația ta și le calculează contabilul nostru.')}</p>` : ''}
+        <div class="sub-actions"><button class="btn ghost" type="button" data-doc>${L('Monthly sales report (PDF)', 'Raportul lunar de vânzări (PDF)')}</button><button class="btn ghost" type="button" data-doc>${isPerson() ? L('Income certificate 2025 (PDF)', 'Adeverință de venit 2025 (PDF)') : L('Yearly statement 2025 (PDF)', 'Situația anuală 2025 (PDF)')}</button></div>
+      </article>`;
+  };
+  $('[data-panel="payments"]').addEventListener('click', (e) => {
+    if (e.target.closest('[data-doc]')) window.Dor.toast(L('Prototype: documents will come as PDF.', 'Prototip: documentele vor fi în format PDF.'));
+    if (e.target.closest('[data-inv-ok]')) { $('[data-inv-alert]').innerHTML = `${window.Dor.icons.check}<span>${L('Thank you. The payment leaves on 15 Dec.', 'Mulțumim. Plata pleacă pe 15 dec.')}</span>`; $('[data-inv-alert]').classList.add('ok'); }
+    if (e.target.closest('[data-inv-flag]')) window.Dor.toast(L('Prototype: this opens a message to us, and the invoice waits until we sort it out.', 'Prototip: aici ne scrii, iar factura așteaptă până lămurim.'));
+  });
+
+  /* ---------- payment details ---------- */
+  const drawBilling = () => {
+    const pane = $('[data-panel="billing"]');
+    const b = billing;
+    const firm = b.type !== 'pf';
+    const f = (id, label, val, opt = {}) => `<div class="field ${opt.full ? 'full' : ''}"><label for="${id}">${label}</label><input id="${id}" type="text" value="${esc(val)}" ${opt.mode ? `inputmode="${opt.mode}"` : ''} ${opt.ph ? `placeholder="${opt.ph}"` : ''} ${opt.req === false ? '' : 'required'} autocomplete="off"><span class="err" hidden>${opt.err || L('Please fill this in.', 'Completează acest câmp.')}</span>${opt.hint ? `<span class="muted small">${opt.hint}</span>` : ''}</div>`;
+    pane.innerHTML = `
+      <div class="pane-head">
+        <h2>${L('Payment details', 'Date de plată')}</h2>
+        <p class="muted">${L('Who we pay and where. We use these details for your invoices or payment slips and for the bank transfer.', 'Pe cine plătim și unde. Folosim aceste date pentru facturi sau state de plată și pentru transferul bancar.')}</p>
+      </div>
+      <form class="panel bill-form" novalidate data-billform>
+        <div class="step"><h3 class="h-small">${L('You are paid as', 'Ești plătit ca')}</h3>
+          <div class="seg three" role="radiogroup" aria-label="${L('You are paid as', 'Ești plătit ca')}">${[['pf', L('Private person', 'Persoană fizică'), L('author’s rights', 'drepturi de autor')], ['pfa', 'PFA / II', L('sole trader', 'activitate independentă')], ['srl', L('Company', 'Firmă'), 'SRL']].map(([v, t1, t2]) => `<label><input type="radio" name="btype" value="${v}" ${b.type === v ? 'checked' : ''}><span>${t1} <em class="muted">${t2}</em></span></label>`).join('')}</div>
+        </div>
+        <div class="form-grid">
+          ${firm ? f('b-name', b.type === 'srl' ? L('Company name', 'Denumirea firmei') : L('Name of the PFA / II', 'Denumirea PFA / II'), b.name, { full: true })
+                 : f('b-person', L('Full name, as on your ID', 'Numele complet, ca în buletin'), b.person, { full: true })}
+          ${firm ? f('b-cui', L('Tax code (CUI)', 'Cod fiscal (CUI)'), b.cui, { mode: 'numeric', err: L('Check the tax code.', 'Verifică codul fiscal.') }) + f('b-reg', L('Trade register no.', 'Nr. Registrul Comerțului'), b.reg, { ph: 'F12/1234/2019' })
+                 : f('b-cnp', L('Personal number (CNP)', 'CNP'), b.cnp, { mode: 'numeric', err: L('A CNP has 13 digits.', 'CNP-ul are 13 cifre.'), hint: L('Needed by law to pay the tax withheld for you.', 'Ne trebuie prin lege ca să plătim impozitul reținut pentru tine.') })}
+          ${f('b-addr', firm ? L('Registered address', 'Sediul') : L('Home address', 'Adresa de domiciliu'), b.address, { full: true })}
+          ${firm ? `<label class="switch field full"><input type="checkbox" id="b-vat" ${b.vat ? 'checked' : ''}><span class="track" aria-hidden="true"></span><span>${L('Registered for VAT', 'Plătitor de TVA')}</span></label>` : ''}
+        </div>
+        <div class="step"><h3 class="h-small">${L('Bank account', 'Contul bancar')}</h3></div>
+        <div class="form-grid">
+          ${f('b-iban', 'IBAN', b.iban, { full: true, err: L('Check the IBAN.', 'Verifică IBAN-ul.'), hint: L('If you change it, we email you to confirm before any money goes to the new account.', 'Dacă îl schimbi, îți scriem pe email să confirmi înainte să trimitem bani în noul cont.') })}
+          ${f('b-bank', L('Bank', 'Banca'), b.bank)}
+          ${f('b-holder', L('Account holder', 'Titularul contului'), firm ? b.holder : b.person)}
+          ${f('b-email', firm ? L('Email for invoices', 'Email pentru facturi') : L('Email for payment slips', 'Email pentru statele de plată'), b.email, { full: true, mode: 'email', err: L('Check the email address.', 'Verifică adresa de email.') })}
+        </div>
+        ${firm ? `<label class="agree"><input type="checkbox" id="b-self" ${b.selfBilling ? 'checked' : ''}><span>${L('I agree that Dor issues my invoices in my name and on my behalf (self-billing) and sends them to e-Factura. I check each one here within 3 days.', 'Sunt de acord ca Dor să-mi emită facturile în numele și pe seama mea (autofacturare) și să le trimită în e-Factura. Le verific aici, pe fiecare, în 3 zile.')}</span></label>
+          <span class="err" data-err-self hidden>${L('Without this we cannot issue your invoices: you would send them to us yourself each month.', 'Fără acest acord nu-ți putem emite noi facturile: ar trebui să ni le trimiți tu, în fiecare lună.')}</span>` : ''}
+        <div class="sub-actions"><button class="btn" type="submit">${L('Save', 'Salvează')}</button><span class="muted small">${L('Saved details apply from the next payment.', 'Datele salvate se aplică de la următoarea plată.')}</span></div>
+      </form>`;
+  };
+  const billPane = $('[data-panel="billing"]');
+  billPane.addEventListener('change', (e) => {
+    if (e.target.name === 'btype') {
+      const keep = (id, k) => { const el = $('#' + id); if (el) billing[k] = el.value; };
+      keep('b-addr', 'address'); keep('b-iban', 'iban'); keep('b-bank', 'bank'); keep('b-email', 'email');
+      billing.type = e.target.value; drawBilling(); drawPayments(); $(`input[name="btype"][value="${billing.type}"]`).focus();
+    }
+  });
+  billPane.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let first = null;
+    const check = (id, ok) => { const el = $('#' + id); if (!el) return; const bad = !ok(el.value.trim()); el.nextElementSibling.hidden = !bad; el.setAttribute('aria-invalid', bad); if (bad && !first) first = el; };
+    const filled = (v) => v.length > 0;
+    ['b-name', 'b-person', 'b-reg', 'b-addr', 'b-bank', 'b-holder'].forEach((id) => check(id, filled));
+    check('b-cui', (v) => /^(RO)?\d{2,10}$/i.test(v.replace(/\s/g, '')));
+    check('b-cnp', (v) => /^\d{13}$/.test(v));
+    check('b-iban', (v) => /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v.replace(/\s/g, '').toUpperCase()));
+    check('b-email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));
+    const self = $('#b-self');
+    if (self) { $('[data-err-self]').hidden = self.checked; if (!self.checked && !first) first = self; }
+    if (first) { first.focus(); return; }
+    ['name', 'person', 'cui', 'reg', 'cnp', 'address', 'iban', 'bank', 'holder', 'email'].forEach((k) => { const el = $('#b-' + (k === 'address' ? 'addr' : k)); if (el) billing[k] = el.value.trim(); });
+    window.Dor.toast(L('Saved. They apply from the next payment.', 'Salvat. Se aplică de la următoarea plată.'));
+  });
+
+  /* ---------- contract ---------- */
+  const addMonths = ([d, m, y], n) => new Date(y, m + n, d);
+  const fmtDate = (dt) => day(dt.getDate(), dt.getMonth(), dt.getFullYear());
+  const drawContract = () => {
+    const pane = $('[data-panel="contract"]');
+    const pending = subs.filter((x) => x.status === 'approved');
+    pane.innerHTML = `
+      <div class="pane-head">
+        <h2>${L('Your contract', 'Contractul tău')}</h2>
+        <p class="muted">${L('What you signed with Dor, the works it covers, and what you can do with each of them.', 'Ce ai semnat cu Dor, lucrările pe care le cuprinde și ce poți face cu fiecare dintre ele.')}</p>
+      </div>
+      ${pending.length ? `<div class="studio-alert">${alertIcon}<span>${L(`An annex adding “${esc(pending[0].title)}” is ready to sign.`, `Actul adițional pentru „${esc(pending[0].title)}” e gata de semnat.`)}</span><span class="sub-actions"><button type="button" class="btn" data-sign="${pending[0].id}">${L('Read and sign', 'Citește și semnează')}</button></span></div>` : ''}
+      <div class="pane-grid">
+        <article class="panel doc-card">
+          <span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 104 124"><path d="M4 122V52A48 48 0 0 1 100 52V122"/></svg></span>
+          <div>
+            <h3 class="h-small">${L('Collaboration agreement', 'Acord de colaborare')} · DOR-A-2025-007</h3>
+            <span class="status ok">${window.Dor.icons.check}${L('Signed electronically on 14 Nov 2025', 'Semnat electronic pe 14 nov 2025')}</span>
+          </div>
+          <dl class="doc-dl">
+            <dt>${L('Parties', 'Părți')}</dt><dd>Dor Editions [SRL] · ${esc(billing.type === 'pf' ? billing.person : billing.name)}</dd>
+            <dt>${L('Founding bonus', 'Bonus de fondator')}</dt><dd>${L(`Active: ${totalSold} of ${goal} sales`, `Activ: ${totalSold} din ${goal} vânzări`)}</dd>
+            <dt>${L('Payments', 'Plăți')}</dt><dd>${L('Monthly, by the 15th', 'Lunar, până pe 15')}</dd>
+            <dt>${L('Exclusivity', 'Exclusivitate')}</dt><dd>${L('Wall prints of the works below, 12 months from each launch, then renewed yearly', 'Printurile de perete ale lucrărilor de mai jos, 12 luni de la fiecare lansare, apoi prelungit anual')}</dd>
+          </dl>
+          <div class="sub-actions"><button class="btn ghost" type="button" data-doc>${L('Download the signed PDF', 'Descarcă PDF-ul semnat')}</button></div>
+        </article>
+        <article class="panel">
+          <h3 class="h-small">${L('Annexes', 'Acte adiționale')}</h3>
+          <ul class="annex-list">
+            <li><span>${L('Annex 1 · Works at launch', 'Anexa 1 · Lucrările de la lansare')}</span><span class="muted small">14 ${monthNames[10]} 2025</span><button type="button" class="linkish" data-doc>PDF</button></li>
+            <li><span>${L('Annex 2 · Ridges', 'Act adițional 2 · Creste')}</span><span class="muted small">20 ${monthNames[1]} 2026</span><button type="button" class="linkish" data-doc>PDF</button></li>
+            <li><span>${L('Annex 3 · Delta', 'Act adițional 3 · Delta')}</span><span class="muted small">2 ${monthNames[5]} 2026</span><button type="button" class="linkish" data-doc>PDF</button></li>
+          </ul>
+        </article>
+      </div>
+      <article class="panel">
+        <h3 class="h-small">${L('Works in the contract', 'Lucrările din contract')}</h3>
+        <div class="table-scroll"><table class="dtable">
+          <thead><tr><th>${L('Work', 'Lucrare')}</th><th>${L('Launched', 'Lansată')}</th><th>${L('Exclusive until', 'Exclusivă până la')}</th><th>${L('Withdraw', 'Retragere')}</th></tr></thead>
+          <tbody>${contractWorks.map((w) => {
+            const p = productById(w.id);
+            const until = addMonths(w.launched, 12);
+            const can = until <= today;
+            const off = withdrawn[w.id];
+            const action = w.edition
+              ? `<span class="muted small">${L('A numbered edition is never reprinted; it sells until the last piece.', 'O ediție numerotată nu se retipărește; se vinde până la ultima bucată.')}</span>`
+              : off ? `<span class="status wait">${clockIcon}${L(`Leaves the shop on ${off}`, `Iese din magazin pe ${off}`)}</span>`
+              : can ? `<button type="button" class="btn ghost" data-withdraw="${w.id}">${L('Withdraw', 'Retrage')}</button>`
+              : `<span class="muted small">${L(`Possible from ${fmtDate(until)}`, `Posibilă din ${fmtDate(until)}`)}</span>`;
+            return `<tr><td><a class="work-cell" href="${href('product.html?id=' + p.id)}"><span class="wthumb" style="--ar:${window.Dor.arOf(p)}"><img src="${p.img}" alt=""></span><span><b>${esc(t(p.title))}</b></span></a></td><td>${fmtDate(new Date(w.launched[2], w.launched[1], w.launched[0]))}</td><td>${w.edition ? '—' : fmtDate(until)}</td><td data-wcell="${w.id}">${action}</td></tr>`;
+          }).join('')}</tbody>
+        </table></div>
+        <p class="muted small">${L('After the first 12 months you can withdraw any print with 60 days’ notice. Orders already placed are still sent.', 'După primele 12 luni poți retrage orice print cu 60 de zile preaviz. Comenzile deja plasate se trimit.')}</p>
+      </article>`;
+  };
+  $('[data-panel="contract"]').addEventListener('click', (e) => {
+    if (e.target.closest('[data-doc]')) window.Dor.toast(L('Prototype: documents will come as PDF.', 'Prototip: documentele vor fi în format PDF.'));
+    const s = e.target.closest('[data-sign]');
+    if (s) {
+      const x = subs.find((y) => y.id === s.dataset.sign);
+      x.status = 'signed'; x.note = L('We are preparing the launch and will tell you the date.', 'Pregătim lansarea și îți spunem data.');
+      drawSubs(); drawContract(); window.Dor.toast(L('Signed. Thank you!', 'Semnat. Mulțumim!'));
+    }
+    const w = e.target.closest('[data-withdraw]');
+    if (w) {
+      const id = w.dataset.withdraw;
+      const leave = new Date(today.getTime() + 60 * 864e5);
+      const cell = $(`[data-wcell="${id}"]`);
+      cell.innerHTML = `<span class="confirm-inline"><span class="small">${L(`It leaves the shop on ${fmtDate(leave)}. Sure?`, `Iese din magazin pe ${fmtDate(leave)}. Sigur?`)}</span><button type="button" class="btn ghost" data-wyes="${id}">${L('Yes, withdraw', 'Da, retrage')}</button><button type="button" class="linkish" data-wno>${L('Cancel', 'Renunță')}</button></span>`;
+      cell.querySelector('[data-wyes]').focus();
+    }
+    const y = e.target.closest('[data-wyes]');
+    if (y) { withdrawn[y.dataset.wyes] = fmtDate(new Date(today.getTime() + 60 * 864e5)); drawContract(); window.Dor.toast(L('Notice sent. You will get a confirmation by email.', 'Preaviz trimis. Primești confirmarea pe email.')); }
+    if (e.target.closest('[data-wno]')) drawContract();
+  });
+
+  drawSubs(); drawPayments(); drawBilling(); drawContract();
+  setTab(tab);
 
   /* Hover and focus tooltip for the monthly bars */
   const tip = $('.bars .tip');
@@ -148,6 +494,5 @@ window.renderPage = function () {
   bars.addEventListener('mouseleave', hide);
   $$('.bar').forEach((b) => b.addEventListener('blur', hide));
 
-  $('[data-statement]').addEventListener('click', () => window.Dor.toast(L('Prototype: statements will come as PDF.', 'Prototip: rapoartele vor fi în format PDF.')));
   requestAnimationFrame(() => setTimeout(() => root.classList.add('drawn'), 200));
 };
