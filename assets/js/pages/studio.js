@@ -204,7 +204,7 @@ window.renderPage = function () {
           <span class="err" data-err-file hidden>${L('Add the artwork file.', 'Adaugă fișierul lucrării.')}</span>
           <div class="form-grid">
             <div class="field full"><label for="w-title">${L('Title', 'Titlu')}</label><input id="w-title" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
-            <div class="field"><label for="w-tech">${L('Technique', 'Tehnica')}</label><select id="w-tech">${[L('Painting', 'Pictură'), L('Drawing', 'Desen'), L('Printmaking', 'Gravură'), L('Digital illustration', 'Ilustrație digitală'), L('Photography', 'Fotografie'), L('Other', 'Altă tehnică')].map((o) => `<option>${o}</option>`).join('')}</select></div>
+            <div class="field"><label for="w-tech">${L('Technique', 'Tehnica')}</label><select id="w-tech">${[['painting', L('Painting', 'Pictură')], ['drawing', L('Drawing', 'Desen')], ['print', L('Printmaking', 'Gravură')], ['digital', L('Digital illustration', 'Ilustrație digitală')], ['photo', L('Photography', 'Fotografie')], ['other', L('Other', 'Altă tehnică')]].map(([v, o]) => `<option value="${v}">${o}</option>`).join('')}</select></div>
             <div class="field"><label for="w-year">${L('Year', 'Anul')}</label><input id="w-year" type="text" inputmode="numeric" value="2026"></div>
             <div class="field full story-field">
               <label for="w-story">${L('The story of the work', 'Povestea lucrării')}</label>
@@ -213,8 +213,8 @@ window.renderPage = function () {
               <span class="story-foot"><span class="err" hidden>${L('Write at least a few lines: it is what makes the work yours on the site.', 'Scrie măcar câteva rânduri: povestea face lucrarea a ta pe site.')}</span><span class="muted small" id="w-story-count" aria-live="polite">0 / 1500</span></span>
             </div>
           </div>
-          <div class="field process-field">
-            <span class="field-label">${L('How you made it', 'Cum ai făcut-o')} <span class="muted">${L('(optional, recommended for digital work)', '(opțional, recomandat la lucrările digitale)')}</span></span>
+          <div class="field process-field" data-proc-box hidden>
+            <span class="field-label">${L('How you made it', 'Cum ai făcut-o')} <span class="muted">${L('(optional, recommended)', '(opțional, recomandat)')}</span></span>
             <span class="muted small" id="w-proc-hint">${L('A Procreate time-lapse, the file with its layers (.procreate, .psd) or photos of your sketches. It shows the curator how the work was made; with your OK, a time-lapse can also go on the work’s page.', 'Un time-lapse din Procreate, fișierul cu straturi (.procreate, .psd) sau fotografii cu schițele. Îi arată curatorului cum ai lucrat; dacă ești de acord, un time-lapse poate apărea și pe pagina lucrării.')}</span>
             <label class="btn ghost small-btn"><input type="file" class="sr" multiple accept="video/*,image/*,.procreate,.psd,.tif,.tiff,.pdf" data-proc aria-describedby="w-proc-hint">${L('Add files', 'Adaugă fișiere')}</label>
             <span class="muted small" data-proc-list></span>
@@ -355,6 +355,14 @@ window.renderPage = function () {
     $('[data-fhint]').textContent = isOrig() ? L('A phone photo is enough: straight on, in daylight, the whole work in frame.', 'Ajunge o fotografie cu telefonul: din față, la lumină naturală, cu toată lucrarea în cadru.') : L('JPG, PNG, TIFF or PDF, as large as you have it. For a first look a smaller file is fine.', 'JPG, PNG, TIFF sau PDF, cât de mare îl ai. Pentru o primă privire merge și unul mai mic.');
   };
   $$('input[name=src]').forEach((r) => r.addEventListener('change', srcTexts));
+  // "How you made it" shows only for a digital file of a digital illustration.
+  const procBox = () => {
+    const show = !isOrig() && $('#w-tech').value === 'digital';
+    $('[data-proc-box]').hidden = !show;
+    if (!show && procFiles.length) { procFiles = []; $('[data-proc]').value = ''; $('[data-proc-list]').textContent = ''; }
+  };
+  $('#w-tech').addEventListener('change', procBox);
+  $$('input[name=src]').forEach((r) => r.addEventListener('change', procBox));
   const fileIn = $('[data-file]');
   let fileImg = null, fileName = '';
   fileIn.addEventListener('change', () => {
@@ -395,9 +403,9 @@ window.renderPage = function () {
     $('[data-err-own]').hidden = both; if (!both) ok = false;
     if (!ok) { (!dimsOk ? dims : !fileName ? fileIn : !title.value.trim() ? title : !storyOk ? story : !$('#w-own').checked ? $('#w-own') : !$('#w-ai').checked ? $('#w-ai') : $('#w-contract')).focus(); return; }
     const d = today;
-    subs.unshift({ id: 'n' + subs.length, src: isOrig() ? 'original' : 'digital', dims: dims.value.trim(), process: procFiles, story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
+    subs.unshift({ id: 'n' + subs.length, src: isOrig() ? 'original' : 'digital', dims: dims.value.trim(), process: procFiles, story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').selectedOptions[0].textContent, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
     e.target.reset(); fileImg = null; fileName = ''; procFiles = []; $('[data-proc-list]').textContent = ''; $('#w-story-count').textContent = '0 / 1500';
-    $('[data-thumb]').style.backgroundImage = ''; srcTexts();
+    $('[data-thumb]').style.backgroundImage = ''; srcTexts(); procBox();
     drawSubs();
     window.Dor.toast(L('Sent. You will find the answer here.', 'Trimisă. Răspunsul îl găsești aici.'));
   });
