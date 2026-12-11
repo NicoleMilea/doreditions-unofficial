@@ -100,6 +100,7 @@ window.DOR = {
 
   products: [
     { id: 'kitchen', type: 'print', artist: 'ana', isNew: true, img: 'assets/art/kitchen.svg', style: 'painting',
+      shots: ['assets/art/photo-wall.svg', 'assets/art/photo-home.svg'],
       title: { en: 'Sunday in the Kitchen', ro: 'Duminică în bucătărie' },
       story: { en: 'The red coffee pot, a pear and the checked tea towel: Sunday morning at grandma\'s, before the whole house wakes up. Painted from memory on an autumn afternoon.', ro: 'Ibricul roșu, o pară și ștergarul în carouri: așa arată dimineața de duminică la bunici, înainte să se trezească toată casa. Pictată din memorie, într-o după-amiază de toamnă.' },
       ratio: 'portrait', sizes: ['a4', '30x40', '50x70', '70x100'], defSize: '50x70', frameRec: 'oak' },

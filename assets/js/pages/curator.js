@@ -149,6 +149,11 @@ window.renderPage = function () {
           <p class="small" style="margin-top:8px"><b data-frame-name></b></p>
         </section>
 
+        <section class="step" data-for="print limited"><h2 class="h-small"><span class="step-n">6</span>${L('Photos on the site', 'Fotografii pe site')} <span class="muted small">${L('(optional)', '(opțional)')}</span></h2>
+          <p class="small muted">${L('The first image on the work’s page is always the artwork itself, clean, from the file, followed by “In a room”. Add real photos here: the print on a wall, in a home, a close-up of the paper. Up to 6; you can add more later, from the shop table below.', 'Prima imagine pe pagina lucrării e mereu lucrarea, curată, din fișier, apoi „Într-o cameră”. Aici adaugi fotografii reale: printul pe un perete, într-o casă, un detaliu al hârtiei. Până la 6; poți adăuga și mai târziu, din tabelul magazinului de mai jos.')}</p>
+          <div class="photo-grid" data-shots></div>
+        </section>
+
         <div class="cur-actions">
           <button class="btn big" type="submit" data-publish>${L('Save the page', 'Salvează fișa')}</button>
           <button class="btn ghost big" type="button" data-reset hidden>${L('Start again', 'De la capăt')}</button>
@@ -445,14 +450,14 @@ window.renderPage = function () {
   /* ---------- sizes per existing print ---------- */
   function drawCatalogue() {
     const prints = D.products.filter((p) => p.type === 'print');
-    $('[data-catalogue]').innerHTML = `<thead><tr><th>${L('Print', 'Print')}</th><th>${L('Shape', 'Forma')}</th><th>${L('Sizes on sale', 'Dimensiuni de vânzare')}</th></tr></thead><tbody>` +
+    $('[data-catalogue]').innerHTML = `<thead><tr><th>${L('Print', 'Print')}</th><th>${L('Shape', 'Forma')}</th><th>${L('Sizes on sale', 'Dimensiuni de vânzare')}</th><th>${L('Photos', 'Fotografii')}</th></tr></thead><tbody>` +
       prints.map((p) => `<tr data-id="${p.id}">
         <td><span class="work-cell"><span class="wthumb" style="--ar:${D.ratios[p.ratio].ar}"><img src="${p.img}" alt=""></span><span><b>${esc(t(p.title))}</b><span class="muted small">${esc(artistById(p.artist).name)}${p.id.startsWith('draft') ? ' · <span class="new-tag">' + L('just added', 'tocmai adăugată') + '</span>' : ''}</span></span></span></td>
         <td><span class="shape">${shapeIcon(p.ratio)}${ratioNames[p.ratio]}</span></td>
         <td><div class="size-chips">${D.ratios[p.ratio].sizes.map((k) => {
           const on = p.sizes.includes(k), def = p.defSize === k;
           return `<span class="sc"><button type="button" class="chip" aria-pressed="${on}" data-toggle="${k}">${sizeOf(k).label}${sizeOf(k).xl ? ' XL' : ''}</button><button type="button" class="star ${def ? 'on' : ''}" data-def="${k}" ${on ? '' : 'disabled'} aria-label="${L('Make default', 'Fă implicită')}: ${sizeOf(k).label}" aria-pressed="${def}">★</button></span>`;
-        }).join('')}</div></td></tr>`).join('') + '</tbody>';
+        }).join('')}</div></td><td>${shotsLine(p, 'p:' + p.id)}</td></tr>`).join('') + '</tbody>';
     $$('[data-catalogue] tr[data-id]').forEach((tr) => {
       const p = D.products.find((x) => x.id === tr.dataset.id);
       $$('[data-toggle]', tr).forEach((b) => b.addEventListener('click', () => {
@@ -607,6 +612,20 @@ window.renderPage = function () {
 
   drawInbox();
 
+  /* ---------- photos on the site for a print (gallery after the artwork and the room view) ---------- */
+  s.shots = [];
+  const readImages = (list, max, add) => [...list].filter((x) => x.type.startsWith('image/')).slice(0, max).forEach((file) => { const r = new FileReader(); r.onload = () => add(r.result); r.readAsDataURL(file); });
+  const drawShots = () => {
+    $('[data-shots]').innerHTML = s.shots.map((src, i) => `<figure class="ph"><span style="background-image:url('${src}')"></span><figcaption><b>${L('Image', 'Imaginea')} ${i + 3}</b><button type="button" data-shot-rm="${i}" aria-label="${L('Remove photo', 'Scoate fotografia')} ${i + 1}">×</button></figcaption></figure>`).join('') +
+      (s.shots.length < 6 ? `<label class="ph add" for="sh-file"><input id="sh-file" type="file" accept="image/*" multiple><span>+<small>${L('Add photos', 'Adaugă')}</small></span></label>` : '');
+    const inp = $('#sh-file');
+    if (inp) inp.addEventListener('change', () => readImages(inp.files, 6 - s.shots.length, (src) => { if (s.shots.length < 6) { s.shots.push(src); drawShots(); } }));
+  };
+  $('[data-shots]').addEventListener('click', (e) => { const b = e.target.closest('[data-shot-rm]'); if (b) { s.shots.splice(+b.dataset.shotRm, 1); drawShots(); } });
+  $('[data-reset]').addEventListener('click', () => { s.shots = []; drawShots(); });
+  drawShots();
+  function shotsLine(p, key) { return `<span class="shots-line small">${L('Photos on the site', 'Fotografii pe site')}: <b>${(p.shots || []).length}</b> · <label class="linkish"><input type="file" accept="image/*" multiple class="sr" data-add-shots="${key}">${L('add', 'adaugă')}</label></span>`; }
+
   /* ---------- in progress: accepted works on their way to the site ---------- */
   const STEPS_OBJ = [['sheet', L('Object page', 'Fișa obiectului')], ['ready', L('Launch', 'Lansarea')]];
   const STEPS = [['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['ready', L('Launch', 'Lansarea')]];
@@ -644,7 +663,7 @@ window.renderPage = function () {
         <span class="ib-thumb"><img src="${w.img || blankArt}" alt=""></span>
         <div class="wip-who"><h3>${t(w.title) ? esc(t(w.title)) : `<span class="muted">${L('Untitled yet', 'Fără titlu încă')}</span>`}</h3><p class="ib-meta">${whoOf(w) ? `<b>${esc(whoOf(w))}</b> · ` : ''}${w.manual ? L('added', 'adăugată') : L('accepted', 'acceptată')} ${w.accepted}</p></div>
         <ol class="wip-steps ${ST.length === 2 ? 'two' : ''}" aria-label="${L('Progress', 'Progres')}">${ST.map(([k, lbl], i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : i + 1}</i><span>${lbl}</span></li>`).join('')}</ol>
-        <div class="wip-act">${wipAction(w)}</div>
+        <div class="wip-act">${wipAction(w)}${w.product && w.kind !== 'object' && ['ready', 'scheduled', 'live'].includes(w.step) ? shotsLine(w.product, 'w:' + w.id) : ''}</div>
       </li>`;
     }).join('') || `<li class="muted">${L('Nothing in progress. Accept a work above, or add one yourself.', 'Nimic în lucru. Acceptă o lucrare de mai sus sau adaugă una tu.')}</li>`;
     wip.forEach((w) => { w.fresh = false; });
@@ -674,6 +693,7 @@ window.renderPage = function () {
     f.tEn.value = w.title.en; f.tRo.value = w.title.ro;
     s.titleEn = w.title.en; s.titleRo = w.title.ro;
     if (w.artist) { f.artist.value = w.artist; s.artist = w.artist; }
+    s.shots = w.product && w.product.shots ? [...w.product.shots] : []; drawShots();
     drawFile(); drawSizes(); preview();
     $('[data-sheet-title]').textContent = t(w.title) ? `„${t(w.title)}”${whoOf(w) ? ' · ' + whoOf(w) : ''}` : L('New work or object', 'Lucrare sau obiect nou');
     sheet.hidden = false;
@@ -698,6 +718,7 @@ window.renderPage = function () {
     const w = wipFor;
     const obj = s.type === 'object';
     w.product = Object.assign(draftProduct(), { id: 'wip-' + w.id }, obj ? {} : { style: 'painting', story: w.story ? { en: w.story, ro: w.story } : undefined });
+    if (!obj) w.product.shots = [...s.shots];
     w.kind = obj ? 'object' : s.type;
     w.title = { en: f.tEn.value.trim(), ro: f.tRo.value.trim() };
     w.img = w.product.img;
@@ -742,6 +763,16 @@ window.renderPage = function () {
     window.Dor.toast(L(`${inp.files.length} photo(s) sent to ${first(w.artist)} for approval.`, `${inp.files.length} fotografi${inp.files.length === 1 ? 'e trimisă' : 'i trimise'} lui ${first(w.artist)} spre aprobare.`));
   });
   drawWip();
+  document.addEventListener('change', (e) => {
+    const inp = e.target.closest('[data-add-shots]');
+    if (!inp || !inp.files.length) return;
+    const [kind, id] = inp.dataset.addShots.split(':');
+    const p = kind === 'w' ? wip.find((x) => x.id === id).product : D.products.find((x) => x.id === id);
+    const n = inp.files.length;
+    p.shots = p.shots || [];
+    readImages(inp.files, 12, (src) => { p.shots.push(src); });
+    setTimeout(() => { drawWip(); drawCatalogue(); window.Dor.toast(L(`${n} photo(s) added to the work’s page.`, `${n} fotografi${n === 1 ? 'e adăugată' : 'i adăugate'} pe pagina lucrării.`)); }, 300);
+  });
 
   /* ---------- artists and access (sample) ---------- */
   const people = [

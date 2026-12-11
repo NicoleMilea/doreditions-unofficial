@@ -86,10 +86,12 @@ window.renderPage = function () {
         <div class="view view-room" data-view="room" aria-hidden="true">
           <div class="room"><div class="room-wall"></div><div class="room-art frame r-${p.ratio || 'portrait'}" data-pframe>${art(p)}</div><div class="room-bench"></div><div class="room-floor"></div></div>
         </div>
+        ${(p.shots || []).map((src, i) => `<div class="view view-shot" data-view="shot${i}" aria-hidden="true"><img src="${src}" alt="${esc(t(p.title))}, ${LANG === 'ro' ? 'fotografie' : 'photo'} ${i + 1}"></div>`).join('')}
       </div>
       <div class="thumbs" role="tablist" aria-label="${LANG === 'ro' ? 'Imagini' : 'Images'}">
         <button type="button" role="tab" aria-selected="true" data-show="art"><img src="${p.img}" alt=""><span>${ui('artwork')}</span></button>
         <button type="button" role="tab" aria-selected="false" data-show="room"><span class="room-thumb"><img src="${p.img}" alt=""></span><span>${ui('inRoom')}</span></button>
+        ${(p.shots || []).map((src, i) => `<button type="button" role="tab" aria-selected="false" data-show="shot${i}"><img src="${src}" alt=""><span>${LANG === 'ro' ? 'Foto' : 'Photo'} ${i + 1}</span></button>`).join('')}
       </div>
     </div>
     <div class="buybox">
