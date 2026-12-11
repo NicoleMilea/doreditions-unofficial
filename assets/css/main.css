@@ -101,13 +101,21 @@ body[data-page="home"] main { margin-top: calc(-1 * (var(--header-h) + 34px)); }
 .logo svg { height: 60px; width: auto; }
 /* Main menu: no dividing lines; the page you are on gets a small arch above it, the shape of the Dor door */
 .nav { display: flex; justify-content: center; gap: 34px; height: 44px; align-items: center; }
-.nav a { position: relative; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; padding-block: 8px 4px; transition: color .2s; }
-.nav a::before { content: ''; position: absolute; left: 50%; top: -4px; width: 18px; height: 11px; transform: translateX(-50%) translateY(3px); opacity: 0; transition: opacity .25s, transform .25s var(--ease);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath d='M1 11V8.5a8 8 0 0 1 16 0V11' fill='none' stroke='%238E2A2A' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain; }
+.nav a { --d: calc(var(--i, 0) * 70ms + 120ms); position: relative; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; padding-block: 8px 4px;
+  opacity: 0; transform: translateY(5px); filter: blur(3px);
+  transition: color .25s, opacity .9s var(--ease) var(--d), transform .9s var(--ease) var(--d), filter .9s var(--ease) var(--d); }
+/* when the page opens, the menu words come out of the mist one by one */
+.opened .nav a, .no-js .nav a { opacity: 1; transform: none; filter: none; }
+/* the arch rises from the ground above a word on hover, like a door being built; it stays above the page you are on */
+.nav a::before { content: ''; position: absolute; left: 50%; top: -6px; width: 16px; height: 10px; transform: translateX(-50%); border: 1.5px solid var(--pom); border-bottom: 0; border-radius: 8px 8px 0 0; clip-path: inset(100% 0 0 0); opacity: .5; transition: clip-path .5s var(--ease), opacity .3s; }
 .nav a:hover { color: var(--fir); }
-.nav a:hover::before { opacity: .35; transform: translateX(-50%); }
+.nav a:hover::before { clip-path: inset(0); }
 .nav a[aria-current="page"] { color: var(--fir); }
-.nav a[aria-current="page"]::before { opacity: 1; transform: translateX(-50%); }
+.nav a[aria-current="page"]::before { clip-path: inset(0); opacity: 1; }
+/* the phone menu: words slide in from the left, one after the other, when the drawer opens */
+.drawer.open .mobile-nav a { animation: navin .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+@keyframes navin { from { opacity: 0; transform: translateX(-12px); filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .nav a { opacity: 1; transform: none; filter: none; } }
 .header-tools { display: flex; align-items: center; gap: 8px; justify-self: end; }
 .lang { display: flex; align-items: center; }
 .lang a { text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .06em; padding: 6px 4px; color: var(--ink-2); }

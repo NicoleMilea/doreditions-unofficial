@@ -213,7 +213,7 @@
     const isCurrent = (key) =>
       (page === 'shop' && ((key === 'prints' && cat === 'print') || (key === 'limited' && cat === 'limited') || (key === 'objects' && cat === 'object'))) ||
       (page === 'artist' && key === 'artists') || (page === 'about' && key === 'about');
-    const links = nav.map(([k, u]) => `<a href="${href(u)}"${isCurrent(k) ? ' aria-current="page"' : ''}>${ui(k)}</a>`).join('');
+    const links = nav.map(([k, u], i) => `<a href="${href(u)}" style="--i:${i}"${isCurrent(k) ? ' aria-current="page"' : ''}>${ui(k)}</a>`).join('');
 
     const header = $('#site-header');
     if (header) {
@@ -393,10 +393,10 @@
       document.body.prepend(veil);
     }
     window.name = '';
-    const open = () => veil.classList.add('gone');
+    const open = () => { veil.classList.add('gone'); document.documentElement.classList.add('opened'); }; // 'opened' lets the menu words come out of the mist
     (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(open, 320));
     setTimeout(open, 1200);
-    addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('leaving'); veil.classList.add('gone'); window.name = ''; } });
+    addEventListener('pageshow', (e) => { if (e.persisted) { veil.classList.remove('leaving'); veil.classList.add('gone'); document.documentElement.classList.add('opened'); window.name = ''; } });
 
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]');
