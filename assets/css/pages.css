@@ -1181,7 +1181,7 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .fs-pills .fs-opt { padding: 4px 0; background: none; border: 0; border-bottom: 1px solid transparent; font-size: 15px; color: inherit; transition: color .2s, border-color .2s; }
 .fs-pills .fs-opt:hover { color: var(--ink); }
 .fs-pills .fs-opt[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--pom); }
-.fs-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 24px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #ECE8E1; }
+.fs-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding: 0 24px calc(12px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 1024px) { .toolbar { position: static; } }
 @media (max-width: 700px) {
   .fsheet { top: auto; bottom: 0; margin: 0; width: 100%; height: auto; max-height: 86vh; border-radius: 50% 50% 0 0 / 22px 22px 0 0; }
@@ -1207,7 +1207,9 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .size-sheet .size-pill:has(input:checked) span::before { background: var(--pom); }
 .size-sheet .size-pill b { font-weight: 500; }
 .size-sheet .size-pill em.xl { background: none; color: inherit; border: 1px solid currentColor; font-weight: 500; padding: 1px 5px; }
-.ss-foot { display: grid; gap: 8px; padding: 10px 24px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #ECE8E1; }
+.ss-foot { display: grid; gap: 8px; padding: 0 24px calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* the brâu instead of a plain line above the sheet's button */
+.ss-foot::before, .fs-foot::before { content: ''; flex: 0 0 calc(100% + 48px); height: 28px; margin: 0 -24px 4px; width: calc(100% + 48px); background: var(--brau) repeat-x left center / 40px 28px; }
 .ss-foot .gift-hint { color: #6B635B; }
 .ss-foot .gift-hint { margin: 0; }
 .buybox { gap: 16px; }

@@ -252,8 +252,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
 
 /* Footer: brand row, six link groups, legal line */
 .site-footer { background: var(--fir); color: #DCE5DC; margin-top: 0; }
-/* the brâu: the painted band of old village houses, above the footer instead of a plain line */
-.site-footer::before, .brau { content: ''; display: block; height: 30px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='30'%3E%3Cpath d='M0 2h28M0 28h28' stroke='%231A1715' stroke-width='1.5'/%3E%3Cpath d='M0 15l7-7 7 7 7-7 7 7' fill='none' stroke='%239B1C2E' stroke-width='2'/%3E%3Cpath d='M3 21l4-4 4 4M17 21l4-4 4 4' fill='none' stroke='%2323392E' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x center; }
+/* the brâu, as drawn in the visual direction: two lines, a cherry zigzag in the upper half, green chevrons that do not line up with it (on purpose: painted by hand, not stamped) */
+.site-footer::before, .brau { content: ''; display: block; height: 42px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='42'%3E%3Cpath d='M0 1h60M0 41h60' stroke='%231A1715' stroke-width='1.5'/%3E%3Cpath d='M0 21l10-12 10 12 10-12 10 12 10-12 10 12' fill='none' stroke='%239B1C2E' stroke-width='2'/%3E%3Cpath d='M5 13l5 6 5-6M35 13l5 6 5-6' fill='none' stroke='%2323392E' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x left center / 60px 42px; }
+:root { --brau: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='42'%3E%3Cpath d='M0 1h60M0 41h60' stroke='%231A1715' stroke-width='1.5'/%3E%3Cpath d='M0 21l10-12 10 12 10-12 10 12 10-12 10 12' fill='none' stroke='%239B1C2E' stroke-width='2'/%3E%3Cpath d='M5 13l5 6 5-6M35 13l5 6 5-6' fill='none' stroke='%2323392E' stroke-width='1.5'/%3E%3C/svg%3E"); }
 .site-footer a { text-decoration: none; color: #EEF2EC; }
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer-top { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px clamp(28px, 4vw, 64px); align-items: center; padding-block: clamp(48px, 6vw, 72px) 40px; border-bottom: 1px solid rgba(255,255,255,.14); }
