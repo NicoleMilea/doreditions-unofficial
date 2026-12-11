@@ -77,11 +77,9 @@ window.renderPage = function () {
   const rows = (list) => list.map(([b, p]) => `<li><b>${b}</b> ${p}</li>`).join('');
 
   root.innerHTML = `
-    <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${href('index.html')}">${L('Home', 'Acasă')}</a><span aria-hidden="true">/</span><span>${L('For artists', 'Pentru artiști')}</span></nav></div>
-
     <section class="wrap join-hero">
       <div class="join-copy">
-        <p class="kicker">${L('For artists', 'Pentru artiști')}</p>
+        <nav class="crumbs in-hero" aria-label="Breadcrumb"><a href="${href('index.html')}">${L('Home', 'Acasă')}</a><span aria-hidden="true">/</span><span aria-current="page">${L('For artists', 'Pentru artiști')}</span></nav>
         <h1>${L('Your work, on walls across Europe.', 'Lucrările tale, pe pereți din toată Europa.')}</h1>
         <p class="lede">${L('Dor Editions publishes artists from Romania and Eastern Europe as prints and numbered editions, and sends them to homes from Lisbon to Helsinki. You make the work; we do everything else.', 'Dor Editions publică artiști din România și din Estul Europei ca printuri și ediții numerotate, și le trimite în case de la Lisabona la Helsinki. Tu creezi; noi ne ocupăm de tot restul.')}</p>
         <div class="join-cta"><a class="btn" href="#apply">${L('Apply to join', 'Aplică')}</a><a class="link-arrow" href="#paid">${L('How you are paid', 'Cum ești plătit')}</a></div>

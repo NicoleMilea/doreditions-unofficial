@@ -164,6 +164,7 @@ Each row: thumbnail, title, artist (or maker), the artist's preview preference, 
 Welcome / sign-in link (artist, curator) · magic link (customer) · order confirmation, shipping, delivery · proposal received · proposal accepted / declined (with note) · preview ready to approve · reminder to approve · work launched (with photos) · profile change published / sent back · invoice ready to check (self-billing) · payment sent · IBAN change confirmation · withdrawal notice confirmation · access stopped.
 
 ## 11. Shop, checkout and legal (from the prototype)
+- **Breadcrumbs** on pages that open with a hero (Trade, For artists, About) sit inside the hero, above the title, in place of the kicker; the current page is the highlighted last item. Other pages keep them above the content.
 - **Send someone a dor** (gift): a switch at checkout. On: the address becomes the recipient's ("Their address"), plus a message for the card (optional, ≤ 300 characters) and "Signed by" (required). The parcel goes straight to them with a printed card; **no price and no invoice in the parcel**, the invoice goes to the buyer's email. The order and the print studio's packing list carry the gift flag, the message and the signature. Product page: one line under the buy button explains it. `?gift=1` opens checkout with it on.
 
 - Shipping table per country with standard and express prices [sample values]; prices shown in lei on the Romanian site.

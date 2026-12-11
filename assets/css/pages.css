@@ -470,6 +470,12 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .trade-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding-block: clamp(36px, 6vw, 72px); }
 .trade-hero h1 { color: #fff; margin: 10px 0 16px; max-width: 13ch; }
 .trade-hero .kicker { color: #E7DDBF; }
+/* Breadcrumb inside a page's hero, in place of the kicker: the current page reads as the kicker */
+.crumbs.in-hero { padding-top: 0; font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+.crumbs.in-hero [aria-current] { color: var(--ink); }
+.trade-hero .crumbs.in-hero { color: rgba(242,245,246,.7); }
+.trade-hero .crumbs.in-hero a:hover { color: #fff; }
+.trade-hero .crumbs.in-hero [aria-current] { color: #E7DDBF; }
 .trade-hero .lede { color: #E4EAEC; }
 .trade-room { position: relative; aspect-ratio: 16 / 11; background: linear-gradient(#EEE9E0, #E2DBCF); overflow: hidden; }
 .trade-room::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: #B79572; }

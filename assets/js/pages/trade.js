@@ -23,12 +23,10 @@ window.renderPage = function () {
     `<div class="field ${full ? 'full' : ''}"><label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>`;
 
   root.innerHTML = `
-    <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="${href('index.html')}">${L('Home', 'Acasă')}</a><span aria-hidden="true">/</span><span>${L('Trade', 'Pentru profesioniști')}</span></nav></div>
-
     <section class="trade-hero">
       <div class="wrap trade-hero-in">
         <div>
-          <p class="kicker">${L('Trade', 'Pentru profesioniști')}</p>
+          <nav class="crumbs in-hero" aria-label="Breadcrumb"><a href="${href('index.html')}">${L('Home', 'Acasă')}</a><span aria-hidden="true">/</span><span aria-current="page">${L('Trade', 'Pentru profesioniști')}</span></nav>
           <h1>${L('Art for the rooms you design.', 'Artă pentru spațiile pe care le amenajezi.')}</h1>
           <p class="lede">${L('For interior designers, hotels, cafés and offices that want walls with a real story behind them.', 'Pentru designeri de interior, hoteluri, cafenele și birouri care vor pereți cu o poveste reală în spate.')}</p>
           <a class="btn" href="#enquire" style="margin-top:24px">${L('Start a project', 'Începe un proiect')}</a>
