@@ -120,8 +120,4 @@ window.renderPage = function () {
 
   $('[data-objects]').innerHTML = P.filter((p) => p.type === 'object').map(card).join('');
 
-  // the hero film stays still (its first frame) for people who ask for less motion
-  const film = document.querySelector('.h3-video');
-  if (film && matchMedia('(prefers-reduced-motion: reduce)').matches) { film.removeAttribute('autoplay'); film.pause(); }
-
 };

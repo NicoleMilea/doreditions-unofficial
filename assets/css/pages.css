@@ -10,8 +10,6 @@
 .hero3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: clamp(640px, 100svh, 920px); }
 .h3-gif { margin: 0; background: #2E4636; position: relative; overflow: hidden; }
 .h3-gif img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* hero film: a few seconds of snow in a village, looping without a visible jump; fills its panel, under the misty menu */
-.h3-gif video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; background: #E9ECEC; }
 .h3-copy { display: grid; align-content: center; justify-items: center; text-align: center; gap: 20px; padding: calc(var(--header-h) + 74px) clamp(24px, 3vw, 56px) 40px; background: var(--paper); }
 .h3-copy .hero-h { max-width: 11ch; }
 .h3-copy p { font-size: 17px; color: var(--ink-2); max-width: 32ch; }
