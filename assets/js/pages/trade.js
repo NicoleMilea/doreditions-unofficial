@@ -13,7 +13,7 @@ window.renderPage = function () {
   ];
   const offer = [
     L('Trade prices: 15% off from 5 pieces per order', 'Prețuri pentru profesioniști: 15% reducere de la 5 lucrări pe comandă'),
-    L('Help choosing, with mock-ups on your own walls', 'Ajutor la alegere, cu simulări pe pereții voștri'),
+    L('Help choosing: works and sizes that suit your space', 'Ajutor la alegere: lucrări și mărimi potrivite pentru spațiul vostru'),
     L('Larger and custom sizes, agreed with the artist', 'Dimensiuni mai mari sau speciale, stabilite cu artistul'),
     L('Framing for the whole project, by a framing workshop we work with', 'Înrămare pentru tot proiectul, la un atelier de rame cu care lucrăm'),
     L('One delivery, packed and labelled per room', 'O singură livrare, ambalată și etichetată pe camere')
