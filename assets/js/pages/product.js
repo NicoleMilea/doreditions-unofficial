@@ -66,12 +66,16 @@ window.renderPage = function () {
       <p class="rec"><span class="rec-dot" style="--c:${frameById(p.frameRec || 'oak').color}"></span><span>${ro ? `${a.name.split(' ')[0]} recomandă <b>${recName}</b> pentru această lucrare.` : `${a.name.split(' ')[0]} recommends <b>${recName}</b> for this work.`}</span></p>
     </fieldset>` : '';
 
+  // prints: the page stays quiet; sizes, price per size and add to bag open in a sheet (from the bottom on phones, from the right on desktop)
+  const sheetMode = p.type === 'print' && !soldOut;
   const buy = soldOut
     ? `<form class="notify" data-notify novalidate>
         <label class="label" for="notify-email">${ui('notifyObj')}</label>
         <div class="inline-form"><input id="notify-email" type="email" placeholder="${ui('emailPh')}" autocomplete="email"><button class="btn" type="submit">${LANG === 'ro' ? 'Anunță-mă' : 'Notify me'}</button></div>
       </form>`
-    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>
+    : sheetMode
+      ? `<div class="buy-row"><button class="btn block" type="button" data-pick aria-haspopup="dialog">${ro ? 'Alege dimensiunea' : 'Choose a size'}</button>${window.Dor.favBtn(p, 'big')}</div>`
+      : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>
       <p class="gift-hint small">${LANG === 'ro' ? '<b>Trimite cuiva un dor.</b> Pentru cineva care îți lipsește: îl trimitem direct, cu mesajul tău și fără preț în colet. Alegi la finalizarea comenzii.' : '<b>Send someone a dor.</b> For someone you miss: we send it straight to them, with your message and no price in the parcel. You choose at checkout.'}</p>`;
 
   const details = p.type === 'object'
@@ -99,10 +103,15 @@ window.renderPage = function () {
       <p class="muted">${by}</p>
       <h1 class="product-title">${esc(title)}</h1>
       ${p.type === 'print' && (p.dor || []).length ? `<p class="dor-tags">${LANG === 'ro' ? '' : '<span class="muted">Dor:</span>'}${p.dor.map((id) => window.DOR.dors.find((d) => d.id === id)).filter(Boolean).map((d) => `<a href="${href('shop.html?cat=print&dor=' + d.id)}">${LANG === 'ro' ? 'Dor ' + d.ro : d.en}</a>`).join('')}</p>` : ''}
-      <p class="product-price"><span data-price-main>${fmt(total())}</span>${p.type !== 'object' ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
-      ${typeBlock}
-      ${frameBlock}
+      <p class="product-price">${sheetMode ? `<span class="muted small" style="font-weight:400">${ui('from')}</span> <span>${money(window.Dor.fromPrice(p))}</span>` : `<span data-price-main>${fmt(total())}</span>${p.type !== 'object' ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}`}</p>
+      ${sheetMode ? '' : typeBlock + frameBlock}
       <div data-buy>${buy}</div>
+      ${sheetMode ? `<dialog class="fsheet size-sheet" data-size-sheet aria-labelledby="ss-h">
+        <div class="fs-head"><h2 id="ss-h">${ro ? 'Alege dimensiunea' : 'Choose a size'}</h2><button class="icon-btn" type="button" data-ss-close aria-label="${ui('close')}">${icons.close}</button></div>
+        <div class="fs-body">${typeBlock}${frameBlock}<p class="small muted">${ro ? 'Toate formatele intră în rame standard, din orice magazin.' : 'Every size fits a standard frame from any shop.'}</p></div>
+        <div class="ss-foot"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>
+          <p class="gift-hint small">${LANG === 'ro' ? '<b>Trimite cuiva un dor.</b> Pentru cineva care îți lipsește: îl trimitem direct, cu mesajul tău și fără preț în colet. Alegi la finalizarea comenzii.' : '<b>Send someone a dor.</b> For someone you miss: we send it straight to them, with your message and no price in the parcel. You choose at checkout.'}</p></div>
+      </dialog>` : ''}
       <div class="story"><h2 class="h-small">${ui('story')}</h2><p>${esc(t(p.story))}</p></div>
       <div class="details">${details.map(([k, v], i) => `<details ${i === 0 ? 'open' : ''}><summary>${k}</summary><p>${esc(v)}</p></details>`).join('')}</div>
       <a class="artist-mini" href="${href('artist.html?id=' + a.id)}">
@@ -136,16 +145,23 @@ window.renderPage = function () {
   /* add to bag (+ sticky bar on phones) */
   const bar = $('[data-buybar]');
   if (!soldOut) {
-    bar.innerHTML = `<div class="wrap buy-bar-inner"><span><b class="serif">${esc(title)}</b><br><span class="small muted"><span data-bar-variant>${variantLabel()}</span> · <span data-price>${fmt(total())}</span></span></span>
-      <button class="btn" type="button" data-add-bar>${ui('addToBag')}</button></div>`;
-    const go = (btn) => addToBag(btn, p, variantLabel(), total());
+    bar.innerHTML = `<div class="wrap buy-bar-inner"><span><b class="serif">${esc(title)}</b><br><span class="small muted">${sheetMode ? `${ui('from')} ${money(window.Dor.fromPrice(p))}` : `<span data-bar-variant>${variantLabel()}</span> · <span data-price>${fmt(total())}</span>`}</span></span>
+      <button class="btn" type="button" data-add-bar>${sheetMode ? (ro ? 'Alege dimensiunea' : 'Choose a size') : ui('addToBag')}</button></div>`;
+    const sheet = $('[data-size-sheet]');
+    const openSheet = () => { sheet.showModal(); const c = sheet.querySelector('input[name=size]:checked'); if (c) c.focus(); };
+    if (sheet) {
+      $('[data-pick]').addEventListener('click', openSheet);
+      $('[data-ss-close]').addEventListener('click', () => sheet.close());
+      sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+    }
+    const go = (btn) => { addToBag(btn, p, variantLabel(), total()); if (sheet) setTimeout(() => sheet.close(), 650); };
     $('[data-add]').addEventListener('click', (e) => go(e.currentTarget));
-    $('[data-add-bar]').addEventListener('click', (e) => go(e.currentTarget));
+    $('[data-add-bar]').addEventListener('click', (e) => (sheet ? openSheet() : go(e.currentTarget)));
     const io = new IntersectionObserver(([en]) => {
       const show = !en.isIntersecting && en.boundingClientRect.top < 0;
       bar.classList.toggle('show', show); bar.setAttribute('aria-hidden', !show);
     });
-    io.observe($('[data-add]'));
+    io.observe($(sheetMode ? '[data-pick]' : '[data-add]'));
   } else {
     bar.hidden = true;
     const f = $('[data-notify]');

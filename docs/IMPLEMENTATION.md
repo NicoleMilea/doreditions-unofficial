@@ -68,6 +68,9 @@ Last updated: 11 Dec 2026.
 - Product page: the work's dors under the title, each a link to the shop filtered by it.
 - Later, after the first version is live and there are more works: an optional **address of the work** (the place it shows or was made in), shown only when it exists, and a map. Not built now.
 
+### Product page: choosing a size
+- A print's page stays quiet: artist, title, dor, "from" price, one **Choose a size** button (plus favourite), then the story and details. The sizes with their prices, the add-to-bag button (with the price of the chosen size) and the "Send someone a dor" line open in a **sheet**: from the bottom on phones, from the right on desktop (same sheet as the shop filters). The default size is pre-selected; adding closes the sheet and opens the bag. The phone's sticky bar shows "from" price and opens the same sheet. Numbered editions and objects have no sizes and keep add to bag on the page.
+
 ### Images on a product page (prints and editions)
 Order is fixed: **1. the artwork** (web copy of the scan or digital file, clean and flat) → **2. "On a wall"** (a generated room scene) → **3. real photos** (on a wall, in a home, a paper close-up).
 - A print or edition **needs at least 2 real photos before it can be published** (`MIN_SHOTS = 2`). Objects need at least 1 photo (up to 6, one marked as cover).

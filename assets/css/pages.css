@@ -1174,7 +1174,7 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .fs-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--stone); }
 @media (max-width: 1024px) { .toolbar { position: static; } }
 @media (max-width: 700px) {
-  .fsheet { margin: auto 0 0; width: 100%; height: auto; max-height: 86vh; }
+  .fsheet { top: auto; bottom: 0; margin: 0; width: 100%; height: auto; max-height: 86vh; }
   @keyframes fsin { from { transform: translateY(24px); opacity: 0; } }
   .tb-right .small { display: none; }
   .tb-left { display: contents; }
@@ -1183,3 +1183,12 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
   .tb-tags:empty { display: none; }
   .dl-label, .dl-word { font-size: 17px; }
 }
+
+/* ---------- Product: sizes in a sheet ---------- */
+.size-sheet .sizes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.size-sheet .sizes { gap: 8px; }
+.size-sheet .size-pill { min-height: 48px; padding: 10px 14px; }
+.ss-foot { display: grid; gap: 10px; padding: 14px 24px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--stone); }
+.ss-foot .gift-hint { margin: 0; }
+.buybox { gap: 16px; }
+.buybox .dor-tags { margin: -6px 0 0; }
