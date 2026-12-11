@@ -575,6 +575,12 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .dpi.ok { background: #E3EBE4; color: var(--fir); }
 .dpi.mid { background: var(--field-pale); color: #6B5A2E; }
 .dpi.bad { background: #F3E2E0; color: var(--pom); }
+.file-chk { display: flex; align-items: flex-start; gap: 6px; margin-top: 3px; font-size: 13px; font-weight: 500; line-height: 1.35; }
+.file-chk svg { flex: none; margin-top: 1px; }
+.file-chk.ok { color: var(--fir); }
+.file-chk.mid { color: #8A6A1F; }
+.file-chk.bad { color: var(--pom); }
+.file-chk.na { color: var(--ink-2); font-weight: 400; }
 .cur-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .cur-preview { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 16px; background: var(--stone-2); padding: 22px; }
 .prev-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }

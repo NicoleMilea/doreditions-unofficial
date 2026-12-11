@@ -113,7 +113,7 @@ Order on the page: From artists → In progress → (product page form, only whe
 ### From artists (inbox)
 - New works and profile changes waiting for an answer; answered items leave the inbox.
 - Card: type, title, artist, technique, date, story (3 lines), "Only the original · size, place" tag when relevant.
-- **Open the file** (review window): the work large (fit / actual pixels, drag to move), full story, technique, year, "sees it as", file name, pixels, size, colour profile, **print quality per size** (or, for originals, a note that quality is known after the scan), the artist's works already on Dor. Accept / Decline from there too.
+- **Open the file** (review window): the work large (fit / actual pixels, drag to move), full story, technique, year, "sees it as", file name, pixels (with a check: green tick if sharp (≥ 240 dpi) at every size, exclamation with the largest sharp size or "check the test print" otherwise), size, colour profile (tick if Adobe RGB or sRGB is embedded, exclamation if missing), **print quality per size** (or, for originals, a note that quality is known after the scan), the artist's works already on Dor. Accept / Decline from there too.
 - **Accept** → the work moves to In progress (and joins the artist's contract by the tick they gave). **Decline** requires a note, which the artist sees.
 - Profile change: current page beside the proposed one; Publish / Ask for a change (with a note).
 

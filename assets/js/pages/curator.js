@@ -553,6 +553,21 @@ window.renderPage = function () {
   document.body.appendChild(rv);
   let rvFrom = null;
   const pxDpi = (f, k) => { const z = sizeOf(k); return Math.round(Math.min(f.w / (z.w / 2.54), f.h / (z.h / 2.54))); };
+  // Tick or exclamation beside the file's pixels and colour profile in the review window.
+  const ICON_OK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.5 8.3l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_WARN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4v5" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="8" cy="11.8" r="1.1" fill="#fff"/></svg>';
+  const chk = (cls, ic, words) => `<span class="file-chk ${cls}">${ic}<span>${words}</span></span>`;
+  const pxCheck = (x, f, sizes) => {
+    if (x.src === 'original') return chk('na', '', L('only a preview photo; the real file comes from Dor', 'doar o fotografie de previzualizare; fișierul real îl face Dor'));
+    const good = sizes.filter((k) => pxDpi(f, k) >= 240);
+    if (good.length === sizes.length) return chk('ok', ICON_OK, L('enough for every size', 'ajunge pentru toate formatele'));
+    if (good.length) return chk('mid', ICON_WARN, L(`sharp only up to ${sizeOf(good.at(-1)).label}`, `clar doar până la ${sizeOf(good.at(-1)).label}`));
+    if (pxDpi(f, sizes[0]) >= 150) return chk('mid', ICON_WARN, L(`not sharp at any size; check the test print at ${sizeOf(sizes[0]).label}`, `nu e clar la niciun format; verifică printul de test la ${sizeOf(sizes[0]).label}`));
+    return chk('bad', ICON_WARN, L(`too small, even for ${sizeOf(sizes[0]).label}`, `prea mic, chiar și pentru ${sizeOf(sizes[0]).label}`));
+  };
+  const profileCheck = (f) => (/adobe rgb|srgb/i.test(f.profile)
+    ? chk('ok', ICON_OK, L('embedded', 'inclus'))
+    : chk('mid', ICON_WARN, L('missing: colours may shift; ask the artist for the file with its profile', 'lipsește: culorile pot ieși altfel; cere artistului fișierul cu profil')));
   const quality = (d) => (d >= 240 ? ['ok', L('Sharp', 'Clar')] : d >= 150 ? ['mid', L('Check the test print', 'Verifică printul de test')] : ['bad', L('Too small', 'Prea mică')]);
   const openReview = (x, from) => {
     rvFrom = from;
@@ -578,7 +593,7 @@ window.renderPage = function () {
         <aside class="rv-side">
           <section><h3 class="h-small">${L('The story', 'Povestea')}</h3><p class="rv-story">${esc(x.story)}</p></section>
           <section><h3 class="h-small">${L('About the work', 'Despre lucrare')}</h3><dl class="doc-dl"><dt>${L('Technique', 'Tehnica')}</dt><dd>${esc(x.tech)}</dd><dt>${L('Year', 'Anul')}</dt><dd>${x.year}</dd><dt>${L('Sees it as', 'O vede ca')}</dt><dd>${esc(x.as)}</dd></dl></section>
-          <section><h3 class="h-small">${L('The file', 'Fișierul')}</h3><dl class="doc-dl"><dt>${L('Name', 'Nume')}</dt><dd>${esc(f.name)}</dd><dt>${L('Pixels', 'Pixeli')}</dt><dd>${f.w.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} × ${f.h.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} · ${ratioNames[ratio]}</dd><dt>${L('Size', 'Mărime')}</dt><dd>${f.mb.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} MB</dd><dt>${L('Colour profile', 'Profil de culoare')}</dt><dd>${esc(f.profile)}</dd></dl></section>
+          <section><h3 class="h-small">${L('The file', 'Fișierul')}</h3><dl class="doc-dl"><dt>${L('Name', 'Nume')}</dt><dd>${esc(f.name)}</dd><dt>${L('Pixels', 'Pixeli')}</dt><dd>${f.w.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} × ${f.h.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} · ${ratioNames[ratio]}${pxCheck(x, f, sizes)}</dd><dt>${L('Size', 'Mărime')}</dt><dd>${f.mb.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} MB</dd><dt>${L('Colour profile', 'Profil de culoare')}</dt><dd>${esc(f.profile)}${x.src === 'original' ? '' : profileCheck(f)}</dd></dl></section>
           ${x.src === 'original' ? `<section><h3 class="h-small">${L('Print quality by size', 'Calitatea de tipar pe formate')}</h3><p class="src-tag">${L(`This is a photo sent for a first look. ${ar.name.split(' ')[0]} has only the original (${x.dims}, in ${x.city}); print quality is known once Dor has ${window.Dor.digitizeWay(x.dims, x.tech) === 'scan' ? 'scanned' : 'photographed'} it.`, `Aceasta e o fotografie trimisă pentru o primă privire. ${ar.name.split(' ')[0]} are doar originalul (${x.dims}, în ${x.city}); calitatea de tipar se vede după ce Dor o ${window.Dor.digitizeWay(x.dims, x.tech) === 'scan' ? 'scanează' : 'fotografiază'}.`)}</p></section>` : `<section><h3 class="h-small">${L('Print quality by size', 'Calitatea de tipar pe formate')}</h3><ul class="rv-sizes">${sizes.map((k) => { const d = pxDpi(f, k); const [c, tx] = quality(d); return `<li><span>${sizeOf(k).label}</span><span class="dpi ${c}">${d} dpi · ${tx}</span></li>`; }).join('')}</ul></section>`}
           ${others.length ? `<section><h3 class="h-small">${L(`Already on Dor by ${ar.name.split(' ')[0]}`, `Deja pe Dor de la ${ar.name.split(' ')[0]}`)}</h3><div class="rv-others">${others.map((p) => `<a href="${href('product.html?id=' + p.id)}" title="${esc(t(p.title))}"><img src="${p.img}" alt="${esc(t(p.title))}"></a>`).join('')}</div></section>` : ''}
         </aside>
