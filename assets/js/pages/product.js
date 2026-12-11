@@ -13,7 +13,7 @@ window.renderPage = function () {
 
   const ro = LANG === 'ro';
   const soldOut = p.type === 'object' && p.left === 0;
-  const canFrame = p.type !== 'object';
+  const canFrame = p.type !== 'object' && D.features.frames;
   const state = {
     size: p.type === 'print' ? (p.sizes.includes(qs('size')) ? qs('size') : p.sizes.includes(p.defSize) ? p.defSize : p.sizes[0]) : p.sizeKey || null,
     framed: false,
@@ -25,7 +25,7 @@ window.renderPage = function () {
   const variantLabel = () => {
     if (p.type === 'object') return p.dims;
     const parts = [sizeOf(state.size).label];
-    parts.push(state.framed ? frameById(state.frame).name + (ro ? ' (ramă)' : ' frame') : (ro ? 'fără ramă' : 'unframed'));
+    if (D.features.frames) parts.push(state.framed ? frameById(state.frame).name + (ro ? ' (ramă)' : ' frame') : (ro ? 'fără ramă' : 'unframed'));
     return parts.join(' · ');
   };
   const recName = frameById(p.frameRec || 'oak').name;
@@ -76,7 +76,7 @@ window.renderPage = function () {
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]
-    : [[ui('paper'), ui('paperTxt')], [ui('frameQ'), ui('frameTxt')], [ui('deliveryQ'), ui('deliveryTxt')]];
+    : [[ui('paper'), ui('paperTxt')], ...(D.features.frames ? [[ui('frameQ'), ui('frameTxt')]] : []), [ui('deliveryQ'), ui('deliveryTxt')]];
 
   const by = p.type === 'object' ? esc(t(p.maker)) : `<a href="${href('artist.html?id=' + a.id)}">${a.name}</a>, ${t(a.place)}`;
 
@@ -99,7 +99,7 @@ window.renderPage = function () {
       <p class="muted">${by}</p>
       <h1 class="product-title">${esc(title)}</h1>
       ${(p.dor || []).length ? `<p class="dor-tags">${LANG === 'ro' ? '' : '<span class="muted">Dor:</span>'}${p.dor.map((id) => window.DOR.dors.find((d) => d.id === id)).filter(Boolean).map((d) => `<a href="${href('shop.html?dor=' + d.id)}">${LANG === 'ro' ? 'Dor ' + d.ro : d.en}</a>`).join('')}</p>` : ''}
-      <p class="product-price"><span data-price-main>${fmt(total())}</span>${canFrame ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
+      <p class="product-price"><span data-price-main>${fmt(total())}</span>${p.type !== 'object' ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
       ${typeBlock}
       ${frameBlock}
       <div data-buy>${buy}</div>

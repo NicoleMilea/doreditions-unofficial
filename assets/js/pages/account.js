@@ -15,7 +15,7 @@ window.renderPage = function () {
   }
 
   const orders = [
-    { no: 'DOR-10427', date: L('12 Nov 2026', '12 nov. 2026'), id: 'kitchen', size: '50x70', framed: L('DOR frame, Natural Oak', 'Ramă DOR, Natural Oak'), total: [79, 79], status: 'delivered' },
+    { no: 'DOR-10427', date: L('12 Nov 2026', '12 nov. 2026'), id: 'kitchen', size: '50x70', framed: window.DOR.features.frames ? L('DOR frame, Natural Oak', 'Ramă DOR, Natural Oak') : L('Print only', 'Doar print'), total: window.DOR.features.frames ? [79, 79] : [79], status: 'delivered' },
     { no: 'DOR-10512', date: L('28 Nov 2026', '28 nov. 2026'), id: 'winter-window', size: null, framed: L('Print only', 'Doar print'), total: [149], status: 'shipped' }
   ];
   const statusTxt = { delivered: L('Delivered', 'Livrată'), shipped: L('On its way · DHL', 'Pe drum · DHL') };

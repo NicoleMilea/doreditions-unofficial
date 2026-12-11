@@ -148,7 +148,7 @@ window.renderPage = function () {
           <p class="small muted" style="margin-top:10px">${L('No shape, sizes or frames for objects: each piece is sold as it is.', 'Obiectele nu au formă, dimensiuni sau rame: fiecare bucată se vinde așa cum e.')}</p>
         </section>
 
-        <section class="step" data-for="print limited"><h2 class="h-small"><span class="step-n">5</span>${L('Recommended frame', 'Rama recomandată')}</h2>
+        <section class="step" data-for="print limited" data-feature="frames"><h2 class="h-small"><span class="step-n">5</span>${L('Recommended frame', 'Rama recomandată')}</h2>
           <div class="swatches" role="radiogroup" aria-label="${L('Recommended frame', 'Rama recomandată')}">${D.frames.map((f) => `<button type="button" class="swatch" role="radio" data-frame="${f.id}" style="--c:${f.color}" aria-label="${f.name}" title="${f.name}"></button>`).join('')}</div>
           <p class="small" style="margin-top:8px"><b data-frame-name></b></p>
         </section>
@@ -302,11 +302,11 @@ window.renderPage = function () {
       : s.sizes.length ? s.sizes.map((k) => `<span class="pv-pill ${k === s.def ? 'on' : ''}">${sizeOf(k).label}${sizeOf(k).xl ? ' <em class="xl">XL</em>' : ''}</span>`).join('') : `<span class="muted small">${L('No sizes chosen yet', 'Nicio dimensiune aleasă')}</span>`;
     $('[data-prev-product]').innerHTML = `
       <p class="label">${L('Product page opens on', 'Pagina produsului se deschide pe')}</p>
-      <div class="pv-wall"><span class="pv-frame r-${s.ratio}" style="--frame:${fr.color}"><img src="${s.img}" alt=""></span></div>
+      <div class="pv-wall"><span class="pv-frame r-${s.ratio}" style="--frame:${D.features.frames ? fr.color : '#FFFFFF'}"><img src="${s.img}" alt=""></span></div>
       <p class="serif pv-title">${esc(t(p.title))}</p>
       <p class="muted small">${esc(a.name)}</p>
       <div class="pv-pills">${pills}</div>
-      <p class="small rec"><span class="rec-dot" style="--c:${fr.color}"></span><span>${L(`${a.name.split(' ')[0]} recommends <b>${fr.name}</b>`, `${a.name.split(' ')[0]} recomandă <b>${fr.name}</b>`)}</span></p>`;
+      ${D.features.frames ? `<p class="small rec"><span class="rec-dot" style="--c:${fr.color}"></span><span>${L(`${a.name.split(' ')[0]} recommends <b>${fr.name}</b>`, `${a.name.split(' ')[0]} recomandă <b>${fr.name}</b>`)}</span></p>` : ''}`;
     hydrateArt($('[data-prev-card]'));
   }
 
@@ -316,7 +316,7 @@ window.renderPage = function () {
     if (v !== 'object' && s.titleEn === OBJ_EXAMPLE.titleEn) Object.assign(s, PRINT_EXAMPLE);
     f.tEn.value = s.titleEn; f.tRo.value = s.titleRo;
     s.type = v;
-    $$('.cur-form [data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(v); });
+    $$('.cur-form [data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(v) || (el.dataset.feature === 'frames' && !D.features.frames); });
     $$('.cur-form .step:not([hidden]) .step-n').forEach((n, i) => { n.textContent = i + 1; });
     $('[data-intro]').textContent = v === 'object'
       ? L('Photos, maker, price and how many pieces there are. Objects have no shape, sizes or frames.', 'Fotografii, meșter, preț și câte bucăți sunt. Obiectele nu au formă, dimensiuni sau rame.')

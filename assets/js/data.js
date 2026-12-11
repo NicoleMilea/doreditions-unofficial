@@ -263,6 +263,8 @@ window.DOR = {
     }
   },
 
+  // Features switched on after launch. frames: the DOR frame service (product page choice, recommended frame, frame FAQ, trade offer). Off until frames launch.
+  features: { frames: false },
   // "Shop by dor": what the work makes you long for. Each work gets one or two, set by the curator.
   dors: [
     { id: 'home', en: 'Home', ro: 'de casă' },

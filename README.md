@@ -44,7 +44,7 @@ Each print has a shape (`ratio`) and the list of sizes it may be sold in (`sizes
 | Square 1:1 | 50 × 50, 70 × 70, 100 × 100 (XL) | €69 / €99 / €149 [to be confirmed] | + same amount |
 | Landscape | A4 (29.7 × 21), 40 × 30, 70 × 50, 100 × 70 (XL) | €40 / €45 / €79 / €119 | + same amount |
 
-Frames: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory. The curator desk flags a size as sharp at 240 dpi or more, "check proof" from 150 dpi, and too small below that.
+Frames: Natural Oak, Dark Walnut, Charcoal, Fir Green, Pomegranate, Warm Ivory. **Frames are hidden for launch**: set `features: { frames: true }` in data.js to show them everywhere (product page, curator form, help, trade, account). The curator desk flags a size as sharp at 240 dpi or more, "check proof" from 150 dpi, and too small below that.
 
 ## Footer
 

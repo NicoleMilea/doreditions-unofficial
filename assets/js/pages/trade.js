@@ -9,13 +9,13 @@ window.renderPage = function () {
     ['interior', L('Interior designers and architects', 'Designeri de interior și arhitecți'), L('Art chosen for a specific home, in the sizes and frames the room needs.', 'Artă aleasă pentru o casă anume, în dimensiunile și ramele de care are nevoie camera.')],
     ['hotel', L('Hotels and guesthouses', 'Hoteluri și pensiuni'), L('A series per floor or per room, with a story guests can read and take home.', 'O serie pe etaj sau pe cameră, cu o poveste pe care oaspeții o pot citi și lua acasă.')],
     ['cafe', L('Restaurants and cafés', 'Restaurante și cafenele'), L('A wall that says where the food comes from, without a single word.', 'Un perete care spune de unde vine mâncarea, fără niciun cuvânt.')],
-    ['office', L('Offices and studios', 'Birouri și studiouri'), L('Original Eastern European work instead of stock art, framed and delivered.', 'Lucrări originale din Estul Europei în loc de artă de catalog, înrămate și livrate.')]
+    ['office', L('Offices and studios', 'Birouri și studiouri'), window.DOR.features.frames ? L('Original Eastern European work instead of stock art, framed and delivered.', 'Lucrări originale din Estul Europei în loc de artă de catalog, înrămate și livrate.') : L('Original Eastern European work instead of stock art, delivered to your door.', 'Lucrări originale din Estul Europei în loc de artă de catalog, livrate la ușă.')]
   ];
   const offer = [
     L('Trade prices: 15% off from 5 pieces per order', 'Prețuri pentru profesioniști: 15% reducere de la 5 lucrări pe comandă'),
     L('Help choosing, with mock-ups on your own walls', 'Ajutor la alegere, cu simulări pe pereții voștri'),
     L('Larger and custom sizes, agreed with the artist', 'Dimensiuni mai mari sau speciale, stabilite cu artistul'),
-    L('DOR frames for the whole project', 'Rame DOR pentru tot proiectul'),
+    ...(window.DOR.features.frames ? [L('DOR frames for the whole project', 'Rame DOR pentru tot proiectul')] : []),
     L('One delivery, packed and labelled per room', 'O singură livrare, ambalată și etichetată pe camere')
   ];
   const kinds = [L('Home', 'Locuință'), L('Hotel or guesthouse', 'Hotel sau pensiune'), L('Restaurant or café', 'Restaurant sau cafenea'), L('Office', 'Birou'), L('Other', 'Altceva')];

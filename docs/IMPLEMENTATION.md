@@ -52,7 +52,7 @@ Last updated: 11 Dec 2026.
 | Landscape | A4 (29.7 × 21), 40 × 30, 70 × 50, 100 × 70 (XL) | same as portrait |
 | Square | 50 × 50, 70 × 70, 100 × 100 (XL) | 69 / 99 / [149] |
 
-- Frame price = print price for that size. **Frames launch a few months after the shop**; [decide whether the frame option is hidden until then, behind a feature flag].
+- Frame price = print price for that size. **Frames launch after the shop, not at launch.** Everything about frames is hidden behind one flag, `D.features.frames` (data.js, off): the product page frame choice and the artist's recommended frame, the "Frame" row in the product details, the curator's "Recommended frame" step and preview line, the frames FAQ answer (says prints come unframed and fit standard frames), and frames in the trade offer. Switch it on when frames launch; the data (frame prices, `frameRec`) stays in place.
 - Each print has: shape (detected from the file's pixel ratio), the sizes it is sold in (curator ticks them), a default size (the one the product page opens on), a recommended frame, a story (EN + RO).
 - **File quality per size** = the file's pixels ÷ the size in inches: ≥ 240 dpi "Sharp", 150–239 "Check the test print", < 150 "Too small". Target: 300 dpi at the largest size sold (70 × 100 cm ≈ 8,300 × 11,800 px). Sizes under 150 dpi are not pre-ticked.
 - **Small originals are not blown up**: for a work made from an original, sizes whose long side is more than 2× the original's long side are not pre-ticked (note: "over 2× the original: tick it only after a test print"). Rule of thumb, not a standard; the curator can still tick them. Example: an A4 original sells at A4 and 30 × 40.
