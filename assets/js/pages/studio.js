@@ -184,9 +184,22 @@ window.renderPage = function () {
       </div>
       <div class="pane-grid">
         <form class="panel sub-form" novalidate data-subform>
+          <fieldset class="checks src-pick"><legend>${L('What do you have?', 'Ce ai?')}</legend>
+            <div class="seg" role="radiogroup">
+              <label><input type="radio" name="src" value="digital" checked><span>${L('The digital file', 'Fișierul digital')}</span></label>
+              <label><input type="radio" name="src" value="original"><span>${L('Only the original', 'Doar originalul')}</span></label>
+            </div>
+          </fieldset>
+          <div class="orig-box" data-orig hidden>
+            <p class="small">${L('No problem. If we accept it, we arrange the scan: the original travels insured to our print studio and comes back to you, and you get a copy of the scanned file. For now, send a clear photo so the curator can see the work.', 'Nicio problemă. Dacă o acceptăm, ne ocupăm noi de scanare: originalul ajunge asigurat la tipografia noastră și se întoarce la tine, iar tu primești o copie a fișierului scanat. Deocamdată trimite o fotografie clară, ca să vadă curatorul lucrarea.')}</p>
+            <div class="form-grid">
+              <div class="field"><label for="w-dims">${L('Size of the original', 'Dimensiunea originalului')}</label><input id="w-dims" type="text" placeholder="50 × 65 cm"><span class="err" hidden>${L('Write the size, for example 50 × 65 cm.', 'Scrie dimensiunea, de exemplu 50 × 65 cm.')}</span></div>
+              <div class="field"><label for="w-city">${L('Where it is', 'Unde se află')}</label><input id="w-city" type="text" placeholder="Cluj-Napoca"></div>
+            </div>
+          </div>
           <label class="drop big" data-drop>
             <input type="file" accept="image/*,.tif,.tiff,.pdf" data-file>
-            <span class="drop-in"><span class="drop-thumb" data-thumb></span><span><b data-fname>${L('Choose the artwork file', 'Alege fișierul lucrării')}</b><span class="muted small">${L('JPG, PNG, TIFF or PDF, as large as you have it. For a first look a smaller file is fine.', 'JPG, PNG, TIFF sau PDF, cât de mare îl ai. Pentru o primă privire merge și unul mai mic.')}</span></span></span>
+            <span class="drop-in"><span class="drop-thumb" data-thumb></span><span><b data-fname>${L('Choose the artwork file', 'Alege fișierul lucrării')}</b><span class="muted small" data-fhint>${L('JPG, PNG, TIFF or PDF, as large as you have it. For a first look a smaller file is fine.', 'JPG, PNG, TIFF sau PDF, cât de mare îl ai. Pentru o primă privire merge și unul mai mic.')}</span></span></span>
           </label>
           <span class="err" data-err-file hidden>${L('Add the artwork file.', 'Adaugă fișierul lucrării.')}</span>
           <div class="form-grid">
@@ -268,7 +281,7 @@ window.renderPage = function () {
         <span class="sub-thumb">${x.img ? `<img src="${x.img}" alt="">` : ''}</span>
         <span class="sub-body">
           <b>${esc(x.title)}</b>
-          <span class="muted small">${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</span>
+          <span class="muted small">${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}${x.src === 'original' ? ` · ${L('original to scan', 'original de scanat')}${x.dims ? ', ' + esc(x.dims) : ''}` : ''}</span>
           <span class="status ${cls}">${ic}${lbl}</span>
           ${x.story ? `<span class="sub-story small">${esc(x.story.length > 140 ? x.story.slice(0, 140).trim() + '…' : x.story)}</span>` : ''}
           ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}
@@ -328,6 +341,13 @@ window.renderPage = function () {
   });
   viewer.addEventListener('change', (e) => { if (e.target.name === 'pv') viewer.querySelector('[data-stage]').classList.toggle('detail', e.target.value === 'detail'); });
 
+  const isOrig = () => $('input[name=src]:checked').value === 'original';
+  const srcTexts = () => {
+    $('[data-orig]').hidden = !isOrig();
+    if (!fileName) $('[data-fname]').textContent = isOrig() ? L('Choose a photo of the work', 'Alege o fotografie a lucrării') : L('Choose the artwork file', 'Alege fișierul lucrării');
+    $('[data-fhint]').textContent = isOrig() ? L('A phone photo is enough: straight on, in daylight, the whole work in frame.', 'Ajunge o fotografie cu telefonul: din față, la lumină naturală, cu toată lucrarea în cadru.') : L('JPG, PNG, TIFF or PDF, as large as you have it. For a first look a smaller file is fine.', 'JPG, PNG, TIFF sau PDF, cât de mare îl ai. Pentru o primă privire merge și unul mai mic.');
+  };
+  $$('input[name=src]').forEach((r) => r.addEventListener('change', srcTexts));
   const fileIn = $('[data-file]');
   let fileImg = null, fileName = '';
   fileIn.addEventListener('change', () => {
@@ -352,17 +372,20 @@ window.renderPage = function () {
     const title = $('#w-title');
     let ok = true;
     if (!fileName) { $('[data-err-file]').hidden = false; ok = false; }
+    const dims = $('#w-dims');
+    const dimsOk = !isOrig() || !!dims.value.trim();
+    dims.nextElementSibling.hidden = dimsOk; if (!dimsOk) ok = false;
     title.nextElementSibling.hidden = !!title.value.trim(); if (!title.value.trim()) ok = false;
     const story = $('#w-story');
     const storyOk = story.value.trim().length >= 40;
     $('.story-foot .err').hidden = storyOk; if (!storyOk) ok = false;
     const both = $('#w-own').checked && $('#w-contract').checked;
     $('[data-err-own]').hidden = both; if (!both) ok = false;
-    if (!ok) { (!fileName ? fileIn : !title.value.trim() ? title : !storyOk ? story : !$('#w-own').checked ? $('#w-own') : $('#w-contract')).focus(); return; }
+    if (!ok) { (!dimsOk ? dims : !fileName ? fileIn : !title.value.trim() ? title : !storyOk ? story : !$('#w-own').checked ? $('#w-own') : $('#w-contract')).focus(); return; }
     const d = today;
-    subs.unshift({ id: 'n' + subs.length, story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
+    subs.unshift({ id: 'n' + subs.length, src: isOrig() ? 'original' : 'digital', dims: dims.value.trim(), story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
     e.target.reset(); fileImg = null; fileName = ''; $('#w-story-count').textContent = '0 / 1500';
-    $('[data-thumb]').style.backgroundImage = ''; $('[data-fname]').textContent = L('Choose the artwork file', 'Alege fișierul lucrării');
+    $('[data-thumb]').style.backgroundImage = ''; srcTexts();
     drawSubs();
     window.Dor.toast(L('Sent. You will find the answer here.', 'Trimisă. Răspunsul îl găsești aici.'));
   });

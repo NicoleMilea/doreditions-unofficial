@@ -1079,3 +1079,9 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .pref-opt input { margin-top: 3px; accent-color: var(--fir); }
 .pref-opt > span { display: grid; gap: 2px; }
 .pref > p { margin: 4px 0 0; }
+.src-tag { margin: 0; padding: 6px 10px; font-size: 13px; background: #F6EDE4; border: 1px solid #E3CDB8; color: var(--ink); justify-self: start; }
+.src-pick { gap: 8px; }
+.src-pick .seg { max-width: 420px; }
+.orig-box { display: grid; gap: 10px; padding: 14px; background: #F6F3EC; border: 1px solid var(--stone-2); }
+.orig-box[hidden] { display: none; }
+.orig-box p { margin: 0; }

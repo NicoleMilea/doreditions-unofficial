@@ -494,7 +494,7 @@ window.renderPage = function () {
   /* ---------- proposals from artists (sample) ---------- */
   const inbox = [
     { id: 'p1', file: { name: 'iarna-la-fereastra.png', w: 6000, h: 8000, mb: 61.4, profile: 'Adobe RGB (1998)' }, year: 2026, artist: 'mihai', title: { en: 'Winter at the window', ro: 'Iarna la fereastră' }, img: 'assets/art/winter-window.svg', tech: L('Digital drawing', 'Desen digital'), as: L('Print', 'Print'), sent: '2 dec 2026', story: L('The kitchen window at my grandparents’ in Bistrița, frost growing in from the corners.', 'Fereastra bucătăriei de la bunici, din Bistrița, cu gheața crescând din colțuri.') },
-    { id: 'p2', file: { name: 'piata-de-sambata.tif', w: 3508, h: 4677, mb: 47.2, profile: 'sRGB IEC61966-2.1' }, year: 2025, artist: 'ana', title: { en: 'Saturday market', ro: 'Piața de sâmbătă' }, img: 'assets/art/pomegranates.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), as: L('Print or numbered edition', 'Print sau ediție numerotată'), sent: '5 dec 2026', story: L('Piața Mihai Viteazu in Cluj, early, when the stalls are still being set up.', 'Piața Mihai Viteazu din Cluj, dimineața devreme, când tarabele abia se montează.') },
+    { id: 'p2', src: 'original', dims: '50 × 65 cm', city: 'Cluj-Napoca', file: { name: 'IMG_2041.jpg', w: 3024, h: 4032, mb: 3.1, profile: 'sRGB IEC61966-2.1' }, year: 2025, artist: 'ana', title: { en: 'Saturday market', ro: 'Piața de sâmbătă' }, img: 'assets/art/pomegranates.svg', tech: L('Gouache on paper', 'Guașă pe hârtie'), as: L('Print or numbered edition', 'Print sau ediție numerotată'), sent: '5 dec 2026', story: L('Piața Mihai Viteazu in Cluj, early, when the stalls are still being set up.', 'Piața Mihai Viteazu din Cluj, dimineața devreme, când tarabele abia se montează.') },
     { id: 'p4', kind: 'profile', newPortrait: 'assets/art/photo-hands.svg', newShort: L('Ink and leaf gold: doors, windows and pomegranates from Muscel.', 'Tuș și foiță de aur: uși, ferestre și rodii din Muscel.'), artist: 'ioana', title: { en: 'Profile update', ro: 'Profil actualizat' }, img: 'assets/art/studio-ioana.svg', tech: L('New biography and portrait', 'Biografie și portret noi'), as: '', sent: '9 dec 2026', story: L('I draw in fine ink and leaf gold, in a room on Strada Arcului that gets the morning sun. My doors come from my grandmother’s village near Câmpulung…', 'Desenez în tuș fin și foiță de aur, într-o cameră de pe strada Arcului în care intră soarele dimineața. Ușile mele vin din satul bunicii, de lângă Câmpulung…') },
     { id: 'p3', file: { name: 'braul-bunicii.jpg', w: 4000, h: 4000, mb: 9.8, profile: L('none embedded', 'neinclus') }, year: 2026, artist: 'ioana', title: { en: 'Grandmother’s belt', ro: 'Brâul bunicii' }, img: 'assets/art/stitch.svg', tech: L('Embroidery, photographed', 'Broderie, fotografiată'), as: L('Numbered edition', 'Ediție numerotată'), sent: '8 dec 2026', story: L('My grandmother’s belt from Muscel, embroidered in the sixties. I photographed it on her kitchen table, in the light she sewed by.', 'Brâul bunicii mele din Muscel, brodat prin anii ’60. L-am fotografiat pe masa ei din bucătărie, în lumina în care cosea.') }
   ];
@@ -513,6 +513,7 @@ window.renderPage = function () {
           <p class="ib-kind">${prof ? L('Profile change', 'Modificare de profil') : L('New work', 'Lucrare nouă')}${x.as ? ` · ${esc(x.as)}` : ''}</p>
           <h3>${prof ? esc(ar ? ar.name : '') : esc(t(x.title))}</h3>
           <p class="ib-meta">${prof ? '' : `<b>${esc(ar ? ar.name : '')}</b> · `}${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}</p>
+          ${x.src === 'original' ? `<p class="src-tag">${L('Only the original', 'Doar originalul')} · ${esc(x.dims)}, ${esc(x.city)} · ${L('to scan if accepted', 'de scanat dacă o accepți')}</p>` : ''}
           ${x.story ? `<p class="ib-story">${esc(x.story)}</p>` : `<p class="ib-story muted">${L('No story yet.', 'Fără poveste încă.')}</p>`}
           <button type="button" class="linkish ib-open" data-file="${x.id}">${prof ? L('See all changes', 'Vezi toate modificările') : L('Open the file', 'Deschide fișierul')}</button>
         </div>
@@ -532,7 +533,7 @@ window.renderPage = function () {
       const x = inbox.find((y) => y.id === acc.dataset.acc);
       x.done = 'yes'; x.justDone = true; drawInbox();
       if (x.kind === 'profile') { window.Dor.toast(L('Published.', 'Publicat.')); return; }
-      const w = { id: 'w' + (wip.length + 1), title: x.title, artist: x.artist, img: x.img, file: x.file, story: x.story, step: 'sheet', accepted: '10 dec', fresh: true };
+      const w = { id: 'w' + (wip.length + 1), title: x.title, artist: x.artist, img: x.img, file: x.src === 'original' ? null : x.file, needsScan: x.src === 'original', dims: x.dims, city: x.city, story: x.story, step: x.src === 'original' ? 'scan' : 'sheet', accepted: '10 dec', fresh: true };
       wip.unshift(w); drawWip();
       window.Dor.toast(L('Accepted. It is now in “In progress”, and the artist sees it in their Studio.', 'Acceptată. E acum în „În lucru”, iar artistul o vede în Studio.'));
       $(`[data-wrow="${w.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -578,7 +579,7 @@ window.renderPage = function () {
           <section><h3 class="h-small">${L('The story', 'Povestea')}</h3><p class="rv-story">${esc(x.story)}</p></section>
           <section><h3 class="h-small">${L('About the work', 'Despre lucrare')}</h3><dl class="doc-dl"><dt>${L('Technique', 'Tehnica')}</dt><dd>${esc(x.tech)}</dd><dt>${L('Year', 'Anul')}</dt><dd>${x.year}</dd><dt>${L('Sees it as', 'O vede ca')}</dt><dd>${esc(x.as)}</dd></dl></section>
           <section><h3 class="h-small">${L('The file', 'Fișierul')}</h3><dl class="doc-dl"><dt>${L('Name', 'Nume')}</dt><dd>${esc(f.name)}</dd><dt>${L('Pixels', 'Pixeli')}</dt><dd>${f.w.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} × ${f.h.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} · ${ratioNames[ratio]}</dd><dt>${L('Size', 'Mărime')}</dt><dd>${f.mb.toLocaleString(LANG === 'ro' ? 'ro-RO' : 'en-GB')} MB</dd><dt>${L('Colour profile', 'Profil de culoare')}</dt><dd>${esc(f.profile)}</dd></dl></section>
-          <section><h3 class="h-small">${L('Print quality by size', 'Calitatea de tipar pe formate')}</h3><ul class="rv-sizes">${sizes.map((k) => { const d = pxDpi(f, k); const [c, tx] = quality(d); return `<li><span>${sizeOf(k).label}</span><span class="dpi ${c}">${d} dpi · ${tx}</span></li>`; }).join('')}</ul></section>
+          ${x.src === 'original' ? `<section><h3 class="h-small">${L('Print quality by size', 'Calitatea de tipar pe formate')}</h3><p class="src-tag">${L(`This is a photo sent for a first look. ${ar.name.split(' ')[0]} has only the original (${x.dims}, in ${x.city}); print quality is known after the scan.`, `Aceasta e o fotografie trimisă pentru o primă privire. ${ar.name.split(' ')[0]} are doar originalul (${x.dims}, în ${x.city}); calitatea de tipar se vede după scanare.`)}</p></section>` : `<section><h3 class="h-small">${L('Print quality by size', 'Calitatea de tipar pe formate')}</h3><ul class="rv-sizes">${sizes.map((k) => { const d = pxDpi(f, k); const [c, tx] = quality(d); return `<li><span>${sizeOf(k).label}</span><span class="dpi ${c}">${d} dpi · ${tx}</span></li>`; }).join('')}</ul></section>`}
           ${others.length ? `<section><h3 class="h-small">${L(`Already on Dor by ${ar.name.split(' ')[0]}`, `Deja pe Dor de la ${ar.name.split(' ')[0]}`)}</h3><div class="rv-others">${others.map((p) => `<a href="${href('product.html?id=' + p.id)}" title="${esc(t(p.title))}"><img src="${p.img}" alt="${esc(t(p.title))}"></a>`).join('')}</div></section>` : ''}
         </aside>
       </div>`;
@@ -628,7 +629,7 @@ window.renderPage = function () {
 
   /* ---------- in progress: accepted works on their way to the site ---------- */
   const STEPS_OBJ = [['sheet', L('Object page', 'Fișa obiectului')], ['ready', L('Launch', 'Lansarea')]];
-  const STEPS = [['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['shots', L('Photos on the site', 'Fotografii pe site')], ['ready', L('Launch', 'Lansarea')]];
+  const STEPS = [['scan', L('Scan the original', 'Scanarea originalului')], ['sheet', L('Product page', 'Fișa lucrării')], ['photos', L('Test print', 'Printul de test')], ['artist', L('Artist approves', 'Aprobarea artistului')], ['shots', L('Photos on the site', 'Fotografii pe site')], ['ready', L('Launch', 'Lansarea')]];
   const MIN_SHOTS = 2; // photos a print needs on its page before it can go live
   const hasShots = (w) => !!(w.product && (w.product.shots || []).length >= MIN_SHOTS);
   const wip = [
@@ -647,7 +648,7 @@ window.renderPage = function () {
   const needsApproval = (w) => { const pr = previewPref[w.artist] || 'always'; return pr === 'always' || (pr === 'editions' && w.kind === 'limited'); };
   /* a test print is required for an artist's first work and for numbered editions; otherwise the curator may skip it */
   const testRequired = (w) => w.kind === 'limited' || !D.products.some((p) => p.artist === w.artist && !String(p.id).startsWith('wip-'));
-  const stepsFor = (w) => (w.kind === 'object' ? STEPS_OBJ : STEPS.filter(([k]) => (k !== 'photos' || !w.skipTest) && (k !== 'artist' || needsApproval(w))));
+  const stepsFor = (w) => (w.kind === 'object' ? STEPS_OBJ : STEPS.filter(([k]) => (k !== 'scan' || w.needsScan) && (k !== 'photos' || !w.skipTest) && (k !== 'artist' || needsApproval(w))));
   const next = (w) => {
     const ks = stepsFor(w).map(([k]) => k);
     let i = ks.indexOf(w.step) + 1;
@@ -660,6 +661,7 @@ window.renderPage = function () {
   const wipAction = (w) => {
     const a = first(w.artist);
     switch (w.step) {
+      case 'scan': return `<span class="wip-next">${L(`Next: the original (${esc(w.dims)}) travels insured from ${esc(w.city)} to the print studio; once scanned, upload the file here. The original goes back to ${first(w.artist)}.`, `Urmează: originalul (${esc(w.dims)}) ajunge asigurat din ${esc(w.city)} la tipografie; după scanare, încarci fișierul aici. Originalul se întoarce la ${first(w.artist)}.`)}</span><span class="sub-actions"><label class="btn"><input type="file" accept="image/*,.tif,.tiff" class="sr" data-w-scan="${w.id}">${L('Upload the scanned file', 'Încarcă fișierul scanat')}</label><button type="button" class="linkish" data-w-pickup="${w.id}">${L('Arrange the courier', 'Comandă curierul')}</button></span>`;
       case 'sheet': return `<span class="wip-next">${w.unsaved ? L('New, not saved yet', 'Nouă, încă nesalvată') : L('Next: fill in its product page', 'Urmează: completezi fișa lucrării')}</span><button type="button" class="btn" data-w-sheet="${w.id}">${L('Fill in the page', 'Completează fișa')}</button>`;
       case 'photos': return `<span class="wip-next">${L('Next: send it to the print studio, then upload two photos of the test print (whole and close-up)', 'Urmează: o trimiți la tipografie, apoi încarci două fotografii ale printului de test (întreg și detaliu)')}${testRequired(w) ? `<span class="muted small"> · ${w.kind === 'limited' ? L('required for numbered editions', 'obligatoriu la edițiile numerotate') : L('required for the artist’s first work', 'obligatoriu la prima lucrare a artistului')}</span>` : ''}</span><span class="sub-actions"><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-w-photos="${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label>${testRequired(w) ? '' : `<button type="button" class="linkish" data-w-skiptest="${w.id}">${L('Skip the test print', 'Sar peste printul de test')}</button>`}</span>`;
       case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
@@ -756,6 +758,7 @@ window.renderPage = function () {
     const w = wip.find((y) => y.id === b.dataset[k]);
     const a = first(w.artist);
     if (k === 'wSheet') return startSheet(w);
+    if (k === 'wPickup') window.Dor.toast(L(`Prototype: an insured pickup from ${w.city} to the print studio, and back to ${a} after the scan.`, `Prototip: ridicare asigurată din ${w.city} spre tipografie și înapoi la ${a} după scanare.`));
     if (k === 'wSkiptest') { w.skipTest = true; w.step = 'sheet'; next(w); window.Dor.toast(L('Test print skipped.', 'Printul de test a fost sărit.')); }
     if (k === 'wRemind') window.Dor.toast(L(`Reminder sent to ${a}.`, `Memento trimis lui ${a}.`));
     if (k === 'wApprove') { next(w); window.Dor.toast(L(`${a} approved the preview.${hasShots(w) ? ' Ready to launch.' : ' Next: the photos for the site.'}`, `${a} a aprobat previzualizarea.${hasShots(w) ? ' Gata de lansare.' : ' Urmează fotografiile pentru site.'}`)); }
@@ -775,6 +778,17 @@ window.renderPage = function () {
     drawWip();
   });
   $('[data-wip]').addEventListener('change', (e) => {
+    const sc = e.target.closest('[data-w-scan]');
+    if (sc && sc.files.length) {
+      const w = wip.find((y) => y.id === sc.dataset.wScan);
+      const f0 = sc.files[0];
+      const [cw, ch] = (w.dims.match(/\d+([.,]\d+)?/g) || ['50', '70']).map((n) => parseFloat(n.replace(',', '.')));
+      w.file = { name: f0.name, w: Math.round((cw / 2.54) * 600), h: Math.round((ch / 2.54) * 600), mb: Math.round(f0.size / 1e5) / 10, profile: 'Adobe RGB (1998)' }; // a scan at 600 dpi of the original
+      const r = new FileReader();
+      r.onload = () => { if (f0.type.startsWith('image/')) w.img = r.result; next(w); drawWip(); window.Dor.toast(L(`Scan uploaded (${w.file.w.toLocaleString()} × ${w.file.h.toLocaleString()} px). A copy goes to ${first(w.artist)}. Next: the product page.`, `Scanare încărcată (${w.file.w.toLocaleString('ro-RO')} × ${w.file.h.toLocaleString('ro-RO')} px). O copie ajunge la ${first(w.artist)}. Urmează fișa lucrării.`)); };
+      r.readAsDataURL(f0);
+      return;
+    }
     const inp = e.target.closest('[data-w-photos]');
     if (!inp || !inp.files.length) return;
     const w = wip.find((y) => y.id === inp.dataset.wPhotos);
