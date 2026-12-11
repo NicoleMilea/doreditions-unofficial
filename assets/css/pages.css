@@ -1029,7 +1029,7 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .wip-who { display: grid; gap: 4px; min-width: 0; }
 .wip-who > * { margin: 0; }
 .wip-who h3 { font-family: var(--serif); font-size: 20px; line-height: 1.15; }
-.wip-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wip-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
 .wip-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12px; line-height: 1.25; color: var(--ink-2); padding: 0 2px; }
 .wip-steps li::before { content: ""; position: absolute; top: 12px; left: -50%; width: 100%; height: 2px; background: var(--stone); z-index: 0; }
 .wip-steps li:first-child::before { content: none; }
