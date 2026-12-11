@@ -26,18 +26,25 @@
     </div>
   </div>
 
-  <section class="dor-filter" data-dors aria-label="Shop by dor"></section>
+  <div class="chips" data-chips></div>
+  <div class="dor-line" data-dors></div>
 
-  <div class="filters" role="group" aria-label="Filters">
-    <div class="chips" data-chips></div>
-    <div class="filter-selects">
-      <label class="select-wrap"><span data-en="Artist" data-ro="Artist">Artist</span><select data-artist></select></label>
-      <label class="select-wrap" data-size-wrap><span data-en="Size" data-ro="Dimensiune">Size</span><select data-size></select></label>
-      <label class="select-wrap"><span data-en="Style" data-ro="Stil">Style</span><select data-style></select></label>
-      <label class="select-wrap"><span data-en="Sort" data-ro="Ordine">Sort</span><select data-sort></select></label>
+  <div class="toolbar" role="group" aria-label="Filters">
+    <div class="tb-left">
+      <button class="tb-btn" type="button" data-open-filters aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg><span data-en="Filters" data-ro="Filtre">Filters</span><span class="tb-n" data-fcount hidden></span></button>
+      <div class="tb-tags" data-tags></div>
+    </div>
+    <div class="tb-right">
+      <span class="muted small" data-count aria-live="polite"></span>
+      <label class="sort-inline"><span class="sr-only" data-en="Sort" data-ro="Ordine">Sort</span><select data-sort></select></label>
     </div>
   </div>
-  <p class="muted small result-count" data-count aria-live="polite"></p>
+
+  <dialog class="fsheet" data-filters aria-labelledby="fsheet-h">
+    <div class="fs-head"><h2 id="fsheet-h" data-en="Filters" data-ro="Filtre">Filters</h2><button class="icon-btn" type="button" data-close-filters aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fs-body" data-fs-body></div>
+    <div class="fs-foot"><button class="linkish" type="button" data-fs-clear data-en="Clear all" data-ro="Șterge tot">Clear all</button><button class="btn" type="button" data-fs-show></button></div>
+  </dialog>
 
   <div class="grid shop-grid" data-grid></div>
   <div class="empty" data-empty hidden>

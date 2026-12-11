@@ -1,4 +1,4 @@
-/* Shop: category chips, artist and style filters, sort. Filtering is client-side over sample data. */
+/* Shop: a quiet dor line (Prints), a Filters button that opens a sheet (artist, size, style), active filters as small removable tags, and a sort dropdown. Filtering is client-side over sample data. */
 window.renderPage = function () {
   const { t, ui, qs, $, $$, card, hydrateArt, reveal, fromPrice, LANG, sizeOf, sizeGroup } = window.Dor;
   const D = window.DOR;
@@ -21,31 +21,61 @@ window.renderPage = function () {
   const dorOn = qs('cat') === 'print'; // shop by dor: only on the Prints page for now
   const state = { size: SIZES.includes(qs('size')) ? qs('size') : 'all', dor: dorOn && dorIds.includes(qs('dor')) ? qs('dor') : null, cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
 
-  $('[data-artist]').innerHTML = `<option value="all">${ui('all')}</option>` + D.artists.map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
-  $('[data-artist]').value = state.artist;
-  $('[data-style]').innerHTML = `<option value="all">${ui('all')}</option>` + Object.entries(D.styles).map(([k, v]) => `<option value="${k}">${t(v)}</option>`).join('');
-  $('[data-size]').innerHTML = `<option value="all">${ui('all')}</option>` + SIZES.map((k) => { const z = sizeOf(k); return `<option value="${k}">${z.label}${z.xl ? ' · XL' : ''}</option>`; }).join('');
-  $('[data-size]').value = state.size;
+  const ro = LANG === 'ro';
+  const L = (en, r) => (ro ? r : en);
   $('[data-sort]').innerHTML = [
-    ['featured', LANG === 'ro' ? 'Recomandate' : 'Featured'],
-    ['low', LANG === 'ro' ? 'Preț crescător' : 'Price, low to high'],
-    ['high', LANG === 'ro' ? 'Preț descrescător' : 'Price, high to low']
+    ['featured', L('Featured', 'Recomandate')],
+    ['low', L('Price, low to high', 'Preț crescător')],
+    ['high', L('Price, high to low', 'Preț descrescător')]
   ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
 
-  const dorLabel = (d) => (LANG === 'ro' ? 'Dor ' + d.ro : d.en);
+  /* Dor: one quiet line of words, not a block. The definition opens from the small "?" */
   const dorEl = $('[data-dors]');
+  const dorWord = (d) => (ro ? d.ro.replace(/^de /, '') : d.en.toLowerCase());
+  let glossOpen = false;
   const drawDors = () => {
     dorEl.hidden = !dorOn;
     if (!dorOn) return;
-    dorEl.innerHTML = `<p class="dor-gloss"><b class="serif">dor</b> <span class="muted">(n.)</span> ${LANG === 'ro' ? 'cuvântul românesc pentru a-ți fi dor de ceva ce iubești. Fiecare are unul.' : 'the Romanian word for missing something you love. Everyone has one.'}</p>
-      <p class="dor-q serif">${LANG === 'ro' ? 'De ce ți-e dor?' : 'What do you long for?'}</p>
-      <div class="dor-chips">${D.dors.map((d) => `<button type="button" class="dor-chip" aria-pressed="${state.dor === d.id}" data-dor="${d.id}">${dorLabel(d)}</button>`).join('')}</div>`;
+    dorEl.innerHTML = `<div class="dl-row"><span class="dl-label serif">${L('Longing for', 'Dor de')}</span><button type="button" class="dl-q" data-gloss aria-expanded="${glossOpen}" aria-label="${L('What is dor?', 'Ce e dorul?')}">?</button>
+      <div class="dl-words">${D.dors.map((d) => `<button type="button" class="dl-word" aria-pressed="${state.dor === d.id}" data-dor="${d.id}">${dorWord(d)}</button>`).join('')}</div></div>
+      <p class="dl-gloss" ${glossOpen ? '' : 'hidden'}><i class="serif">dor</i> (n.) ${L('the Romanian word for missing something you love. Everyone has one.', 'cuvântul românesc pentru a-ți fi dor de ceva ce iubești. Fiecare are unul.')}</p>`;
   };
   dorEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-gloss]')) { glossOpen = !glossOpen; drawDors(); return; }
     const b = e.target.closest('[data-dor]');
     if (!b) return;
     state.dor = state.dor === b.dataset.dor ? null : b.dataset.dor; drawDors(); draw(true);
   });
+
+  /* Filters sheet: artist, size, style as plain option lists; opens from the "Filters" button */
+  const sheet = $('[data-filters]');
+  const groups = () => [
+    { key: 'artist', label: L('Artist', 'Artist'), opts: [['all', L('All artists', 'Toți artiștii')], ...D.artists.map((a) => [a.id, a.name])] },
+    ...(state.cat === 'object' ? [] : [{ key: 'size', label: L('Size', 'Dimensiune'), pills: true, opts: [['all', L('All', 'Toate')], ...SIZES.map((k) => [k, sizeOf(k).label.replace(/^A4 · .*/, 'A4')])] }]),
+    { key: 'style', label: L('Style', 'Stil'), opts: [['all', L('All styles', 'Toate stilurile')], ...Object.entries(D.styles).filter(([k]) => D.products.some((p) => p.style === k && (state.cat === 'all' || p.type === state.cat))).map(([k, v]) => [k, t(v)])] }
+  ];
+  const drawSheet = () => {
+    $('[data-fs-body]').innerHTML = groups().map((g) => `<fieldset class="fs-group"><legend>${g.label}</legend><div class="${g.pills ? 'fs-pills' : 'fs-list'}">${g.opts.map(([v, l]) => `<button type="button" class="fs-opt" aria-pressed="${state[g.key] === v}" data-k="${g.key}" data-v="${v}">${l}</button>`).join('')}</div></fieldset>`).join('');
+  };
+  const nActive = () => ['artist', 'size', 'style'].filter((k) => state[k] !== 'all').length;
+  const tagLabel = (k) => k === 'artist' ? D.artists.find((a) => a.id === state.artist).name : k === 'size' ? sizeOf(state.size).label.replace(/^A4 · .*/, 'A4') : t(D.styles[state.style]);
+  const drawTags = () => {
+    const n = nActive();
+    $('[data-fcount]').hidden = !n; $('[data-fcount]').textContent = n;
+    $('[data-tags]').innerHTML = ['artist', 'size', 'style'].filter((k) => state[k] !== 'all').map((k) => `<button type="button" class="tb-tag" data-untag="${k}" aria-label="${L('Remove', 'Scoate')} ${tagLabel(k)}">${tagLabel(k)}<span aria-hidden="true">×</span></button>`).join('');
+  };
+  $('[data-open-filters]').addEventListener('click', () => { drawSheet(); sheet.showModal(); });
+  $('[data-close-filters]').addEventListener('click', () => sheet.close());
+  $('[data-fs-show]').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+  $('[data-fs-body]').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    state[b.dataset.k] = b.dataset.v; drawSheet(); draw(false);
+  });
+  $('[data-fs-clear]').addEventListener('click', () => { Object.assign(state, { artist: 'all', size: 'all', style: 'all' }); drawSheet(); draw(false); });
+  $('[data-tags]').addEventListener('click', (e) => { const b = e.target.closest('[data-untag]'); if (b) { state[b.dataset.untag] = 'all'; draw(true); } });
+
   const chipsEl = $('[data-chips]');
   // Prints, Limited editions and Objects are separate pages (from the menu): each shows only its own kind, with no category chips. The chips stay only on the full shop.
   const fixedCat = state.cat !== 'all';
@@ -71,7 +101,10 @@ window.renderPage = function () {
     if (state.sort === 'high') list = [...list].sort((a, b) => fromPrice(b) - fromPrice(a));
 
     const n = list.length;
-    $('[data-count]').textContent = LANG === 'ro' ? `${n} ${n === 1 ? 'lucrare' : 'lucrări'}` : `${n} ${n === 1 ? 'work' : 'works'}`;
+    const nTxt = LANG === 'ro' ? `${n} ${n === 1 ? 'lucrare' : 'lucrări'}` : `${n} ${n === 1 ? 'work' : 'works'}`;
+    $('[data-count]').textContent = nTxt;
+    $('[data-fs-show]').textContent = L(`Show ${nTxt}`, `Arată ${nTxt}`);
+    drawTags();
     $('[data-empty]').hidden = n > 0;
 
     const paint = () => {
@@ -87,7 +120,6 @@ window.renderPage = function () {
     if (state.cat === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', state.cat);
     if (state.dor) u.searchParams.set('dor', state.dor); else u.searchParams.delete('dor');
     if (state.size !== 'all') u.searchParams.set('size', state.size); else u.searchParams.delete('size');
-    $('[data-size-wrap]').hidden = state.cat === 'object';
     history.replaceState(null, '', u.pathname.split('/').pop() + u.search);
   }
 
@@ -96,13 +128,10 @@ window.renderPage = function () {
     if (!b || b.dataset.cat === state.cat) return;
     state.cat = b.dataset.cat; drawChips(); draw(true);
   });
-  $('[data-artist]').addEventListener('change', (e) => { state.artist = e.target.value; draw(true); });
-  $('[data-style]').addEventListener('change', (e) => { state.style = e.target.value; draw(true); });
-  $('[data-size]').addEventListener('change', (e) => { state.size = e.target.value; draw(true); });
   $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; draw(true); });
   $('[data-reset]').addEventListener('click', () => {
     Object.assign(state, { size: 'all', dor: null, cat: fixedCat ? state.cat : 'all', artist: 'all', style: 'all', sort: 'featured' });
-    $('[data-artist]').value = 'all'; $('[data-style]').value = 'all'; $('[data-size]').value = 'all'; $('[data-sort]').value = 'featured';
+    $('[data-sort]').value = 'featured';
     drawDors(); drawChips(); draw(true);
   });
 
