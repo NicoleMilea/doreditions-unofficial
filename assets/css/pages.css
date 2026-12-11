@@ -580,6 +580,10 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .file-chk.ok { color: var(--fir); }
 .file-chk.mid { color: #8A6A1F; }
 .file-chk.bad { color: var(--pom); }
+.sub-story, .sub-note { overflow-wrap: anywhere; }
+.process-field { display: grid; gap: 6px; justify-items: start; }
+.process-field .field-label { font-weight: 600; font-size: 15px; }
+.process-field .small-btn { padding: 8px 14px; font-size: 14px; }
 .file-chk.na { color: var(--ink-2); font-weight: 400; }
 .cur-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .cur-preview { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 16px; background: var(--stone-2); padding: 22px; }

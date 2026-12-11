@@ -213,13 +213,20 @@ window.renderPage = function () {
               <span class="story-foot"><span class="err" hidden>${L('Write at least a few lines: it is what makes the work yours on the site.', 'Scrie măcar câteva rânduri: povestea face lucrarea a ta pe site.')}</span><span class="muted small" id="w-story-count" aria-live="polite">0 / 1500</span></span>
             </div>
           </div>
+          <div class="field process-field">
+            <span class="field-label">${L('How you made it', 'Cum ai făcut-o')} <span class="muted">${L('(optional, recommended for digital work)', '(opțional, recomandat la lucrările digitale)')}</span></span>
+            <span class="muted small" id="w-proc-hint">${L('A Procreate time-lapse, the file with its layers (.procreate, .psd) or photos of your sketches. It shows the curator how the work was made; with your OK, a time-lapse can also go on the work’s page.', 'Un time-lapse din Procreate, fișierul cu straturi (.procreate, .psd) sau fotografii cu schițele. Îi arată curatorului cum ai lucrat; dacă ești de acord, un time-lapse poate apărea și pe pagina lucrării.')}</span>
+            <label class="btn ghost small-btn"><input type="file" class="sr" multiple accept="video/*,image/*,.procreate,.psd,.tif,.tiff,.pdf" data-proc aria-describedby="w-proc-hint">${L('Add files', 'Adaugă fișiere')}</label>
+            <span class="muted small" data-proc-list></span>
+          </div>
           <fieldset class="checks"><legend>${L('You see it as', 'O vezi ca')}</legend>
             <label class="switch"><input type="checkbox" name="as" value="print" checked><span class="track" aria-hidden="true"></span><span>${L('A print', 'Print')}</span></label>
             <label class="switch"><input type="checkbox" name="as" value="ed"><span class="track" aria-hidden="true"></span><span>${L('A numbered edition', 'Ediție numerotată')}</span></label>
           </fieldset>
           <label class="agree"><input type="checkbox" id="w-own"><span>${L('The work is mine, and its prints are not sold anywhere else.', 'Lucrarea e a mea, iar printurile ei nu se vând în altă parte.')}</span></label>
+          <label class="agree"><input type="checkbox" id="w-ai"><span>${L('I made it myself, without AI image generators (Midjourney, DALL·E, Firefly and the like).', 'Am făcut-o eu, fără generatoare de imagini AI (Midjourney, DALL·E, Firefly și altele asemenea).')}</span></label>
           <label class="agree"><input type="checkbox" id="w-contract"><span>${L('If it is accepted, I add it to my contract with Dor, on the same terms.', 'Dacă e acceptată, o adaug la contractul meu cu Dor, în aceleași condiții.')}</span></label>
-          <span class="err" data-err-own hidden>${L('Please confirm both.', 'Confirmă, te rog, amândouă.')}</span>
+          <span class="err" data-err-own hidden>${L('Please confirm all three.', 'Confirmă, te rog, toate trei.')}</span>
           <button class="btn" type="submit">${L('Send to the curator', 'Trimite curatorului')}</button>
         </form>
         <div class="sub-side">
@@ -367,6 +374,11 @@ window.renderPage = function () {
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
   drop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) { fileIn.files = e.dataTransfer.files; fileIn.dispatchEvent(new Event('change')); } });
 
+  let procFiles = [];
+  $('[data-proc]').addEventListener('change', (e) => {
+    procFiles = [...e.target.files].map((f) => f.name);
+    $('[data-proc-list]').textContent = procFiles.join(' · ');
+  });
   $('[data-subform]').addEventListener('submit', (e) => {
     e.preventDefault();
     const title = $('#w-title');
@@ -379,12 +391,12 @@ window.renderPage = function () {
     const story = $('#w-story');
     const storyOk = story.value.trim().length >= 40;
     $('.story-foot .err').hidden = storyOk; if (!storyOk) ok = false;
-    const both = $('#w-own').checked && $('#w-contract').checked;
+    const both = $('#w-own').checked && $('#w-ai').checked && $('#w-contract').checked;
     $('[data-err-own]').hidden = both; if (!both) ok = false;
-    if (!ok) { (!dimsOk ? dims : !fileName ? fileIn : !title.value.trim() ? title : !storyOk ? story : !$('#w-own').checked ? $('#w-own') : $('#w-contract')).focus(); return; }
+    if (!ok) { (!dimsOk ? dims : !fileName ? fileIn : !title.value.trim() ? title : !storyOk ? story : !$('#w-own').checked ? $('#w-own') : !$('#w-ai').checked ? $('#w-ai') : $('#w-contract')).focus(); return; }
     const d = today;
-    subs.unshift({ id: 'n' + subs.length, src: isOrig() ? 'original' : 'digital', dims: dims.value.trim(), story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
-    e.target.reset(); fileImg = null; fileName = ''; $('#w-story-count').textContent = '0 / 1500';
+    subs.unshift({ id: 'n' + subs.length, src: isOrig() ? 'original' : 'digital', dims: dims.value.trim(), process: procFiles, story: story.value.trim(), title: title.value.trim(), img: fileImg, tech: $('#w-tech').value, sent: day(d.getDate(), d.getMonth(), d.getFullYear()), status: 'sent', note: L('The curator usually answers within [10 working days].', 'Curatorul răspunde de obicei în [10 zile lucrătoare].') });
+    e.target.reset(); fileImg = null; fileName = ''; procFiles = []; $('[data-proc-list]').textContent = ''; $('#w-story-count').textContent = '0 / 1500';
     $('[data-thumb]').style.backgroundImage = ''; srcTexts();
     drawSubs();
     window.Dor.toast(L('Sent. You will find the answer here.', 'Trimisă. Răspunsul îl găsești aici.'));
