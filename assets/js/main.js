@@ -113,14 +113,15 @@
     });
   }
 
+  // No boxed badges on the art: editions and objects get one quiet word in the card's text instead; "New" is said by where a card sits (the New rail), not by a label.
   function badgeFor(p) {
-    if (p.type === 'limited') return `<span class="badge ed">${p.left} / ${p.edition}</span>`;
+    if (p.type === 'limited') return `<span class="card-note ed">${p.left} / ${p.edition}</span>`;
     if (p.type === 'object') {
-      if (p.left === 0) return `<span class="badge out">${ui('soldOut')}</span>`;
-      if (p.made === 1) return `<span class="badge">${ui('oneOfAKind')}</span>`;
-      return `<span class="badge">${ui('left').replace('{n}', p.left)}</span>`;
+      if (p.left === 0) return `<span class="card-note out">${ui('soldOut')}</span>`;
+      if (p.made === 1) return `<span class="card-note">${ui('oneOfAKind')}</span>`;
+      return `<span class="card-note">${ui('left').replace('{n}', p.left)}</span>`;
     }
-    return p.isNew ? `<span class="badge">${ui('new')}</span>` : '';
+    return '';
   }
 
   const isFav = (id) => S.fav.includes(id);
@@ -163,10 +164,10 @@
     const pre = p.type === 'print' && !exact ? ui('from') + ' ' : '';
     const price = exact ? sizeOf(exact).price : fromPrice(p);
     return `<a class="card reveal" href="${href('product.html?id=' + p.id + (exact ? '&size=' + exact : ''))}">
-      <div class="frame">${badgeFor(p)}${favBtn(p)}${art(p)}</div>
+      <div class="frame">${favBtn(p)}${art(p)}</div>
       <div class="card-meta">
         <span class="card-title">${esc(t(p.title))}</span>
-        <div class="card-row"><span class="muted small">${esc(by)}</span><span class="price small">${pre}${money(price)}</span></div>
+        <div class="card-row"><span class="muted small">${esc(by)}${badgeFor(p) ? ' · ' + badgeFor(p) : ''}</span><span class="price small">${pre}${money(price)}</span></div>
       </div>
     </a>`;
   }
