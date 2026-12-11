@@ -1,6 +1,6 @@
 /* Shop: category chips, artist and style filters, sort. Filtering is client-side over sample data. */
 window.renderPage = function () {
-  const { t, ui, qs, $, $$, card, hydrateArt, reveal, fromPrice, LANG } = window.Dor;
+  const { t, ui, qs, $, $$, card, hydrateArt, reveal, fromPrice, LANG, sizeOf, sizeGroup } = window.Dor;
   const D = window.DOR;
 
   const cats = [
@@ -17,11 +17,14 @@ window.renderPage = function () {
   };
 
   const dorIds = D.dors.map((d) => d.id);
-  const state = { dor: dorIds.includes(qs('dor')) ? qs('dor') : null, cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
+  const SIZES = ['a4', '30x40', '50x70', '70x100', '50x50', '70x70', '100x100'];
+  const state = { size: SIZES.includes(qs('size')) ? qs('size') : 'all', dor: dorIds.includes(qs('dor')) ? qs('dor') : null, cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
 
   $('[data-artist]').innerHTML = `<option value="all">${ui('all')}</option>` + D.artists.map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
   $('[data-artist]').value = state.artist;
   $('[data-style]').innerHTML = `<option value="all">${ui('all')}</option>` + Object.entries(D.styles).map(([k, v]) => `<option value="${k}">${t(v)}</option>`).join('');
+  $('[data-size]').innerHTML = `<option value="all">${ui('all')}</option>` + SIZES.map((k) => { const z = sizeOf(k); return `<option value="${k}">${z.label}${z.xl ? ' · XL' : ''}</option>`; }).join('');
+  $('[data-size]').value = state.size;
   $('[data-sort]').innerHTML = [
     ['featured', LANG === 'ro' ? 'Recomandate' : 'Featured'],
     ['low', LANG === 'ro' ? 'Preț crescător' : 'Price, low to high'],
@@ -57,6 +60,7 @@ window.renderPage = function () {
 
     let list = D.products.filter((p) =>
       (!state.dor || (p.dor || []).includes(state.dor)) &&
+      (state.size === 'all' || (p.type !== 'object' && (p.sizes || [p.sizeKey]).some((k) => sizeGroup(k) === state.size))) &&
       (state.cat === 'all' || p.type === state.cat) &&
       (state.artist === 'all' || p.artist === state.artist) &&
       (state.style === 'all' || p.style === state.style));
@@ -68,7 +72,7 @@ window.renderPage = function () {
     $('[data-empty]').hidden = n > 0;
 
     const paint = () => {
-      grid.innerHTML = list.map(card).join('');
+      grid.innerHTML = list.map((p) => card(p, state.size === 'all' ? null : state.size)).join('');
       hydrateArt(grid);
       if (animate) $$('.reveal', grid).forEach((el, i) => { el.style.transitionDelay = Math.min(i, 8) * 50 + 'ms'; requestAnimationFrame(() => el.classList.add('in')); });
       else reveal(grid);
@@ -79,6 +83,8 @@ window.renderPage = function () {
     const u = new URL(location.href);
     if (state.cat === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', state.cat);
     if (state.dor) u.searchParams.set('dor', state.dor); else u.searchParams.delete('dor');
+    if (state.size !== 'all') u.searchParams.set('size', state.size); else u.searchParams.delete('size');
+    $('[data-size-wrap]').hidden = state.cat === 'object';
     history.replaceState(null, '', u.pathname.split('/').pop() + u.search);
   }
 
@@ -89,10 +95,11 @@ window.renderPage = function () {
   });
   $('[data-artist]').addEventListener('change', (e) => { state.artist = e.target.value; draw(true); });
   $('[data-style]').addEventListener('change', (e) => { state.style = e.target.value; draw(true); });
+  $('[data-size]').addEventListener('change', (e) => { state.size = e.target.value; draw(true); });
   $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; draw(true); });
   $('[data-reset]').addEventListener('click', () => {
-    Object.assign(state, { dor: null, cat: fixedCat ? state.cat : 'all', artist: 'all', style: 'all', sort: 'featured' });
-    $('[data-artist]').value = 'all'; $('[data-style]').value = 'all'; $('[data-sort]').value = 'featured';
+    Object.assign(state, { size: 'all', dor: null, cat: fixedCat ? state.cat : 'all', artist: 'all', style: 'all', sort: 'featured' });
+    $('[data-artist]').value = 'all'; $('[data-style]').value = 'all'; $('[data-size]').value = 'all'; $('[data-sort]').value = 'featured';
     drawDors(); drawChips(); draw(true);
   });
 

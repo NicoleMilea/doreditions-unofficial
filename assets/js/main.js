@@ -153,15 +153,20 @@
     $$('.lang').forEach((n) => { n.outerHTML = langSwitch(); });
   }
 
-  function card(p) {
+  // Size groups for the shop's size filter: a landscape size counts as its portrait twin (same frame, turned).
+  const SIZE_GROUP = { a4l: 'a4', '40x30': '30x40', '70x50': '50x70', '100x70': '70x100' };
+  const sizeGroup = (k) => SIZE_GROUP[k] || k;
+  function card(p, sizeKey) {
     const a = artistById(p.artist);
     const by = p.type === 'object' ? t(p.maker) : a.name;
-    const pre = p.type === 'print' ? ui('from') + ' ' : '';
-    return `<a class="card reveal" href="${href('product.html?id=' + p.id)}">
+    const exact = sizeKey && p.type === 'print' ? (p.sizes || []).find((k) => sizeGroup(k) === sizeKey) : null;
+    const pre = p.type === 'print' && !exact ? ui('from') + ' ' : '';
+    const price = exact ? sizeOf(exact).price : fromPrice(p);
+    return `<a class="card reveal" href="${href('product.html?id=' + p.id + (exact ? '&size=' + exact : ''))}">
       <div class="frame">${badgeFor(p)}${favBtn(p)}${art(p)}</div>
       <div class="card-meta">
         <span class="card-title">${esc(t(p.title))}</span>
-        <div class="card-row"><span class="muted small">${esc(by)}</span><span class="price small">${pre}${money(fromPrice(p))}</span></div>
+        <div class="card-row"><span class="muted small">${esc(by)}</span><span class="price small">${pre}${money(price)}</span></div>
       </div>
     </a>`;
   }
@@ -494,7 +499,7 @@
     return !notFlat && a <= 29.7 && b <= 42 ? 'scan' : 'photo';
   };
 
-  window.Dor = { digitizeWay, initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  window.Dor = { sizeGroup, digitizeWay, initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();

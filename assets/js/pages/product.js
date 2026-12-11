@@ -15,7 +15,7 @@ window.renderPage = function () {
   const soldOut = p.type === 'object' && p.left === 0;
   const canFrame = p.type !== 'object';
   const state = {
-    size: p.type === 'print' ? (p.sizes.includes(p.defSize) ? p.defSize : p.sizes[0]) : p.sizeKey || null,
+    size: p.type === 'print' ? (p.sizes.includes(qs('size')) ? qs('size') : p.sizes.includes(p.defSize) ? p.defSize : p.sizes[0]) : p.sizeKey || null,
     framed: false,
     frame: p.frameRec || 'oak'
   };

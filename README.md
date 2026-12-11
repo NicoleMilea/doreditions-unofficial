@@ -18,7 +18,7 @@ python3 -m http.server 8000
 | Page | File | Notes |
 | --- | --- | --- |
 | Home | `index.html` | Static hero in three columns (GIF, message, room scene; stacked on phones), "dor" definition, scroll-driven panel with limited editions and objects (text sits on the image), new arrivals, limited editions, objects, artist of the month, newsletter |
-| Shop | `shop.html` | "What do you long for?" band: shop by dor (`?dor=home`, `someone`, `childhood`, `summer`, `quiet`, `far`), category chips only on the full shop (the menu's Prints, Limited editions and Objects pages, `?cat=print`, `limited`, `object`, show only their own kind, without chips), artist and style filters, sort |
+| Shop | `shop.html` | "What do you long for?" band: shop by dor (`?dor=home`, `someone`, `childhood`, `summer`, `quiet`, `far`), category chips only on the full shop (the menu's Prints, Limited editions and Objects pages, `?cat=print`, `limited`, `object`, show only their own kind, without chips), artist, size (`?size=30x40`; cards then show that size's price and open on it) and style filters, sort |
 | Product | `product.html?id=…` | One template for the three kinds: print (only the sizes allowed for that print, XL marked; print only or DOR frame in six finishes, with the artist's recommended frame), limited edition (edition counter), object (stock, sold-out notify form) |
 | Artists | `artist.html`, `artist.html?id=…` | List of artists; each profile is editorial: a wide photo of the artist at home, intro, a quote, an "at home with" photo essay with a short Q&A, their works and more artists. Photos are illustrated placeholders for real photography |
 | About | `about.html` | Placeholder text, shipping, returns, contact |
