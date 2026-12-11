@@ -10,7 +10,7 @@ window.renderPage = function () {
   const you = [
     L('Make the work.', 'Creezi lucrările.'),
     L('Send high-resolution files (we help with scanning).', 'Trimiți fișiere la rezoluție mare (te ajutăm cu scanarea).'),
-    L('Approve the preview of each work: the sizes, the crops and a photo of the test print.', 'Aprobi previzualizarea fiecărei lucrări: dimensiunile, încadrarea și o fotografie a printului de test.'),
+    L('If you want, approve the preview of each work before it goes live: the sizes, the crops and photos of the test print. You choose in your Studio.', 'Dacă vrei, aprobi previzualizarea fiecărei lucrări înainte de lansare: dimensiunile, încadrarea și fotografii ale printului de test. Alegi din Studio.'),
     L('To start, send us a few photos of you and your studio, following a short guide.', 'La început, ne trimiți câteva fotografii cu tine și atelierul tău, după un ghid scurt.')
   ];
   const dor = [
@@ -43,7 +43,7 @@ window.renderPage = function () {
   const steps = [
     [L('Apply', 'Aplici'), L('Send us 5 to 10 works and a few words about you.', 'Ne trimiți 5–10 lucrări și câteva cuvinte despre tine.')],
     [L('We talk', 'Vorbim'), L('A video call to get to know each other and choose the first works. Afterwards you get the offer sheet.', 'Un apel video ca să ne cunoaștem și să alegem primele lucrări. După el primești fișa ofertei.')],
-    [L('Preview', 'Previzualizarea'), L('We make a test print at our print studio and show you a photo of it in your Studio, with the sizes and crops. Nothing goes live until you approve it. For numbered editions we also send you a physical proof.', 'Facem un print de test la tipografia noastră și îți arătăm o fotografie a lui în Studio, cu dimensiunile și încadrarea. Nimic nu apare pe site până nu aprobi. Pentru edițiile numerotate îți trimitem și o probă fizică.')],
+    [L('Preview', 'Previzualizarea'), L('We check every new work with a test print at our print studio. You choose in your Studio whether you want to see and approve the preview before launch: every time, only for numbered editions, or never. For numbered editions we also send you a physical proof.', 'Verificăm lucrările noi cu un print de test la tipografia noastră. Alegi din Studio dacă vrei să vezi și să aprobi previzualizarea înainte de lansare: de fiecare dată, doar la edițiile numerotate sau deloc. Pentru edițiile numerotate îți trimitem și o probă fizică.')],
     [L('Launch', 'Lansare'), L('We photograph your prints on real walls and write your story with you; the work goes live on the site and on social media.', 'Fotografiem printurile tale pe pereți reali și scriem povestea ta împreună; lucrarea apare pe site și pe rețele.')],
     [L('Studio', 'Studio'), L('You follow sales and payments in your own DOR Artist Studio.', 'Urmărești vânzările și plățile în propriul DOR Artist Studio.')]
   ];

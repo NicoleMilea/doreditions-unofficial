@@ -1072,3 +1072,10 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .view-shot img { width: 100%; height: 100%; object-fit: cover; }
 .shots-line { color: var(--ink-2); }
 .shots-line .linkish { font-size: inherit; }
+.pref { display: grid; gap: 8px; margin: 0; padding: 16px; border: 1px solid var(--stone); }
+.pref legend { padding: 0 6px; margin-left: -6px; font-size: 15px; }
+.pref-opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid transparent; cursor: pointer; }
+.pref-opt:has(input:checked) { border-color: var(--fir); background: #F2F6F1; }
+.pref-opt input { margin-top: 3px; accent-color: var(--fir); }
+.pref-opt > span { display: grid; gap: 2px; }
+.pref > p { margin: 4px 0 0; }

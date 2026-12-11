@@ -641,15 +641,28 @@ window.renderPage = function () {
   ];
   let wipFor = null;
   const first = (id) => (artistById(id) ? artistById(id).name.split(' ')[0] : '');
-  const stepsFor = (w) => (w.kind === 'object' ? STEPS_OBJ : STEPS);
+  /* what each artist chose in their Studio: see the preview every time, only for numbered editions, or never */
+  const previewPref = { mihai: 'always', ana: 'never', radu: 'editions', ioana: 'always' };
+  const prefLabel = { always: L('wants every preview', 'vrea fiecare previzualizare'), editions: L('wants previews for editions only', 'vrea previzualizare doar la ediții'), never: L('does not need previews', 'nu cere previzualizare') };
+  const needsApproval = (w) => { const pr = previewPref[w.artist] || 'always'; return pr === 'always' || (pr === 'editions' && w.kind === 'limited'); };
+  /* a test print is required for an artist's first work and for numbered editions; otherwise the curator may skip it */
+  const testRequired = (w) => w.kind === 'limited' || !D.products.some((p) => p.artist === w.artist && !String(p.id).startsWith('wip-'));
+  const stepsFor = (w) => (w.kind === 'object' ? STEPS_OBJ : STEPS.filter(([k]) => (k !== 'photos' || !w.skipTest) && (k !== 'artist' || needsApproval(w))));
+  const next = (w) => {
+    const ks = stepsFor(w).map(([k]) => k);
+    let i = ks.indexOf(w.step) + 1;
+    if (ks[i] === 'shots' && hasShots(w)) i += 1;
+    w.step = ks[i] || 'ready';
+    if (w.step === 'artist') { w.sent = '10 dec'; w.change = null; }
+  };
   const whoOf = (w) => (w.kind === 'object' ? (w.maker || L('Object', 'Obiect')) : artistById(w.artist) ? artistById(w.artist).name : '');
   const blankArt = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 124"><rect width="104" height="124" fill="#EFEBE4"/><path d="M24 104V62a28 28 0 0 1 56 0v42" fill="none" stroke="#B9AFA2" stroke-width="3"/></svg>');
   const wipAction = (w) => {
     const a = first(w.artist);
     switch (w.step) {
       case 'sheet': return `<span class="wip-next">${w.unsaved ? L('New, not saved yet', 'Nouă, încă nesalvată') : L('Next: fill in its product page', 'Urmează: completezi fișa lucrării')}</span><button type="button" class="btn" data-w-sheet="${w.id}">${L('Fill in the page', 'Completează fișa')}</button>`;
-      case 'photos': return `<span class="wip-next">${L('Next: send it to the print studio, then upload two photos of the test print (whole and close-up)', 'Urmează: o trimiți la tipografie, apoi încarci două fotografii ale printului de test (întreg și detaliu)')}</span><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-w-photos="${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label>`;
-      case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview and add it to the contract · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea și s-o adauge la contract · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
+      case 'photos': return `<span class="wip-next">${L('Next: send it to the print studio, then upload two photos of the test print (whole and close-up)', 'Urmează: o trimiți la tipografie, apoi încarci două fotografii ale printului de test (întreg și detaliu)')}${testRequired(w) ? `<span class="muted small"> · ${w.kind === 'limited' ? L('required for numbered editions', 'obligatoriu la edițiile numerotate') : L('required for the artist’s first work', 'obligatoriu la prima lucrare a artistului')}</span>` : ''}</span><span class="sub-actions"><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-w-photos="${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label>${testRequired(w) ? '' : `<button type="button" class="linkish" data-w-skiptest="${w.id}">${L('Skip the test print', 'Sar peste printul de test')}</button>`}</span>`;
+      case 'artist': return `<span class="wip-next">${w.change ? `<span class="status act">${L(`${a} asked for a change`, `${a} a cerut o modificare`)}</span> „${esc(w.change)}”` : L(`Waiting for ${a} to approve the preview · sent ${w.sent}`, `Așteaptă ca ${a} să aprobe previzualizarea · trimisă ${w.sent}`)}</span><span class="sub-actions"><button type="button" class="linkish" data-w-remind="${w.id}">${L('Send a reminder', 'Trimite un memento')}</button><button type="button" class="linkish proto" data-w-approve="${w.id}">${L('Prototype: artist approves', 'Prototip: artistul aprobă')}</button></span>`;
       case 'shots': return `<span class="wip-next">${L(`Next: upload at least ${MIN_SHOTS} photos for the work’s page (on a wall, a close-up). It cannot go live without them.`, `Urmează: încarci cel puțin ${MIN_SHOTS} fotografii pentru pagina lucrării (pe perete, un detaliu). Fără ele nu poate apărea pe site.`)}</span><span class="sub-actions"><label class="btn"><input type="file" accept="image/*" multiple class="sr" data-add-shots="w:${w.id}">${L('Upload the photos', 'Încarcă fotografiile')}</label><span class="muted small">${((w.product && w.product.shots) || []).length} / ${MIN_SHOTS}</span></span>`;
       case 'ready': return w.picking
         ? `<span class="wip-next">${L('Launch on', 'Lansează pe')}</span><span class="sub-actions"><input type="date" id="wd-${w.id}" value="2026-12-15" min="2026-12-11" aria-label="${L('Launch date', 'Data lansării')}"><button type="button" class="btn" data-w-sched-ok="${w.id}">${L('Schedule', 'Programează')}</button><button type="button" class="linkish" data-w-sched-no="${w.id}">${L('Cancel', 'Renunță')}</button></span>`
@@ -666,7 +679,7 @@ window.renderPage = function () {
       const at = w.step === 'live' || w.step === 'scheduled' ? ST.length : ST.findIndex(([k]) => k === w.step);
       return `<li class="wip-row ${w.fresh ? 'fresh' : ''} ${w.step === 'live' ? 'is-live' : ''}" data-wrow="${w.id}">
         <span class="ib-thumb"><img src="${w.img || blankArt}" alt=""></span>
-        <div class="wip-who"><h3>${t(w.title) ? esc(t(w.title)) : `<span class="muted">${L('Untitled yet', 'Fără titlu încă')}</span>`}</h3><p class="ib-meta">${whoOf(w) ? `<b>${esc(whoOf(w))}</b> · ` : ''}${w.manual ? L('added', 'adăugată') : L('accepted', 'acceptată')} ${w.accepted}</p></div>
+        <div class="wip-who"><h3>${t(w.title) ? esc(t(w.title)) : `<span class="muted">${L('Untitled yet', 'Fără titlu încă')}</span>`}</h3><p class="ib-meta">${whoOf(w) ? `<b>${esc(whoOf(w))}</b> · ` : ''}${w.manual ? L('added', 'adăugată') : L('accepted', 'acceptată')} ${w.accepted}</p>${w.kind !== 'object' && w.artist ? `<p class="muted small">${esc(first(w.artist))} ${prefLabel[previewPref[w.artist] || 'always']}</p>` : ''}</div>
         <ol class="wip-steps ${ST.length === 2 ? 'two' : ''}" style="--n:${ST.length}" aria-label="${L('Progress', 'Progres')}">${ST.map(([k, lbl], i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : i + 1}</i><span>${lbl}</span></li>`).join('')}</ol>
         <div class="wip-act">${wipAction(w)}${w.product && w.kind !== 'object' && ['ready', 'scheduled', 'live'].includes(w.step) ? shotsLine(w.product, 'w:' + w.id) : ''}</div>
       </li>`;
@@ -728,8 +741,8 @@ window.renderPage = function () {
     w.title = { en: f.tEn.value.trim(), ro: f.tRo.value.trim() };
     w.img = w.product.img;
     if (obj) w.maker = f.maker.value.trim(); else w.artist = s.artist;
-    w.step = obj ? 'ready' : 'photos';
     w.unsaved = false;
+    w.step = 'sheet'; next(w);
     endSheet(true); $('[data-reset]').click();
     drawWip();
     window.Dor.toast(obj ? L('Saved. The object is ready to launch.', 'Salvat. Obiectul e gata de lansare.') : L('Page saved. Next: the test print.', 'Fișa e salvată. Urmează printul de test.'));
@@ -743,8 +756,9 @@ window.renderPage = function () {
     const w = wip.find((y) => y.id === b.dataset[k]);
     const a = first(w.artist);
     if (k === 'wSheet') return startSheet(w);
+    if (k === 'wSkiptest') { w.skipTest = true; w.step = 'sheet'; next(w); window.Dor.toast(L('Test print skipped.', 'Printul de test a fost sărit.')); }
     if (k === 'wRemind') window.Dor.toast(L(`Reminder sent to ${a}.`, `Memento trimis lui ${a}.`));
-    if (k === 'wApprove') { w.step = hasShots(w) ? 'ready' : 'shots'; window.Dor.toast(L(`${a} approved the preview and added the work to their contract.${hasShots(w) ? ' Ready to launch.' : ' Next: the photos for the site.'}`, `${a} a aprobat previzualizarea și a adăugat lucrarea la contract.${hasShots(w) ? ' Gata de lansare.' : ' Urmează fotografiile pentru site.'}`)); }
+    if (k === 'wApprove') { next(w); window.Dor.toast(L(`${a} approved the preview.${hasShots(w) ? ' Ready to launch.' : ' Next: the photos for the site.'}`, `${a} a aprobat previzualizarea.${hasShots(w) ? ' Gata de lansare.' : ' Urmează fotografiile pentru site.'}`)); }
     if ((k === 'wLive' || k === 'wSched' || k === 'wSchedOk') && w.kind !== 'object' && !hasShots(w)) { w.step = 'shots'; w.picking = false; drawWip(); window.Dor.toast(L(`Add at least ${MIN_SHOTS} photos for the site first.`, `Adaugă întâi cel puțin ${MIN_SHOTS} fotografii pentru site.`)); return; }
     if (k === 'wLive') { w.step = 'live'; launch(w); window.Dor.toast(w.kind === 'object' ? L(`“${t(w.title)}” is on the site.`, `„${t(w.title)}” e pe site.`) : L(`“${t(w.title)}” is on the site. ${a} was told.`, `„${t(w.title)}” e pe site. ${a} a fost anunțat.`)); }
     if (k === 'wSched') w.picking = true;
@@ -764,9 +778,9 @@ window.renderPage = function () {
     const inp = e.target.closest('[data-w-photos]');
     if (!inp || !inp.files.length) return;
     const w = wip.find((y) => y.id === inp.dataset.wPhotos);
-    w.step = 'artist'; w.sent = '10 dec'; w.change = null;
+    next(w);
     drawWip();
-    window.Dor.toast(L(`${inp.files.length} photo(s) sent to ${first(w.artist)} for approval.`, `${inp.files.length} fotografi${inp.files.length === 1 ? 'e trimisă' : 'i trimise'} lui ${first(w.artist)} spre aprobare.`));
+    window.Dor.toast(w.step === 'artist' ? L(`Test print photos sent to ${first(w.artist)} for approval.`, `Fotografiile printului de test au fost trimise lui ${first(w.artist)} spre aprobare.`) : L(`Test print saved. ${first(w.artist)} ${prefLabel[previewPref[w.artist]]}, so next come the photos for the site.`, `Printul de test e salvat. ${first(w.artist)} ${prefLabel[previewPref[w.artist]]}, deci urmează fotografiile pentru site.`));
   });
   drawWip();
   document.addEventListener('change', (e) => {
@@ -777,7 +791,7 @@ window.renderPage = function () {
     const n = inp.files.length;
     p.shots = p.shots || [];
     readImages(inp.files, 12, (src) => { p.shots.push(src); });
-    setTimeout(() => { if (kind === 'w') { const w = wip.find((x) => x.id === id); if (w.step === 'shots' && hasShots(w)) w.step = 'ready'; } drawWip(); drawCatalogue(); window.Dor.toast(L(`${n} photo(s) added to the work’s page.`, `${n} fotografi${n === 1 ? 'e adăugată' : 'i adăugate'} pe pagina lucrării.`)); }, 300);
+    setTimeout(() => { if (kind === 'w') { const w = wip.find((x) => x.id === id); if (w.step === 'shots' && hasShots(w)) next(w); } drawWip(); drawCatalogue(); window.Dor.toast(L(`${n} photo(s) added to the work’s page.`, `${n} fotografi${n === 1 ? 'e adăugată' : 'i adăugate'} pe pagina lucrării.`)); }, 300);
   });
 
   /* ---------- artists and access (sample) ---------- */
