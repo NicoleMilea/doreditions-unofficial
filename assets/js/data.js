@@ -58,6 +58,7 @@ window.DOR = {
     continue: { en: 'Keep looking', ro: 'Mai privesc' },
     protoBagNote: { en: 'In this prototype the bag page always shows two sample items.', ro: 'În prototip, coșul arată mereu două produse de probă.' },
     edAvailable: { en: '{l} of {n} available', ro: '{l} din {n} disponibile' },
+    edLeft: { en: '{l} left', ro: 'mai sunt {l}' },
     numberedSigned: { en: 'Numbered and signed by the artist', ro: 'Numerotat și semnat de artist' },
     notifyMe: { en: 'Tell me about the next edition', ro: 'Anunță-mă la următoarea ediție' },
     notifyObj: { en: 'Tell me when the maker has more', ro: 'Anunță-mă când meșterul mai face' },

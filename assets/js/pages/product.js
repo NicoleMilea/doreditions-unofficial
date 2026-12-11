@@ -37,17 +37,10 @@ window.renderPage = function () {
       ${p.sizes.map((k) => { const z = sizeOf(k); return `<label class="size-pill"><input type="radio" name="size" value="${k}" ${k === state.size ? 'checked' : ''}><span>${z.label}${z.xl ? ' <em class="xl">XL</em>' : ''}</span><b>${money(z.price)}</b></label>`; }).join('')}
     </fieldset>`;
   } else if (p.type === 'limited') {
-    typeBlock = `<div class="edition-box">
-      <div class="edition-top"><span class="stamp" style="font-size:20px">No. ${p.number} / ${p.edition}</span><span class="small muted">${sizeOf(p.sizeKey).label}</span></div>
-      <div class="meter" style="--v:${p.left / p.edition}" aria-hidden="true"><i></i></div>
-      <p class="small"><b>${ui('edAvailable').replace('{l}', p.left).replace('{n}', p.edition)}</b> · ${ui('numberedSigned')}</p>
-    </div>`;
+    typeBlock = `<p class="type-line"><span class="stamp">No. ${p.number} / ${p.edition}</span><span>${ui('edLeft').replace('{l}', p.left)} · ${ui('numberedSigned').toLowerCase()}</span></p>`;
   } else {
     const stock = soldOut ? ui('soldOut') : p.made === 1 ? ui('oneOfAKind') : ui('left').replace('{n}', p.left);
-    typeBlock = `<div class="edition-box">
-      <div class="edition-top"><span class="label">${ui('madeBy')} ${esc(t(p.maker))}</span><span class="stock ${soldOut ? 'out' : ''}">${stock}</span></div>
-      <p class="small muted">${LANG === 'ro' ? `Meșterul a făcut ${p.made === 1 ? 'una singură' : p.made}.` : `The maker made ${p.made === 1 ? 'just one' : p.made}.`}</p>
-    </div>`;
+    typeBlock = `<p class="type-line"><span class="stock ${soldOut ? 'out' : ''}">${stock}</span></p>`;
   }
 
   const frameBlock = canFrame ? `<fieldset class="frame-pick">

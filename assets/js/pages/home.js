@@ -106,16 +106,14 @@ window.renderPage = function () {
 
   $('[data-editions]').innerHTML = P.filter((p) => p.type === 'limited').map((p) => {
     const a = artistById(p.artist);
-    const avail = ui('edAvailable').replace('{l}', p.left).replace('{n}', p.edition);
+    const left = ui('edLeft').replace('{l}', p.left);
     return `<a class="ed-card reveal" href="${href('product.html?id=' + p.id)}">
       <div class="frame">${art(p)}</div>
       <div class="ed-info">
         <span class="stamp">No. ${p.number} / ${p.edition}</span>
-        <span class="card-title" style="font-size:24px">${t(p.title)}</span>
-        <span class="muted small">${a.name} · ${p.sizeKey ? window.Dor.sizeOf(p.sizeKey).label : ""}</span>
-        <div class="meter" style="--v:${p.left / p.edition}" aria-hidden="true"><i></i></div>
-        <span class="small">${avail}</span>
-        <span class="price">${money(p.price)}</span>
+        <span class="card-title">${t(p.title)}</span>
+        <span class="muted small">${a.name}</span>
+        <span class="ed-row"><span class="price">${money(p.price)}</span>·<span>${left}</span></span>
       </div>
     </a>`;
   }).join('');

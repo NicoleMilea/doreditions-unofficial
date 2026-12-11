@@ -42,7 +42,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.6 var(--sans);
+  font: 16px/1.45 var(--sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -64,8 +64,8 @@ p { margin: 0; }
 .nowrap { white-space: nowrap; }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
-.section { padding-block: clamp(48px, 7vw, 96px); }
-.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 32px; }
+.section { padding-block: clamp(40px, 6vw, 80px); }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 24px; }
 .section-head p { max-width: 52ch; }
 .link-arrow { text-decoration: none; font-weight: 500; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
 .link-arrow:hover { color: var(--fir); }
@@ -187,7 +187,7 @@ body[data-page="home"] main { margin-top: calc(-1 * (var(--header-h) + 34px)); }
 /* Product cards */
 .grid { display: grid; gap: 40px 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.card { text-decoration: none; display: grid; gap: 14px; }
+.card { text-decoration: none; display: grid; gap: 10px; }
 /* the cahla: a light tile around a white mat with a thin wood line, like a stove tile */
 .card .frame { aspect-ratio: 19 / 25; display: grid; align-content: center; padding: 11%; background: var(--stone-2); border-color: var(--line); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
 .card .frame > .art { box-shadow: 0 0 0 9px #fff, 0 0 0 10px var(--earth); }
@@ -227,7 +227,11 @@ body[data-page="home"] main { margin-top: calc(-1 * (var(--header-h) + 34px)); }
 .ed-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: center; background: none; border: 0; padding: 0; text-decoration: none; transition: border-color .3s; }
 .ed-card:hover h3, .ed-card:hover .serif { color: var(--fir); }
 .ed-card .frame { padding: 0; border: 0; }
-.ed-info { display: grid; gap: 10px; }
+.ed-info { display: grid; gap: 4px; }
+.ed-info .stamp { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--pom); }
+.ed-info .card-title { font-size: 22px; }
+.ed-info .ed-row { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.ed-info .ed-row .price { font-size: 15px; color: var(--ink); }
 
 .meter { height: 6px; background: var(--stone-2); border-radius: 3px; overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--fir); border-radius: 3px; transform-origin: left; transform: scaleX(0); transition: transform 1.2s var(--ease) .2s; }
