@@ -581,9 +581,6 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .file-chk.mid { color: #8A6A1F; }
 .file-chk.bad { color: var(--pom); }
 .sub-story, .sub-note { overflow-wrap: anywhere; }
-.trust-row { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
-.trust-row li { display: inline-flex; align-items: center; gap: 6px; }
-.trust-row svg { width: 13px; height: 13px; color: var(--fir); flex: none; }
 .size-note { display: block; margin-top: 4px; }
 .process-field { display: grid; gap: 6px; justify-items: start; }
 .process-field .field-label { font-weight: 600; font-size: 15px; }

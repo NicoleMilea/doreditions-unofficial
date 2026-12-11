@@ -71,8 +71,7 @@ window.renderPage = function () {
         <label class="label" for="notify-email">${ui('notifyObj')}</label>
         <div class="inline-form"><input id="notify-email" type="email" placeholder="${ui('emailPh')}" autocomplete="email"><button class="btn" type="submit">${LANG === 'ro' ? 'Anunță-mă' : 'Notify me'}</button></div>
       </form>`
-    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>
-      <ul class="trust-row">${[LANG === 'ro' ? 'Artă reală, de la artiști reali' : 'Real art by real artists', p.type === 'object' ? (LANG === 'ro' ? 'Făcut de mână' : 'Made by hand') : (LANG === 'ro' ? 'Tipărit giclée în [Cluj]' : 'Giclée printed in [Cluj]'), LANG === 'ro' ? 'Trimis din România' : 'Shipped from Romania'].map((x) => `<li>${icons.check}<span>${x}</span></li>`).join('')}</ul>`;
+    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>`;
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]
