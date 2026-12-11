@@ -16,7 +16,8 @@ window.renderPage = function () {
     object: { en: 'Made once, by hand. When they\'re gone, they\'re gone.', ro: 'Făcute o singură dată, de mână. Când se termină, s-au terminat.' }
   };
 
-  const state = { cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
+  const dorIds = D.dors.map((d) => d.id);
+  const state = { dor: dorIds.includes(qs('dor')) ? qs('dor') : null, cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
 
   $('[data-artist]').innerHTML = `<option value="all">${ui('all')}</option>` + D.artists.map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
   $('[data-artist]').value = state.artist;
@@ -27,6 +28,18 @@ window.renderPage = function () {
     ['high', LANG === 'ro' ? 'Preț descrescător' : 'Price, high to low']
   ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
 
+  const dorLabel = (d) => (LANG === 'ro' ? 'Dor ' + d.ro : d.en);
+  const dorEl = $('[data-dors]');
+  const drawDors = () => {
+    dorEl.innerHTML = `<p class="dor-gloss"><b class="serif">dor</b> <span class="muted">(n.)</span> ${LANG === 'ro' ? 'cuvântul românesc pentru a-ți fi dor de ceva ce iubești. Fiecare are unul.' : 'the Romanian word for missing something you love. Everyone has one.'}</p>
+      <p class="dor-q serif">${LANG === 'ro' ? 'De ce ți-e dor?' : 'What do you long for?'}</p>
+      <div class="dor-chips">${D.dors.map((d) => `<button type="button" class="dor-chip" aria-pressed="${state.dor === d.id}" data-dor="${d.id}">${dorLabel(d)}</button>`).join('')}</div>`;
+  };
+  dorEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dor]');
+    if (!b) return;
+    state.dor = state.dor === b.dataset.dor ? null : b.dataset.dor; drawDors(); draw(true);
+  });
   const chipsEl = $('[data-chips]');
   const drawChips = () => {
     chipsEl.innerHTML = cats.map((c) => `<button type="button" class="chip" aria-pressed="${state.cat === c.id}" data-cat="${c.id}">${c.label}</button>`).join('');
@@ -40,6 +53,7 @@ window.renderPage = function () {
     $('[data-intro]').textContent = t(intros[state.cat]);
 
     let list = D.products.filter((p) =>
+      (!state.dor || (p.dor || []).includes(state.dor)) &&
       (state.cat === 'all' || p.type === state.cat) &&
       (state.artist === 'all' || p.artist === state.artist) &&
       (state.style === 'all' || p.style === state.style));
@@ -61,6 +75,7 @@ window.renderPage = function () {
 
     const u = new URL(location.href);
     if (state.cat === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', state.cat);
+    if (state.dor) u.searchParams.set('dor', state.dor); else u.searchParams.delete('dor');
     history.replaceState(null, '', u.pathname.split('/').pop() + u.search);
   }
 
@@ -73,11 +88,12 @@ window.renderPage = function () {
   $('[data-style]').addEventListener('change', (e) => { state.style = e.target.value; draw(true); });
   $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; draw(true); });
   $('[data-reset]').addEventListener('click', () => {
-    Object.assign(state, { cat: 'all', artist: 'all', style: 'all', sort: 'featured' });
+    Object.assign(state, { dor: null, cat: 'all', artist: 'all', style: 'all', sort: 'featured' });
     $('[data-artist]').value = 'all'; $('[data-style]').value = 'all'; $('[data-sort]').value = 'featured';
-    drawChips(); draw(true);
+    drawDors(); drawChips(); draw(true);
   });
 
+  drawDors();
   drawChips();
   draw(false);
 };

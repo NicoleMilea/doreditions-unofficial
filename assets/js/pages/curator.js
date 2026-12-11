@@ -115,6 +115,7 @@ window.renderPage = function () {
             <div class="field"><label for="t-ro">${L('Title, Romanian', 'Titlu, română')}</label><input id="t-ro" type="text" required><span class="err" hidden>${L('Please fill this in.', 'Completează acest câmp.')}</span></div>
             <div class="field full" data-for="print limited"><label for="artist">${L('Artist', 'Artist')}</label><select id="artist">${D.artists.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
             <div class="field" data-for="object" hidden><label for="maker">${L('Maker or workshop', 'Meșter sau atelier')}</label><input id="maker" type="text" required><span class="err" hidden>${L('Who made it?', 'Cine l-a făcut?')}</span></div>
+            <fieldset class="field full dor-pick"><legend>${L('Dor: what it makes you long for (one or two)', 'Dor: de ce ți-e dor când o privești (unul sau două)')}</legend><div class="dor-chips">${D.dors.map((d) => `<label class="dor-chip"><input type="checkbox" class="sr" name="dor" value="${d.id}"><span>${LANG === 'ro' ? 'Dor ' + d.ro : d.en}</span></label>`).join('')}</div></fieldset>
             <div class="field" data-for="object" hidden><label for="cat">${L('Category', 'Categorie')}</label><select id="cat">${cats.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
           </div>
         </section>
@@ -264,14 +265,14 @@ window.renderPage = function () {
         id: 'draft', type: 'object', artist: s.artist, img: s.photos[0]?.src || s.img, photos: s.photos.map((x) => x.src), style: s.category,
         title: { en: s.titleEn || L('Untitled', 'Fără titlu'), ro: s.titleRo || s.titleEn || 'Fără titlu' },
         maker: { en: s.maker || '—', ro: s.maker || '—' }, price: Number(s.objPrice) || 0, made: s.made, left: s.made,
-        material: { en: s.matEn, ro: s.matRo || s.matEn }, dims: s.dims, careTxt: { en: s.careEn, ro: s.careRo }
+        material: { en: s.matEn, ro: s.matRo || s.matEn }, dims: s.dims, careTxt: { en: s.careEn, ro: s.careRo }, dor: [...(s.dor || [])]
       };
     }
     return {
       id: 'draft', type: limited ? 'limited' : 'print', artist: s.artist, img: s.img, isNew: !limited,
       title: { en: s.titleEn || L('Untitled', 'Fără titlu'), ro: s.titleRo || s.titleEn || 'Fără titlu' },
       ratio: s.ratio, sizes: limited ? [s.edSize] : s.sizes.length ? s.sizes : [D.ratios[s.ratio].sizes[0]], defSize: s.def,
-      edition: Number(s.edition) || 0, left: Number(s.edition) || 0, price: Number(s.edPrice) || 0, frameRec: s.frame
+      edition: Number(s.edition) || 0, left: Number(s.edition) || 0, price: Number(s.edPrice) || 0, frameRec: s.frame, dor: [...(s.dor || [])]
     };
   }
 
@@ -394,6 +395,8 @@ window.renderPage = function () {
     drawFile(); drawSizes(); preview();
   }));
   $$('input[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
+  const drawDorPick = () => $$('input[name=dor]').forEach((x) => { x.checked = (s.dor || []).includes(x.value); x.disabled = !x.checked && (s.dor || []).length >= 2; x.parentElement.classList.toggle('on', x.checked); x.parentElement.classList.toggle('dis', x.disabled); });
+  $$('input[name=dor]').forEach((x) => x.addEventListener('change', () => { s.dor = $$('input[name=dor]').filter((y) => y.checked).map((y) => y.value); drawDorPick(); }));
   f.tEn.addEventListener('input', () => { s.titleEn = f.tEn.value; preview(); });
   f.tRo.addEventListener('input', () => { s.titleRo = f.tRo.value; preview(); });
   f.artist.addEventListener('change', () => { s.artist = f.artist.value; preview(); });
@@ -411,6 +414,7 @@ window.renderPage = function () {
 
   $('[data-reset]').addEventListener('click', () => {
     s.origLong = null;
+    s.dor = []; drawDorPick();
     const keepType = s.type;
     Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['50x50'], def: '50x50', frame: 'oak', type: keepType,
       photos: [], maker: '', objPrice: '', made: 1, matEn: '', matRo: '', dims: '', careEn: '' });
@@ -741,6 +745,7 @@ window.renderPage = function () {
     s.titleEn = w.title.en; s.titleRo = w.title.ro;
     if (w.artist) { f.artist.value = w.artist; s.artist = w.artist; }
     s.shots = w.product && w.product.shots ? [...w.product.shots] : []; drawShots();
+    s.dor = w.product && w.product.dor ? [...w.product.dor] : []; drawDorPick();
     drawFile(); drawSizes(); preview();
     $('[data-sheet-title]').textContent = t(w.title) ? `„${t(w.title)}”${whoOf(w) ? ' · ' + whoOf(w) : ''}` : L('New work or object', 'Lucrare sau obiect nou');
     sheet.hidden = false;

@@ -582,6 +582,26 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .file-chk.bad { color: var(--pom); }
 .sub-story, .sub-note { overflow-wrap: anywhere; }
 .size-note { display: block; margin-top: 4px; }
+.dor-filter { margin: 6px 0 22px; padding: 18px 20px; background: var(--field-pale); border-radius: var(--radius); display: grid; gap: 8px; }
+.dor-gloss { margin: 0; font-size: 14px; }
+.dor-gloss b { font-size: 19px; font-weight: 600; font-style: italic; }
+.dor-q { margin: 6px 0 2px; font-size: 22px; }
+.dor-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dor-chip { font: inherit; font-family: var(--serif); font-size: 17px; font-style: italic; padding: 6px 14px; border: 1px solid var(--earth); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.dor-chip:hover { background: var(--white); }
+.dor-chip[aria-pressed="true"], .dor-chip.on { background: var(--pom); border-color: var(--pom); color: #fff; }
+.dor-chip.dis { opacity: .45; cursor: default; }
+.dor-chip:focus-within, .dor-chip:focus-visible { outline: 2px solid var(--fir); outline-offset: 2px; }
+.dor-pick { border: 0; padding: 0; margin: 0; }
+.dor-pick legend { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.dor-tags .muted { font-family: var(--serif); font-style: italic; font-size: 16px; }
+.dor-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 10px; }
+.dor-tags a { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--pom); text-decoration: none; border-bottom: 1px solid currentColor; }
+.gift-hint { margin: 12px 0 0; color: var(--ink-2); line-height: 1.45; }
+.gift-hint b { color: var(--ink); font-weight: 600; }
+.gift-box { display: grid; gap: 10px; padding: 18px 20px; margin-bottom: 8px; background: var(--field-pale); border-radius: var(--radius); }
+.gift-box p { margin: 0; }
+.gift-note { color: var(--pom); }
 .process-field { display: grid; gap: 6px; justify-items: start; }
 .process-field .field-label { font-weight: 600; font-size: 15px; }
 .process-field .small-btn { padding: 8px 14px; font-size: 14px; }

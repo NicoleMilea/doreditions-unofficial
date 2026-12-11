@@ -71,7 +71,8 @@ window.renderPage = function () {
         <label class="label" for="notify-email">${ui('notifyObj')}</label>
         <div class="inline-form"><input id="notify-email" type="email" placeholder="${ui('emailPh')}" autocomplete="email"><button class="btn" type="submit">${LANG === 'ro' ? 'Anunță-mă' : 'Notify me'}</button></div>
       </form>`
-    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>`;
+    : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>
+      <p class="gift-hint small">${LANG === 'ro' ? '<b>Trimite cuiva un dor.</b> Pentru cineva care îți lipsește: îl trimitem direct, cu mesajul tău și fără preț în colet. Alegi la finalizarea comenzii.' : '<b>Send someone a dor.</b> For someone you miss: we send it straight to them, with your message and no price in the parcel. You choose at checkout.'}</p>`;
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]
@@ -97,6 +98,7 @@ window.renderPage = function () {
     <div class="buybox">
       <p class="muted">${by}</p>
       <h1 class="product-title">${esc(title)}</h1>
+      ${(p.dor || []).length ? `<p class="dor-tags">${LANG === 'ro' ? '' : '<span class="muted">Dor:</span>'}${p.dor.map((id) => window.DOR.dors.find((d) => d.id === id)).filter(Boolean).map((d) => `<a href="${href('shop.html?dor=' + d.id)}">${LANG === 'ro' ? 'Dor ' + d.ro : d.en}</a>`).join('')}</p>` : ''}
       <p class="product-price"><span data-price-main>${fmt(total())}</span>${canFrame ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
       ${typeBlock}
       ${frameBlock}

@@ -18,7 +18,7 @@ python3 -m http.server 8000
 | Page | File | Notes |
 | --- | --- | --- |
 | Home | `index.html` | Static hero in three columns (GIF, message, room scene; stacked on phones), "dor" definition, scroll-driven panel with limited editions and objects (text sits on the image), new arrivals, limited editions, objects, artist of the month, newsletter |
-| Shop | `shop.html` | Category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
+| Shop | `shop.html` | "What do you long for?" band: shop by dor (`?dor=home`, `someone`, `childhood`, `summer`, `quiet`, `far`), category chips (`?cat=print`, `limited`, `object`), artist and style filters, sort |
 | Product | `product.html?id=…` | One template for the three kinds: print (only the sizes allowed for that print, XL marked; print only or DOR frame in six finishes, with the artist's recommended frame), limited edition (edition counter), object (stock, sold-out notify form) |
 | Artists | `artist.html`, `artist.html?id=…` | List of artists; each profile is editorial: a wide photo of the artist at home, intro, a quote, an "at home with" photo essay with a short Q&A, their works and more artists. Photos are illustrated placeholders for real photography |
 | About | `about.html` | Placeholder text, shipping, returns, contact |
@@ -32,7 +32,7 @@ python3 -m http.server 8000
 | My account | `account.html` | Orders with status, favourites, details, preferences; artists and the curator get a shortcut to their desk |
 | Help | `help.html` | What the footer's Help and legal links point to, with a side index: contact, shipping (prices from the same table as the bag), returns (EU 14-day right of withdrawal, with the withdrawal form), FAQ, and placeholders for terms, privacy and cookies |
 | Bag | `cart.html` | Two sample lines, quantity, remove, shipping estimate by country and speed |
-| Checkout | `checkout.html` | Contact, address, delivery, payment placeholder, validation, confirmation |
+| Checkout | `checkout.html` | Contact, "Send someone a dor" (gift: their address, card message, signed by, no price in the parcel; `?gift=1`), address, delivery, payment placeholder, validation, confirmation |
 
 ## Sizes, shapes and frames
 

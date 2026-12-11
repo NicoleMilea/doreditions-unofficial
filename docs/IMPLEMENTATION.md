@@ -57,6 +57,13 @@ Last updated: 11 Dec 2026.
 - **File quality per size** = the file's pixels ÷ the size in inches: ≥ 240 dpi "Sharp", 150–239 "Check the test print", < 150 "Too small". Target: 300 dpi at the largest size sold (70 × 100 cm ≈ 8,300 × 11,800 px). Sizes under 150 dpi are not pre-ticked.
 - **Small originals are not blown up**: for a work made from an original, sizes whose long side is more than 2× the original's long side are not pre-ticked (note: "over 2× the original: tick it only after a test print"). Rule of thumb, not a standard; the curator can still tick them. Example: an A4 original sells at A4 and 30 × 40.
 
+### Shop by dor (what makes Dor different)
+- "Dor" is the Romanian word for missing something you love; everyone has one, so the shop speaks to everyone, not only to Romanians.
+- Every work (prints, editions, objects) has **one or two dors**, chosen by the curator in the product page form (max 2): `home` (Dor de casă / Home), `someone` (Dor de cineva / Someone), `childhood` (Dor de copilărie / Childhood), `summer` (Dor de vară / Summer and the sea), `quiet` (Dor de liniște / Quiet), `far` (Dor de drum / Far away places). List in `D.dors` (data.js).
+- Shop page: a band above the filters with the definition ("dor (n.) the Romanian word for missing something you love. Everyone has one."), "What do you long for?" and one chip per dor; `?dor=home` filters, combines with the other filters, one dor at a time (click again to clear).
+- Product page: the work's dors under the title, each a link to the shop filtered by it.
+- Later, after the first version is live and there are more works: an optional **address of the work** (the place it shows or was made in), shown only when it exists, and a map. Not built now.
+
 ### Images on a product page (prints and editions)
 Order is fixed: **1. the artwork** (web copy of the scan or digital file, clean and flat) → **2. "On a wall"** (a generated room scene) → **3. real photos** (on a wall, in a home, a paper close-up).
 - A print or edition **needs at least 2 real photos before it can be published** (`MIN_SHOTS = 2`). Objects need at least 1 photo (up to 6, one marked as cover).
@@ -155,6 +162,7 @@ Each row: thumbnail, title, artist (or maker), the artist's preview preference, 
 Welcome / sign-in link (artist, curator) · magic link (customer) · order confirmation, shipping, delivery · proposal received · proposal accepted / declined (with note) · preview ready to approve · reminder to approve · work launched (with photos) · profile change published / sent back · invoice ready to check (self-billing) · payment sent · IBAN change confirmation · withdrawal notice confirmation · access stopped.
 
 ## 11. Shop, checkout and legal (from the prototype)
+- **Send someone a dor** (gift): a switch at checkout. On: the address becomes the recipient's ("Their address"), plus a message for the card (optional, ≤ 300 characters) and "Signed by" (required). The parcel goes straight to them with a printed card; **no price and no invoice in the parcel**, the invoice goes to the buyer's email. The order and the print studio's packing list carry the gift flag, the message and the signature. Product page: one line under the buy button explains it. `?gift=1` opens checkout with it on.
 
 - Shipping table per country with standard and express prices [sample values]; prices shown in lei on the Romanian site.
 - Footer: company details [placeholders], ANPC **SAL** pictogram (250 × 50) linking to reclamatiisal.anpc.ro (the EU ODR/SOL link is no longer required).
