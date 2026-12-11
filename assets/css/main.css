@@ -306,9 +306,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
   .fcol summary { cursor: pointer; min-height: 56px; }
   .fcol h4 { margin: 0; font-size: 15px; color: #fff; letter-spacing: 0; }
   .fplus { display: block; position: relative; width: 14px; height: 14px; }
-  .fplus::before, .fplus::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.6px; background: #fff; transition: transform .25s var(--ease); }
+  .fplus::before, .fplus::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.6px; background: #fff; transition: transform .65s cubic-bezier(.22, 1, .36, 1); }
   .fplus::after { transform: rotate(90deg); }
-  .fcol[open] .fplus::after { transform: rotate(0deg); }
+  .fcol[open]:not([data-acc="closing"]) .fplus::after { transform: rotate(0deg); }
   .fcol ul { padding-bottom: 18px; gap: 14px; font-size: 16px; }
   .legal-links span { flex-basis: 100%; }
   .sal { width: 100%; max-width: 250px; }

@@ -293,7 +293,6 @@
       const mq = matchMedia('(max-width: 600px)');
       const fold = () => $$('.fcol', footer).forEach((d) => { d.open = !mq.matches; });
       fold(); mq.addEventListener?.('change', fold);
-      $$('.fcol summary', footer).forEach((s) => s.addEventListener('click', (e) => { if (!mq.matches) e.preventDefault(); }));
       const fn = $('[data-footer-news]', footer);
       fn.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -499,6 +498,35 @@
     const notFlat = /canvas|pânză|panza|ulei|oil|acrylic|acrilic|relief|impasto|collage|colaj|varnish|lac|gold|aur/i.test(tech || '');
     return !notFlat && a <= 29.7 && b <= 42 ? 'scan' : 'photo';
   };
+
+  // Accordions (footer groups on phones, the product page's details, FAQs): they slide open and shut
+  // with the sheets' timing (.65 s in, .42 s out), and opening one closes the open one in the same group.
+  const ACC = '.fcol, .details > details, .faq > details';
+  const accRun = new WeakMap();
+  const slideAcc = (d, open) => {
+    const start = d.offsetHeight;
+    accRun.get(d)?.cancel();
+    d.open = false; const shut = d.offsetHeight;
+    d.open = true; const full = d.offsetHeight;
+    d.dataset.acc = open ? 'opening' : 'closing';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = open; delete d.dataset.acc; return; }
+    d.style.overflow = 'hidden';
+    const a = d.animate({ height: [start + 'px', (open ? full : shut) + 'px'] }, open
+      ? { duration: 650, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+      : { duration: 420, easing: 'cubic-bezier(.45, 0, .25, 1)' });
+    accRun.set(d, a);
+    a.onfinish = () => { d.open = open; d.style.overflow = ''; delete d.dataset.acc; accRun.delete(d); };
+  };
+  document.addEventListener('click', (e) => {
+    const s = e.target.closest('summary');
+    const d = s && s.parentElement;
+    if (!d || !d.matches(ACC)) return;
+    e.preventDefault();
+    if (d.classList.contains('fcol') && !matchMedia('(max-width: 600px)').matches) return; // desktop: plain columns
+    const opening = !d.open || d.dataset.acc === 'closing';
+    if (opening) [...d.parentElement.children].forEach((o) => { if (o !== d && o.matches(ACC) && o.open && o.dataset.acc !== 'closing') slideAcc(o, false); });
+    slideAcc(d, opening);
+  });
 
   // Sheets (filters, sizes): slide out gently instead of vanishing; Esc and backdrop clicks use the same way out.
   const closeSheet = (d) => {

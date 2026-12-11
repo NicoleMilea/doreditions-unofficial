@@ -254,8 +254,8 @@
 .details details { border-bottom: 1px solid var(--stone); }
 .details summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 500; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
 .details summary::-webkit-details-marker { display: none; }
-.details summary::after { content: ""; width: 10px; height: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .3s var(--ease); margin-right: 4px; }
-.details details[open] summary::after { transform: rotate(-135deg); }
+.details summary::after { content: ""; width: 10px; height: 10px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .65s cubic-bezier(.22, 1, .36, 1); margin-right: 4px; }
+.details details[open]:not([data-acc="closing"]) summary::after { transform: rotate(-135deg); }
 .details details p { padding-bottom: 12px; font-size: 15px; color: var(--ink-2); max-width: 60ch; }
 .artist-mini { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; text-decoration: none; padding: 8px 0; border: 0; background: none; }
 .artist-mini:hover b { color: var(--fir); }
@@ -452,8 +452,8 @@
 .faq details:first-child { border-top: 1px solid var(--stone); }
 .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 18px 0; font-family: var(--serif); font-size: 22px; font-weight: 500; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq .plus svg { transition: transform .3s var(--ease); }
-.faq details[open] .plus svg { transform: rotate(45deg); }
+.faq .plus svg { transition: transform .65s cubic-bezier(.22, 1, .36, 1); }
+.faq details[open]:not([data-acc="closing"]) .plus svg { transform: rotate(45deg); }
 .faq details p { color: var(--ink-2); padding: 0 0 20px; max-width: 62ch; }
 .apply-band { background: var(--white); border-top: 1px solid var(--stone); }
 .apply { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
