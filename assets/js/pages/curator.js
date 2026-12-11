@@ -46,8 +46,11 @@ window.renderPage = function () {
   const dpiBadge = (k) => {
     const d = dpiFor(k);
     const [cls, txt] = d >= 240 ? ['ok', L('Sharp', 'Clar')] : d >= 150 ? ['mid', L('Check the test print', 'Verifică printul de test')] : ['bad', L('Too small', 'Prea mică')];
-    return `<span class="dpi ${cls}">${d} dpi · ${txt}</span>`;
+    return `<span class="dpi ${cls}">${d} dpi · ${txt}</span>${tooBig(k) ? `<span class="muted small size-note">${L('over 2× the original: off by default, tick it only after a test print', 'peste 2× originalul: nebifat implicit, bifează doar după un print de test')}</span>` : ''}`;
   };
+  // A work made from an original is not pre-selected at sizes whose long side is more than twice the original's (texture and strokes look blown up).
+  const tooBig = (k) => { if (!s.origLong) return false; const z = sizeOf(k); return Math.max(z.w, z.h) > 2 * s.origLong; };
+  const preselect = (keys) => { const out = keys.filter((k) => dpiFor(k) >= 150 && !tooBig(k)); return out.length ? out : [keys[0]]; };
 
   function detect(w, h) {
     const r = w / h;
@@ -364,8 +367,7 @@ window.renderPage = function () {
         s.px = { w: im.naturalWidth || 1, h: im.naturalHeight || 1 };
         s.detected = s.ratio = detect(s.px.w, s.px.h);
         const keys = D.ratios[s.ratio].sizes;
-        s.sizes = keys.filter((k) => dpiFor(k) >= 150);
-        if (!s.sizes.length) s.sizes = [keys[0]];
+        s.sizes = preselect(keys);
         s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
         s.edSize = s.def;
         $$('input[name=ratio]').forEach((x) => (x.checked = x.value === s.ratio));
@@ -386,8 +388,7 @@ window.renderPage = function () {
   $$('input[name=ratio]').forEach((r) => r.addEventListener('change', () => {
     s.ratio = r.value;
     const keys = D.ratios[s.ratio].sizes;
-    s.sizes = keys.filter((k) => dpiFor(k) >= 150);
-    if (!s.sizes.length) s.sizes = [keys[0]];
+    s.sizes = preselect(keys);
     s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
     s.edSize = s.def;
     drawFile(); drawSizes(); preview();
@@ -409,6 +410,7 @@ window.renderPage = function () {
   $$('.cur-form .swatch').forEach((b) => b.addEventListener('click', () => { s.frame = b.dataset.frame; drawFrame(); preview(); }));
 
   $('[data-reset]').addEventListener('click', () => {
+    s.origLong = null;
     const keepType = s.type;
     Object.assign(s, { px: { w: 3000, h: 3000 }, example: true, fileName: L('no file yet', 'încă niciun fișier'), ratio: 'square', detected: 'square', titleEn: '', titleRo: '', sizes: ['50x50'], def: '50x50', frame: 'oak', type: keepType,
       photos: [], maker: '', objPrice: '', made: 1, matEn: '', matRo: '', dims: '', careEn: '' });
@@ -725,12 +727,13 @@ window.renderPage = function () {
   const startSheet = (w) => {
     $('[data-reset]').click();
     wipFor = w;
+    s.origLong = w.needsScan && w.dims ? Math.max(...(w.dims.match(/\d+([.,]\d+)?/g) || []).map((n) => parseFloat(n.replace(',', '.')))) || null : null;
     setType(w.kind === 'object' ? 'object' : w.kind === 'limited' ? 'limited' : 'print');
     if (w.file) {
       Object.assign(s, { img: w.img, example: false, fileName: w.file.name, px: { w: w.file.w, h: w.file.h } });
       s.detected = s.ratio = detect(s.px.w, s.px.h);
       const keys = D.ratios[s.ratio].sizes;
-      s.sizes = keys.filter((k) => dpiFor(k) >= 150); if (!s.sizes.length) s.sizes = [keys[0]];
+      s.sizes = preselect(keys);
       s.def = s.sizes.includes(keys[1]) ? keys[1] : s.sizes[0];
       $$('input[name=ratio]').forEach((x) => (x.checked = x.value === s.ratio));
     }
