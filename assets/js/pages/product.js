@@ -151,10 +151,10 @@ window.renderPage = function () {
     const openSheet = () => { sheet.showModal(); const c = sheet.querySelector('input[name=size]:checked'); if (c) c.focus(); };
     if (sheet) {
       $('[data-pick]').addEventListener('click', openSheet);
-      $('[data-ss-close]').addEventListener('click', () => sheet.close());
-      sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+      $('[data-ss-close]').addEventListener('click', () => window.Dor.closeSheet(sheet));
+      window.Dor.wireSheet(sheet);
     }
-    const go = (btn) => { addToBag(btn, p, variantLabel(), total()); if (sheet) setTimeout(() => sheet.close(), 650); };
+    const go = (btn) => { addToBag(btn, p, variantLabel(), total()); if (sheet) setTimeout(() => window.Dor.closeSheet(sheet), 500); };
     $('[data-add]').addEventListener('click', (e) => go(e.currentTarget));
     $('[data-add-bar]').addEventListener('click', (e) => (sheet ? openSheet() : go(e.currentTarget)));
     const io = new IntersectionObserver(([en]) => {

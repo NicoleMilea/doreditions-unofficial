@@ -65,9 +65,9 @@ window.renderPage = function () {
     $('[data-tags]').innerHTML = ['artist', 'size', 'style'].filter((k) => state[k] !== 'all').map((k) => `<button type="button" class="tb-tag" data-untag="${k}" aria-label="${L('Remove', 'Scoate')} ${tagLabel(k)}">${tagLabel(k)}<span aria-hidden="true">×</span></button>`).join('');
   };
   $('[data-open-filters]').addEventListener('click', () => { drawSheet(); sheet.showModal(); });
-  $('[data-close-filters]').addEventListener('click', () => sheet.close());
-  $('[data-fs-show]').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+  $('[data-close-filters]').addEventListener('click', () => window.Dor.closeSheet(sheet));
+  $('[data-fs-show]').addEventListener('click', () => window.Dor.closeSheet(sheet));
+  window.Dor.wireSheet(sheet);
   $('[data-fs-body]').addEventListener('click', (e) => {
     const b = e.target.closest('[data-k]');
     if (!b) return;

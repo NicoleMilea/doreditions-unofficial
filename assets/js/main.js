@@ -499,7 +499,18 @@
     return !notFlat && a <= 29.7 && b <= 42 ? 'scan' : 'photo';
   };
 
-  window.Dor = { sizeGroup, digitizeWay, initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  // Sheets (filters, sizes): slide out gently instead of vanishing; Esc and backdrop clicks use the same way out.
+  const closeSheet = (d) => {
+    if (!d || !d.open || d.classList.contains('closing')) return;
+    d.classList.add('closing');
+    setTimeout(() => { d.classList.remove('closing'); d.close(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+  };
+  const wireSheet = (d) => {
+    d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(d); });
+    d.addEventListener('click', (e) => { if (e.target === d) closeSheet(d); });
+  };
+
+  window.Dor = { closeSheet, wireSheet, sizeGroup, digitizeWay, initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();
