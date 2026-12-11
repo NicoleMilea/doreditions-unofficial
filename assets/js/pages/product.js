@@ -113,7 +113,7 @@ window.renderPage = function () {
           <p class="gift-hint small">${LANG === 'ro' ? '<b>Trimite cuiva un dor.</b> Pentru cineva care îți lipsește: îl trimitem direct, cu mesajul tău și fără preț în colet. Alegi la finalizarea comenzii.' : '<b>Send someone a dor.</b> For someone you miss: we send it straight to them, with your message and no price in the parcel. You choose at checkout.'}</p></div>
       </dialog>` : ''}
       <div class="story"><h2 class="h-small">${ui('story')}</h2><p>${esc(t(p.story))}</p></div>
-      <div class="details">${details.map(([k, v], i) => `<details ${i === 0 ? 'open' : ''}><summary>${k}</summary><p>${esc(v)}</p></details>`).join('')}</div>
+      <div class="details">${details.map(([k, v], i) => `<details><summary>${k}</summary><p>${esc(v)}</p></details>`).join('')}</div>
       <a class="artist-mini" href="${href('artist.html?id=' + a.id)}">
         <span class="artist-mini-img"><img src="${a.portrait}" alt=""></span>
         <span><span class="small muted">${p.type === 'object' ? (LANG === 'ro' ? 'Ales de' : 'Chosen with') : (LANG === 'ro' ? 'Artistul' : 'The artist')}</span><br><b class="serif" style="font-size:19px">${a.name}</b><br><span class="small">${esc(t(a.short))}</span></span>
