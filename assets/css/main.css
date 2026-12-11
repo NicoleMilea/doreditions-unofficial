@@ -2,23 +2,23 @@
    Tokens come from the brand brief: light gallery wall, nature colours used sparingly, art leads. */
 
 :root {
-  --paper: #FAF9F6;
+  --paper: #FAFAF7; /* alb de var */
   --white: #FFFFFF;
-  --stone: #E4DED4;
-  --stone-2: #EFEBE4;
-  --ink: #2B2622;
-  --ink-2: #6E645B;
-  --fir: #2E4636;
-  --fir-2: #243829;
+  --stone: #E6E2DA;
+  --stone-2: #F3F2EF;
+  --ink: #1A1715;
+  --ink-2: #5F564E;
+  --fir: #23392E;
+  --fir-2: #1A2B22;
   --mountain: #5F7480;
   --field: #C8B98A;
-  --field-pale: #EFE9D8;
-  --earth: #8A6A4F;
-  --pom: #8E2A2A;
+  --field-pale: #E6ECEC; /* albastru șters, pale */
+  --earth: #9A7552; /* lemn */
+  --pom: #9B1C2E; /* cireașă */
 
-  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --logo: 'Fraunces', Georgia, serif;
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Literata', Georgia, 'Times New Roman', serif;
+  --logo: 'Literata', Georgia, serif;
+  --sans: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --gutter: clamp(16px, 3vw, 48px);
   --max: 1680px;   /* grids and pages: full width on laptops, capped on very wide screens */
@@ -47,7 +47,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--fir); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em; line-height: 1.08; margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; line-height: 1.1; margin: 0; }
 h1 { font-size: clamp(36px, 5vw, 64px); }
 h2 { font-size: clamp(28px, 3.2vw, 40px); }
 h3 { font-size: 22px; letter-spacing: -.01em; }
@@ -70,8 +70,8 @@ p { margin: 0; }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; padding: 12px 24px; border-radius: 2px; border: 1px solid var(--fir);
-  background: var(--fir); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none;
+  min-height: 48px; padding: 12px 26px; border-radius: 0; border: 1px solid var(--fir);
+  background: var(--fir); color: #fff; font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
   transition: background .2s var(--ease), transform .15s var(--ease), color .2s;
 }
 .btn:hover { background: var(--fir-2); }
@@ -96,7 +96,7 @@ p { margin: 0; }
 .logo svg { height: 60px; width: auto; }
 /* Main menu: no dividing lines; the page you are on gets a small arch above it, the shape of the Dor door */
 .nav { display: flex; justify-content: center; gap: 34px; height: 44px; align-items: center; }
-.nav a { position: relative; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .06em; padding-block: 8px 4px; transition: color .2s; }
+.nav a { position: relative; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; padding-block: 8px 4px; transition: color .2s; }
 .nav a::before { content: ''; position: absolute; left: 50%; top: -4px; width: 18px; height: 11px; transform: translateX(-50%) translateY(3px); opacity: 0; transition: opacity .25s, transform .25s var(--ease);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath d='M1 11V8.5a8 8 0 0 1 16 0V11' fill='none' stroke='%238E2A2A' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain; }
 .nav a:hover { color: var(--fir); }
@@ -169,11 +169,13 @@ p { margin: 0; }
 .grid { display: grid; gap: 40px 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { text-decoration: none; display: grid; gap: 14px; }
-.card .frame { aspect-ratio: 19 / 25; display: grid; align-content: center; transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+/* the cahla: a light tile around a white mat with a thin wood line, like a stove tile */
+.card .frame { aspect-ratio: 19 / 25; display: grid; align-content: center; padding: 11%; background: var(--stone-2); border-color: #E2DED6; transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+.card .frame > .art { box-shadow: 0 0 0 9px #fff, 0 0 0 10px var(--earth); }
 .card:hover .frame { transform: translateY(-4px); box-shadow: 0 18px 30px -22px rgba(43,38,34,.45); }
 .card:hover .art img { transform: scale(1.02); }
 .card-meta { display: grid; gap: 2px; }
-.card-title { font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.card-title { font-family: var(--serif); font-size: 19px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
 .card-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .price { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .badge { position: absolute; top: 12px; left: 12px; z-index: 2; background: var(--paper); border: 1px solid var(--stone); font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 2px; }
@@ -237,6 +239,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
 
 /* Footer: brand row, six link groups, legal line */
 .site-footer { background: var(--fir); color: #DCE5DC; margin-top: 0; }
+/* the brâu: the painted band of old village houses, above the footer instead of a plain line */
+.site-footer::before { content: ''; display: block; height: 22px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='22'%3E%3Cpath d='M0 1h24M0 21h24' stroke='%231A1715' stroke-width='1'/%3E%3Cpath d='M0 11l6-5 6 5 6-5 6 5' fill='none' stroke='%239B1C2E' stroke-width='1.5'/%3E%3Cpath d='M9 13l3 3 3-3' fill='none' stroke='%2323392E' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x center; border-bottom: 24px solid var(--paper); }
 .site-footer a { text-decoration: none; color: #EEF2EC; }
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer-top { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px clamp(28px, 4vw, 64px); align-items: center; padding-block: clamp(48px, 6vw, 72px) 40px; border-bottom: 1px solid rgba(255,255,255,.14); }

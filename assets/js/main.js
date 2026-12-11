@@ -90,7 +90,7 @@
   const logo = (h = 46) => `<svg viewBox="0 0 104 150" height="${h}" role="img" aria-label="Dor Editions">
     <path d="M4 118V52A48 48 0 0 1 100 52V118" fill="none" stroke="currentColor" stroke-width="3"/>
     <path d="M0 117H104" stroke="currentColor" stroke-width="3"/>
-    <text x="52" y="104" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="40" letter-spacing="-1.2" fill="currentColor">Dor</text>
+    <text x="52" y="104" text-anchor="middle" font-family="Literata, Georgia, serif" font-weight="500" font-size="40" letter-spacing="-1.2" fill="currentColor">Dor</text>
     <text x="54" y="144" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="11.5" letter-spacing="4.2" fill="currentColor">EDITIONS</text>
   </svg>`;
 
@@ -98,8 +98,8 @@
   const wordmark = (h = 60) => `<svg viewBox="0 0 268 74" height="${h}" role="img" aria-label="Dor Editions">
     <path d="M3 72V46A45 45 0 0 1 93 46V72" fill="none" stroke="currentColor" stroke-width="2.6"/>
     <path d="M0 71H96" stroke="currentColor" stroke-width="2.6"/>
-    <text x="48" y="63" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="36" letter-spacing="-1" fill="currentColor">Dor</text>
-    <text x="112" y="63" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="19" letter-spacing="6.4" fill="currentColor">EDITIONS</text>
+    <text x="48" y="63" text-anchor="middle" font-family="Literata, Georgia, serif" font-weight="500" font-size="36" letter-spacing="-1" fill="currentColor">Dor</text>
+    <text x="112" y="63" font-family="Jost, system-ui, sans-serif" font-weight="400" font-size="19" letter-spacing="6.4" fill="currentColor">EDITIONS</text>
   </svg>`;
 
   /* Artwork with a skeleton; the delay is simulated so the loader can be judged in the prototype */
