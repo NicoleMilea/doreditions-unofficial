@@ -18,7 +18,8 @@ window.renderPage = function () {
 
   const dorIds = D.dors.map((d) => d.id);
   const SIZES = ['a4', '30x40', '50x70', '70x100', '50x50', '70x70', '100x100'];
-  const state = { size: SIZES.includes(qs('size')) ? qs('size') : 'all', dor: dorIds.includes(qs('dor')) ? qs('dor') : null, cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
+  const dorOn = qs('cat') === 'print'; // shop by dor: only on the Prints page for now
+  const state = { size: SIZES.includes(qs('size')) ? qs('size') : 'all', dor: dorOn && dorIds.includes(qs('dor')) ? qs('dor') : null, cat: ['print', 'limited', 'object'].includes(qs('cat')) ? qs('cat') : 'all', artist: D.artists.some((a) => a.id === qs('artist')) ? qs('artist') : 'all', style: 'all', sort: 'featured' };
 
   $('[data-artist]').innerHTML = `<option value="all">${ui('all')}</option>` + D.artists.map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
   $('[data-artist]').value = state.artist;
@@ -34,6 +35,8 @@ window.renderPage = function () {
   const dorLabel = (d) => (LANG === 'ro' ? 'Dor ' + d.ro : d.en);
   const dorEl = $('[data-dors]');
   const drawDors = () => {
+    dorEl.hidden = !dorOn;
+    if (!dorOn) return;
     dorEl.innerHTML = `<p class="dor-gloss"><b class="serif">dor</b> <span class="muted">(n.)</span> ${LANG === 'ro' ? 'cuvântul românesc pentru a-ți fi dor de ceva ce iubești. Fiecare are unul.' : 'the Romanian word for missing something you love. Everyone has one.'}</p>
       <p class="dor-q serif">${LANG === 'ro' ? 'De ce ți-e dor?' : 'What do you long for?'}</p>
       <div class="dor-chips">${D.dors.map((d) => `<button type="button" class="dor-chip" aria-pressed="${state.dor === d.id}" data-dor="${d.id}">${dorLabel(d)}</button>`).join('')}</div>`;

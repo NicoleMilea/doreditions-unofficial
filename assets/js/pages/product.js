@@ -98,7 +98,7 @@ window.renderPage = function () {
     <div class="buybox">
       <p class="muted">${by}</p>
       <h1 class="product-title">${esc(title)}</h1>
-      ${(p.dor || []).length ? `<p class="dor-tags">${LANG === 'ro' ? '' : '<span class="muted">Dor:</span>'}${p.dor.map((id) => window.DOR.dors.find((d) => d.id === id)).filter(Boolean).map((d) => `<a href="${href('shop.html?dor=' + d.id)}">${LANG === 'ro' ? 'Dor ' + d.ro : d.en}</a>`).join('')}</p>` : ''}
+      ${p.type === 'print' && (p.dor || []).length ? `<p class="dor-tags">${LANG === 'ro' ? '' : '<span class="muted">Dor:</span>'}${p.dor.map((id) => window.DOR.dors.find((d) => d.id === id)).filter(Boolean).map((d) => `<a href="${href('shop.html?cat=print&dor=' + d.id)}">${LANG === 'ro' ? 'Dor ' + d.ro : d.en}</a>`).join('')}</p>` : ''}
       <p class="product-price"><span data-price-main>${fmt(total())}</span>${p.type !== 'object' ? `<span class="muted small" data-variant>${variantLabel()}</span>` : ''}</p>
       ${typeBlock}
       ${frameBlock}
