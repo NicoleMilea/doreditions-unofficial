@@ -370,7 +370,7 @@
         <div class="mini-item"><div class="thumb">${art(p)}</div>
           <div><p class="serif" style="font-size:19px;font-weight:600">${esc(t(p.title))}</p><p class="muted small">${esc(variantLabel)}</p><p class="price">${fmt(price)}</p></div></div>
         <a class="btn block" href="${href('cart.html')}">${ui('viewBag')}</a>
-        <button class="btn ghost block" type="button" data-continue>${ui('continue')}</button>
+        <button class="link-arrow bag-continue" type="button" data-continue>${ui('continue')}</button>
         <p class="muted small">${ui('protoBagNote')}</p>`;
       hydrateArt($('[data-bag-body]'));
       $('[data-continue]').addEventListener('click', () => closeDrawers());

@@ -50,7 +50,7 @@ window.renderPage = function () {
           <svg class="confirm-door" viewBox="0 0 104 124" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122"/><path class="tick" d="M32 78l14 14 26-30"/></svg>
           <h1 data-welcome></h1>
           <p class="muted">${favN ? L('Your saved works are in your account now.', 'Lucrările salvate sunt acum în contul tău.') : L('Start with a heart on the works you like.', 'Începe cu o inimă pe lucrările care îți plac.')}</p>
-          <div class="cta-row" data-done-links></div>
+          <div class="cta-stack" data-done-links></div>
         </div>
 
         <p class="auth-switch" data-switch>${L('Already have an account?', 'Ai deja cont?')} <a href="${href('login.html' + (next ? '?next=' + encodeURIComponent(next) : ''))}">${L('Sign in', 'Intră în cont')}</a></p>
@@ -109,7 +109,7 @@ window.renderPage = function () {
     setTimeout(() => {
       S.nm = first; S.as = 'customer'; S.em = email.value.trim().toLowerCase() || '';
       $('[data-welcome]').textContent = L(`Welcome to Dor, ${first}.`, `Bun venit pe Dor, ${first}.`);
-      $('[data-done-links]').innerHTML = `<a class="btn" href="${href(next || 'shop.html')}">${next ? L('Carry on', 'Continuă') : L('Start exploring', 'Începe să explorezi')}</a><a class="btn ghost" href="${href('account.html')}">${L('Your account', 'Contul tău')}</a>`;
+      $('[data-done-links]').innerHTML = `<a class="btn" href="${href(next || 'shop.html')}">${next ? L('Carry on', 'Continuă') : L('Start exploring', 'Începe să explorezi')}</a><a class="link-arrow" href="${href('account.html')}">${L('Your account', 'Contul tău')}</a>`;
       window.Dor.syncLinks();
       $('.site-header .header-tools a[href*="login.html"]')?.setAttribute('href', href('account.html'));
       show(3);

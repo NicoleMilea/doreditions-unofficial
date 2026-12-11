@@ -14,7 +14,7 @@ window.renderPage = function () {
           <p class="muted" data-fav-sub></p>
         </div>
         ${user() ? '' : `<div class="fav-keep"><p>${L('Keep them on every device, and hear first when a saved edition is running low.', 'Păstrează-le pe orice dispozitiv și află primul când o ediție salvată se termină.')}</p>
-          <div class="cta-row"><a class="btn" href="${href('register.html?next=favorites.html')}">${L('Create an account', 'Creează cont')}</a><a class="btn ghost" href="${href('login.html?next=favorites.html')}">${L('Sign in', 'Intră în cont')}</a></div></div>`}
+          <div class="cta-stack"><a class="btn" href="${href('register.html?next=favorites.html')}">${L('Create an account', 'Creează cont')}</a><a class="link-arrow" href="${href('login.html?next=favorites.html')}">${L('Sign in', 'Intră în cont')}</a></div></div>`}
       </div>
       <div class="grid" data-fav-grid></div>
       <div class="empty-bag" data-fav-empty hidden>

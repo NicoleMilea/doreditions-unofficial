@@ -128,9 +128,9 @@ window.renderPage = function () {
         <p class="lede">${L(`It leaves Cluj soon, with your card signed by ${esc(from)} and no price inside. We email you the tracking number, so you know when it arrives.`, `Pleacă din Cluj în curând, cu cartea poștală semnată de ${esc(from)} și fără preț în colet. Îți trimitem pe email numărul de urmărire, ca să știi când ajunge.`)}</p>` : `<h1>${L(`Thank you, ${esc(name)}!`, `Mulțumim, ${esc(name)}!`)}</h1>
         <p class="lede">${L('Your piece leaves Cluj soon. We will email you the tracking number as soon as it ships.', 'Lucrarea ta pleacă din Cluj în curând. Îți trimitem pe email numărul de urmărire imediat ce pleacă.')}</p>`}
         <p class="price" style="font-size:20px">${L('Paid', 'Plătit')} ${fmt(sub + ship)}</p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <div class="cta-stack">
           <a class="btn" href="${href('shop.html')}">${L('Keep looking', 'Mai privește')}</a>
-          <a class="btn ghost" href="${href('index.html')}">${L('Back home', 'Înapoi acasă')}</a>
+          <a class="link-arrow" href="${href('index.html')}">${L('Back home', 'Înapoi acasă')}</a>
         </div>
         <p class="small muted">${L('Prototype: no order was placed and no payment was taken.', 'Prototip: nu s-a plasat nicio comandă și nu s-a încasat nimic.')}</p>
       </section>`;

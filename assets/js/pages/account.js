@@ -9,7 +9,7 @@ window.renderPage = function () {
     root.innerHTML = `<section class="wrap gate">
       <svg viewBox="0 0 104 124" width="64" aria-hidden="true"><path d="M4 122V52A48 48 0 0 1 100 52V122" fill="none" stroke="currentColor" stroke-width="3"/></svg>
       <h1>${L('Sign in to see your account', 'Intră în cont ca să-l vezi')}</h1>
-      <div class="cta-row"><a class="btn" href="${href('login.html?next=account.html')}">${L('Sign in', 'Intră în cont')}</a><a class="btn ghost" href="${href('register.html')}">${L('Create an account', 'Creează cont')}</a></div>
+      <div class="cta-stack"><a class="btn" href="${href('login.html?next=account.html')}">${L('Sign in', 'Intră în cont')}</a><a class="link-arrow" href="${href('register.html')}">${L('Create an account', 'Creează cont')}</a></div>
     </section>`;
     return;
   }

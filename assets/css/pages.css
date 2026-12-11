@@ -14,8 +14,11 @@
 .h3-copy .hero-h { max-width: 11ch; }
 .h3-copy p { font-size: 17px; color: var(--ink-2); max-width: 32ch; }
 .h3-copy .cta-row { justify-content: center; }
-/* one button, and a quiet link under it */
-.cta-stack { display: grid; justify-items: center; gap: 16px; margin-top: 4px; }
+/* one button, and a quiet link under it (never two buttons side by side) */
+.cta-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 4px; }
+.h3-copy .cta-stack, .gate .cta-stack, .confirm .cta-stack, .reg-step.done .cta-stack { align-items: center; }
+.bag-continue { justify-self: center; background: none; border: 0; border-bottom: 1px solid var(--line-strong); padding: 0 0 2px; font: inherit; font-size: 15px; color: var(--ink-2); cursor: pointer; }
+.bag-continue:hover { color: var(--fir); border-bottom-color: currentColor; }
 .cta-stack .link-arrow { font-size: 15px; color: var(--ink-2); border-bottom-color: var(--line-strong); }
 .cta-stack .link-arrow:hover { color: var(--fir); border-bottom-color: currentColor; }
 .h3-img { position: relative; overflow: hidden; }
