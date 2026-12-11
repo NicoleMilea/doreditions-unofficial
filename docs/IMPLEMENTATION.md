@@ -60,6 +60,7 @@ Last updated: 11 Dec 2026.
 ### Shop by dor (what makes Dor different)
 - "Dor" is the Romanian word for missing something you love; everyone has one, so the shop speaks to everyone, not only to Romanians.
 - Every work (prints, editions, objects) has **one or two dors**, chosen by the curator in the product page form (max 2): `home` (Dor de casă / Home), `someone` (Dor de cineva / Someone), `childhood` (Dor de copilărie / Childhood), `summer` (Dor de vară / Summer and the sea), `quiet` (Dor de liniște / Quiet), `far` (Dor de drum / Far away places). List in `D.dors` (data.js).
+- Prints, Limited editions and Objects are separate pages (menu): each lists only its own kind and has no category chips; the chips exist only on the full shop page.
 - Shop page: a band above the filters with the definition ("dor (n.) the Romanian word for missing something you love. Everyone has one."), "What do you long for?" and one chip per dor; `?dor=home` filters, combines with the other filters, one dor at a time (click again to clear).
 - Product page: the work's dors under the title, each a link to the shop filtered by it.
 - Later, after the first version is live and there are more works: an optional **address of the work** (the place it shows or was made in), shown only when it exists, and a map. Not built now.

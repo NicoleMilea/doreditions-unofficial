@@ -41,6 +41,9 @@ window.renderPage = function () {
     state.dor = state.dor === b.dataset.dor ? null : b.dataset.dor; drawDors(); draw(true);
   });
   const chipsEl = $('[data-chips]');
+  // Prints, Limited editions and Objects are separate pages (from the menu): each shows only its own kind, with no category chips. The chips stay only on the full shop.
+  const fixedCat = state.cat !== 'all';
+  chipsEl.hidden = fixedCat;
   const drawChips = () => {
     chipsEl.innerHTML = cats.map((c) => `<button type="button" class="chip" aria-pressed="${state.cat === c.id}" data-cat="${c.id}">${c.label}</button>`).join('');
   };
@@ -88,7 +91,7 @@ window.renderPage = function () {
   $('[data-style]').addEventListener('change', (e) => { state.style = e.target.value; draw(true); });
   $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; draw(true); });
   $('[data-reset]').addEventListener('click', () => {
-    Object.assign(state, { dor: null, cat: 'all', artist: 'all', style: 'all', sort: 'featured' });
+    Object.assign(state, { dor: null, cat: fixedCat ? state.cat : 'all', artist: 'all', style: 'all', sort: 'featured' });
     $('[data-artist]').value = 'all'; $('[data-style]').value = 'all'; $('[data-sort]').value = 'featured';
     drawDors(); drawChips(); draw(true);
   });
