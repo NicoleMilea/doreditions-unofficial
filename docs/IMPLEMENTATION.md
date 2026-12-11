@@ -121,7 +121,7 @@ Order on the page: From artists → In progress → (product page form, only whe
 ### In progress (the only way anything reaches the shop)
 Each row: thumbnail, title, artist (or maker), the artist's preview preference, a step tracker and **the one action that comes next**. Steps are computed per work:
 
-1. **Scan the original**: only for works sent as originals. Arrange the scan or reproduction photo (and the courier, insured and back to the artist, if the original travels); upload the master: TIFF 16-bit, Adobe RGB (1998) embedded, colour card version too, enough pixels for 300 dpi at the largest size (600 dpi for scans); a copy goes to the artist.
+1. **Scan the original**: only for works sent as originals. The way (scan or reproduction photo) is pre-chosen from size and technique; for a work that could be scanned the curator can switch to a photo (no scanning partner in that city) and back. Arrange the scan or reproduction photo (and the courier, insured and back to the artist, if the original travels); upload the master: TIFF 16-bit, Adobe RGB (1998) embedded, colour card version too, enough pixels for 300 dpi at the largest size (600 dpi for scans); a copy goes to the artist.
 2. **Product page**: opens the form pre-filled (title, artist, file; sizes pre-ticked from file quality). The form only **saves**; it never publishes.
 3. **Test print**: upload photos of the test print (whole + close-up). **Required for an artist's first work and for numbered editions**; otherwise the curator may skip it.
 4. **Artist approves**: only if the artist's preference asks for it (always, or editions-only for an edition). Reminder button. A change request shows the artist's note; a new test print follows.
