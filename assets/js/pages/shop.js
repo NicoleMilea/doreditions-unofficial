@@ -128,10 +128,13 @@ window.renderPage = function () {
     if (!b || b.dataset.cat === state.cat) return;
     state.cat = b.dataset.cat; drawChips(); draw(true);
   });
-  $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; draw(true); });
+  // the select is invisible over its own label, so the chosen sort sits flush right, the width of its words
+  const showSort = () => { const sel = $('[data-sort]'); $('[data-sort-shown]').textContent = sel.options[sel.selectedIndex].text; };
+  $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; showSort(); draw(true); });
+  showSort();
   $('[data-reset]').addEventListener('click', () => {
     Object.assign(state, { size: 'all', dor: null, cat: fixedCat ? state.cat : 'all', artist: 'all', style: 'all', sort: 'featured' });
-    $('[data-sort]').value = 'featured';
+    $('[data-sort]').value = 'featured'; showSort();
     drawDors(); drawChips(); draw(true);
   });
 
