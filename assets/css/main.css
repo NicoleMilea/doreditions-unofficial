@@ -217,10 +217,10 @@ body[data-page="home"] main { margin-top: calc(-1 * (var(--header-h) + 34px)); }
 .meter.in i { transform: scaleX(var(--v)); }
 .stamp { font-family: var(--serif); font-style: italic; color: var(--pom); font-size: 16px; }
 
-.artist-band { background: var(--fir); color: #EEF2EC; }
+.artist-band { background: var(--stone-2); color: var(--ink); } /* light, so it never sits as a second dark green block next to the footer */
 .artist-band .wrap { max-width: var(--inner); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding-block: clamp(48px, 7vw, 96px); }
-.artist-band h2 { color: #fff; }
-.artist-band .eyebrow { font-size: 14px; color: #C9D6CB; }
+.artist-band h2 { color: var(--ink); }
+.artist-band .eyebrow { font-size: 14px; color: var(--ink-2); }
 .artist-band p { max-width: 46ch; }
 .arch-portrait { aspect-ratio: 4 / 5; border-radius: 999px 999px 0 0; overflow: hidden; background: #3B5444; }
 .arch-portrait img { width: 100%; height: 100%; object-fit: cover; }
@@ -245,8 +245,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
 /* Footer: brand row, six link groups, legal line */
 .site-footer { background: var(--fir); color: #DCE5DC; margin-top: 0; }
 /* the brâu: the painted band of old village houses, above the footer instead of a plain line */
-.site-footer::before, .brau { content: ''; display: block; height: 30px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='30'%3E%3Cpath d='M0 2h28M0 28h28' stroke='%231A1715' stroke-width='1.5'/%3E%3Cpath d='M0 15l7-7 7 7 7-7 7 7' fill='none' stroke='%239B1C2E' stroke-width='2'/%3E%3Cpath d='M3 21l4-4 4 4M17 21l4-4 4 4' fill='none' stroke='%2323392E' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x center; border-block: 28px solid var(--paper); }
-.brau { border-block-width: 0; }
+.site-footer::before, .brau { content: ''; display: block; height: 30px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='30'%3E%3Cpath d='M0 2h28M0 28h28' stroke='%231A1715' stroke-width='1.5'/%3E%3Cpath d='M0 15l7-7 7 7 7-7 7 7' fill='none' stroke='%239B1C2E' stroke-width='2'/%3E%3Cpath d='M3 21l4-4 4 4M17 21l4-4 4 4' fill='none' stroke='%2323392E' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x center; }
 .site-footer a { text-decoration: none; color: #EEF2EC; }
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer-top { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px clamp(28px, 4vw, 64px); align-items: center; padding-block: clamp(48px, 6vw, 72px) 40px; border-bottom: 1px solid rgba(255,255,255,.14); }
