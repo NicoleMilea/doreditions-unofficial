@@ -1,4 +1,4 @@
-/* Home: hero slider, new arrivals, limited editions, objects, newsletter */
+/* Home: hero slider, new arrivals, limited editions, objects (the newsletter sign-up lives in the footer, on every page) */
 
 /* Page panel (limited editions, objects): stacked sheets that turn like a wall calendar.
    While most of the panel is on screen, a scroll toward a sheet that exists is caught instead of moving
@@ -122,21 +122,4 @@ window.renderPage = function () {
 
   $('[data-objects]').innerHTML = P.filter((p) => p.type === 'object').map(card).join('');
 
-  const form = $('[data-newsletter]');
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = form.querySelector('input');
-    if (!input.value.includes('@')) {
-      input.focus();
-      input.setAttribute('aria-invalid', 'true');
-      window.Dor.toast(LANG === 'ro' ? 'Scrie o adresă de email validă.' : 'Please enter a valid email.');
-      return;
-    }
-    const btn = form.querySelector('button');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spin" aria-hidden="true"></span>';
-    setTimeout(() => {
-      form.outerHTML = `<p class="form-ok">${window.Dor.icons.check}<span>${LANG === 'ro' ? 'Mulțumim! Primul email vine luna aceasta.' : 'Thank you! The first letter arrives this month.'}</span></p>`;
-    }, 900);
-  });
 };
