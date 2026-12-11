@@ -23,11 +23,11 @@ window.renderPage = function () {
 
   const ro = LANG === 'ro';
   const L = (en, r) => (ro ? r : en);
-  $('[data-sort]').innerHTML = [
+  const SORTS = [
     ['featured', L('Featured', 'Recomandate')],
     ['low', L('Price, low to high', 'Preț crescător')],
     ['high', L('Price, high to low', 'Preț descrescător')]
-  ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  ];
 
   /* Dor: one quiet line of words, not a block. The definition opens from the small "?" */
   const dorEl = $('[data-dors]');
@@ -129,12 +129,33 @@ window.renderPage = function () {
     state.cat = b.dataset.cat; drawChips(); draw(true);
   });
   // the select is invisible over its own label, so the chosen sort sits flush right, the width of its words
-  const showSort = () => { const sel = $('[data-sort]'); $('[data-sort-shown]').textContent = sel.options[sel.selectedIndex].text; };
-  $('[data-sort]').addEventListener('change', (e) => { state.sort = e.target.value; showSort(); draw(true); });
+  /* Sort: our own small list instead of the phone's system menu, so it looks like Dor */
+  const sortWrap = $('[data-sort-wrap]'), sortBtn = $('[data-sort-btn]'), sortPop = $('[data-sort-pop]');
+  const showSort = () => {
+    $('[data-sort-shown]').textContent = SORTS.find(([v]) => v === state.sort)[1];
+    sortPop.innerHTML = SORTS.map(([v, l]) => `<button type="button" role="option" class="sort-opt" aria-selected="${state.sort === v}" data-sort-v="${v}">${l}</button>`).join('');
+  };
+  const sortOpen = (on) => { sortWrap.classList.toggle('open', on); sortBtn.setAttribute('aria-expanded', on); if (on) sortPop.querySelector('[aria-selected="true"]').focus(); };
+  sortBtn.addEventListener('click', () => sortOpen(!sortWrap.classList.contains('open')));
+  sortPop.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sort-v]');
+    if (!b) return;
+    state.sort = b.dataset.sortV; showSort(); sortOpen(false); sortBtn.focus(); draw(true);
+  });
+  document.addEventListener('click', (e) => { if (!sortWrap.contains(e.target)) sortOpen(false); });
+  sortWrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { sortOpen(false); sortBtn.focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!sortWrap.classList.contains('open')) { sortOpen(true); return; }
+      const opts = [...sortPop.querySelectorAll('.sort-opt')]; const i = opts.indexOf(document.activeElement);
+      opts.at((i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length).focus();
+    }
+  });
   showSort();
   $('[data-reset]').addEventListener('click', () => {
     Object.assign(state, { size: 'all', dor: null, cat: fixedCat ? state.cat : 'all', artist: 'all', style: 'all', sort: 'featured' });
-    $('[data-sort]').value = 'featured'; showSort();
+    showSort();
     drawDors(); drawChips(); draw(true);
   });
 
