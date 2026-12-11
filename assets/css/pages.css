@@ -14,6 +14,10 @@
 .h3-copy .hero-h { max-width: 11ch; }
 .h3-copy p { font-size: 17px; color: var(--ink-2); max-width: 32ch; }
 .h3-copy .cta-row { justify-content: center; }
+/* one button, and a quiet link under it */
+.cta-stack { display: grid; justify-items: center; gap: 16px; margin-top: 4px; }
+.cta-stack .link-arrow { font-size: 15px; color: var(--ink-2); border-bottom-color: var(--line-strong); }
+.cta-stack .link-arrow:hover { color: var(--fir); border-bottom-color: currentColor; }
 .h3-img { position: relative; overflow: hidden; }
 .h3-img .scene-art { right: 6%; width: 88%; bottom: 9%; }
 .h3-gif img { top: calc(var(--header-h) + 34px); height: calc(100% - var(--header-h) - 34px); }
