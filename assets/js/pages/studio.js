@@ -191,7 +191,7 @@ window.renderPage = function () {
             </div>
           </fieldset>
           <div class="orig-box" data-orig hidden>
-            <p class="small">${L('No problem. If we accept it, we arrange the scan: the original travels insured to our print studio and comes back to you, and you get a copy of the scanned file. For now, send a clear photo so the curator can see the work.', 'Nicio problemă. Dacă o acceptăm, ne ocupăm noi de scanare: originalul ajunge asigurat la tipografia noastră și se întoarce la tine, iar tu primești o copie a fișierului scanat. Deocamdată trimite o fotografie clară, ca să vadă curatorul lucrarea.')}</p>
+            <p class="small">${L('No problem. If we accept it, we turn it into a file: flat works on paper up to A3 are scanned, anything larger or on canvas is photographed with a colour card, usually where the work is. If the original has to travel, it goes insured and comes back to you. You get a copy of the file. For now, send a clear photo so the curator can see the work.', 'Nicio problemă. Dacă o acceptăm, o transformăm noi în fișier: lucrările plate pe hârtie, până la A3, le scanăm; cele mai mari sau pe pânză le fotografiem cu card de culoare, de obicei acolo unde se află. Dacă originalul trebuie să călătorească, merge asigurat și se întoarce la tine. Primești o copie a fișierului. Deocamdată trimite o fotografie clară, ca să vadă curatorul lucrarea.')}</p>
             <div class="form-grid">
               <div class="field"><label for="w-dims">${L('Size of the original', 'Dimensiunea originalului')}</label><input id="w-dims" type="text" placeholder="50 × 65 cm"><span class="err" hidden>${L('Write the size, for example 50 × 65 cm.', 'Scrie dimensiunea, de exemplu 50 × 65 cm.')}</span></div>
               <div class="field"><label for="w-city">${L('Where it is', 'Unde se află')}</label><input id="w-city" type="text" placeholder="Cluj-Napoca"></div>
@@ -281,7 +281,7 @@ window.renderPage = function () {
         <span class="sub-thumb">${x.img ? `<img src="${x.img}" alt="">` : ''}</span>
         <span class="sub-body">
           <b>${esc(x.title)}</b>
-          <span class="muted small">${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}${x.src === 'original' ? ` · ${L('original to scan', 'original de scanat')}${x.dims ? ', ' + esc(x.dims) : ''}` : ''}</span>
+          <span class="muted small">${esc(x.tech)} · ${L('sent', 'trimisă')} ${x.sent}${x.src === 'original' ? ` · ${window.Dor.digitizeWay(x.dims, x.tech) === 'scan' ? L('original, Dor scans it', 'original, Dor îl scanează') : L('original, Dor photographs it', 'original, Dor îl fotografiază')}${x.dims ? ', ' + esc(x.dims) : ''}` : ''}</span>
           <span class="status ${cls}">${ic}${lbl}</span>
           ${x.story ? `<span class="sub-story small">${esc(x.story.length > 140 ? x.story.slice(0, 140).trim() + '…' : x.story)}</span>` : ''}
           ${x.note ? `<span class="sub-note small">${esc(x.note)}</span>` : ''}

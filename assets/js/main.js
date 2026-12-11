@@ -485,7 +485,16 @@
     if (ti?.dataset.en) document.title = ti.dataset[LANG];
   }
 
-  window.Dor = { initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
+  // How an original becomes a file: flat work on paper up to A3 goes on the flatbed scanner; anything larger, on canvas, in relief or glossy is photographed (reproduction photography).
+  const digitizeWay = (dims, tech) => {
+    const n = String(dims || '').match(/\d+([.,]\d+)?/g);
+    if (!n || n.length < 2) return 'photo';
+    const [a, b] = n.slice(0, 2).map((x) => parseFloat(x.replace(',', '.'))).sort((p, q) => p - q);
+    const notFlat = /canvas|pânză|panza|ulei|oil|acrylic|acrilic|relief|impasto|collage|colaj|varnish|lac|gold|aur/i.test(tech || '');
+    return !notFlat && a <= 29.7 && b <= 42 ? 'scan' : 'photo';
+  };
+
+  window.Dor = { digitizeWay, initRails, LANG, S, user, USERS, here, nextHere, toggleFav, isFav, favBtn, syncLinks, t, ui, esc, money, fmt, local, leiOf, moneyExact, href, qs, $, $$, artistById, productById, fromPrice, sizeOf, frameById, arOf, card, art, hydrateArt, reveal, addToBag, toast, icons, logo, wordmark, badgeFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     renderChrome();
