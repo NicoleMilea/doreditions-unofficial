@@ -78,6 +78,7 @@ Order is fixed: **1. the artwork** (web copy of the scan or digital file, clean 
 
 ## 6. Files and images
 
+- **Every file arrives through the platform, never by email.** Artists upload in the Studio; scans and reproduction photos from Dor's partners are uploaded by the curator in the "Scan the original" step.
 - **Masters are private.** Artwork files and scans (up to hundreds of MB, 600 dpi scans) go to private storage and are only ever sent to the print studio.
 - **On upload, generate web copies with sharp**: around 2000 px on the long side, converted to sRGB, WebP (JPEG fallback), plus thumbnails. Only these are public.
 - Keep the master's colour profile; record pixels, file size and profile (the curator sees them).
@@ -90,7 +91,7 @@ Tabs (the prototype keeps the open tab in `?tab=`):
 
 1. **Sales**: pieces sold, earnings, next payment, founding-bonus progress (first 150 sales), sales per month, per work and size, countries. Banner when something needs the artist (e.g. a preview to approve).
 2. **New work**: propose a work.
-   - "What do you have?": **digital file** (upload it) or **only the original** (upload a phone photo + original's size, required, + where it is). If accepted, Dor arranges the scan; the original travels insured and comes back; the artist gets a copy of the scan.
+   - "What do you have?": **digital file** (upload it) or **only the original** (upload a phone photo + original's size, required, + where it is). If accepted, Dor arranges the digitizing: a flatbed scan for flat works on paper up to A3, reproduction photography (colour card, polarised light) for anything larger, on canvas, with relief or glossy, preferably at the artist's studio or by a partner in their city. An original that travels goes insured, with a handover record, and comes back; the artist gets a copy of the file.
    - Title, technique, year, **story (required, 40–1,500 characters**, shown on the work's page, translated by Dor), "sees it as" print / numbered edition.
    - Two required ticks: "the work is mine and its prints are not sold elsewhere" and **"if accepted, I add it to my contract on the same terms"** (this tick is the contract consent; no separate signature later).
    - List of proposals with status: Sent → In review → Accepted → (preview, if wanted) → On the site; declined ones show the curator's note.
@@ -119,7 +120,7 @@ Order on the page: From artists → In progress → (product page form, only whe
 ### In progress (the only way anything reaches the shop)
 Each row: thumbnail, title, artist (or maker), the artist's preview preference, a step tracker and **the one action that comes next**. Steps are computed per work:
 
-1. **Scan the original**: only for works sent as originals. Arrange the courier (insured, and back to the artist); upload the scanned file (600 dpi); a copy goes to the artist.
+1. **Scan the original**: only for works sent as originals. Arrange the scan or reproduction photo (and the courier, insured and back to the artist, if the original travels); upload the master: TIFF 16-bit, Adobe RGB (1998) embedded, colour card version too, enough pixels for 300 dpi at the largest size (600 dpi for scans); a copy goes to the artist.
 2. **Product page**: opens the form pre-filled (title, artist, file; sizes pre-ticked from file quality). The form only **saves**; it never publishes.
 3. **Test print**: upload photos of the test print (whole + close-up). **Required for an artist's first work and for numbered editions**; otherwise the curator may skip it.
 4. **Artist approves**: only if the artist's preference asks for it (always, or editions-only for an edition). Reminder button. A change request shows the artist's note; a new test print follows.
