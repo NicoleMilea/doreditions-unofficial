@@ -87,20 +87,28 @@ p { margin: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Header */
-.site-header { position: sticky; top: 0; z-index: 40; background: rgba(250,249,246,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--stone); transition: box-shadow .3s; }
-.site-header.scrolled { box-shadow: 0 1px 0 var(--stone), 0 8px 24px -16px rgba(43,38,34,.25); }
+.site-header { position: sticky; top: 0; z-index: 40; background: rgba(250,249,246,.94); backdrop-filter: blur(8px); transition: box-shadow .3s; }
+.site-header.scrolled { box-shadow: 0 10px 24px -18px rgba(43,38,34,.28); }
 .header-inner { height: 88px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
 .header-left { display: flex; align-items: center; gap: 8px; justify-self: start; }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--fir); flex: none; justify-self: center; transition: opacity .2s; }
 .logo:hover { opacity: .8; }
 .logo svg { height: 60px; width: auto; }
-.nav { display: flex; justify-content: center; gap: 36px; height: 44px; align-items: center; border-top: 1px solid var(--stone); }
-.nav a { text-decoration: none; font-size: 15px; font-weight: 500; padding-block: 6px; border-bottom: 1px solid transparent; transition: border-color .2s, color .2s; }
-.nav a:hover, .nav a[aria-current="page"] { color: var(--fir); border-color: var(--fir); }
+/* Main menu: no dividing lines; the page you are on gets a small arch above it, the shape of the Dor door */
+.nav { display: flex; justify-content: center; gap: 34px; height: 44px; align-items: center; }
+.nav a { position: relative; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .06em; padding-block: 8px 4px; transition: color .2s; }
+.nav a::before { content: ''; position: absolute; left: 50%; top: -4px; width: 18px; height: 11px; transform: translateX(-50%) translateY(3px); opacity: 0; transition: opacity .25s, transform .25s var(--ease);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath d='M1 11V8.5a8 8 0 0 1 16 0V11' fill='none' stroke='%238E2A2A' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain; }
+.nav a:hover { color: var(--fir); }
+.nav a:hover::before { opacity: .35; transform: translateX(-50%); }
+.nav a[aria-current="page"] { color: var(--fir); }
+.nav a[aria-current="page"]::before { opacity: 1; transform: translateX(-50%); }
 .header-tools { display: flex; align-items: center; gap: 8px; justify-self: end; }
-.lang { display: flex; border: 1px solid var(--stone); border-radius: 2px; overflow: hidden; }
-.lang a { text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 10px; color: var(--ink-2); }
-.lang a[aria-current="true"] { background: var(--ink); color: #fff; }
+.lang { display: flex; align-items: center; }
+.lang a { text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: .06em; padding: 6px 4px; color: var(--ink-2); }
+.lang a + a::before { content: '·'; margin-right: 8px; color: var(--ink-2); }
+.lang a:hover { color: var(--fir); }
+.lang a[aria-current="true"] { color: var(--ink); }
 .icon-btn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; border-radius: 50%; text-decoration: none; }
 .icon-btn:hover { background: var(--stone-2); }
 .icon-btn svg { width: 22px; height: 22px; }
@@ -283,7 +291,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--f
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* Breadcrumb */
-.crumbs { font-size: 14px; color: var(--ink-2); padding-top: 24px; display: flex; gap: 8px; flex-wrap: wrap; }
+.crumbs { font-size: 13px; color: var(--ink-2); padding-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { color: var(--fir); }
 

@@ -11,7 +11,7 @@ window.renderPage = function () {
   ];
   const intros = {
     all: { en: 'Prints, numbered editions and handmade objects from Romanian artists and makers.', ro: 'Printuri, ediții numerotate și obiecte făcute de mână de artiști și meșteri români.' },
-    print: { en: 'Open-edition prints, printed to order. Two sizes, made for standard frames.', ro: 'Printuri în ediție deschisă, tipărite la comandă. Două formate, pentru rame standard.' },
+    print: { en: 'Open-edition prints, printed to order, in sizes that fit standard frames.', ro: 'Printuri în ediție deschisă, tipărite la comandă, în formate care se potrivesc în rame standard.' },
     limited: { en: 'A few, numbered and signed by the artist. When the edition is gone, it is gone.', ro: 'Puține, numerotate și semnate de artist. Când ediția se termină, s-a terminat.' },
     object: { en: 'Made once, by hand. When they\'re gone, they\'re gone.', ro: 'Făcute o singură dată, de mână. Când se termină, s-au terminat.' }
   };
