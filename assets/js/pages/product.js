@@ -68,8 +68,7 @@ window.renderPage = function () {
       </form>`
     : sheetMode
       ? `<div class="buy-row"><button class="btn block" type="button" data-pick aria-haspopup="dialog">${ro ? 'Alege dimensiunea' : 'Choose a size'}</button>${window.Dor.favBtn(p, 'big')}</div>`
-      : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>
-      <p class="gift-hint small">${LANG === 'ro' ? '<b>Trimite cuiva un dor.</b> Pentru cineva care îți lipsește: îl trimitem direct, cu mesajul tău și fără preț în colet. Alegi la finalizarea comenzii.' : '<b>Send someone a dor.</b> For someone you miss: we send it straight to them, with your message and no price in the parcel. You choose at checkout.'}</p>`;
+      : `<div class="buy-row"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>${window.Dor.favBtn(p, 'big')}</div>`;
 
   const details = p.type === 'object'
     ? [[ui('material'), t(p.material)], [ui('dims'), p.dims], [ui('care'), t(p.careTxt)], [ui('deliveryQ'), ui('deliveryObj')]]
@@ -101,9 +100,8 @@ window.renderPage = function () {
       <div data-buy>${buy}</div>
       ${sheetMode ? `<dialog class="fsheet size-sheet" data-size-sheet aria-labelledby="ss-h">
         <div class="fs-head"><h2 id="ss-h">${ro ? 'Alege dimensiunea' : 'Choose a size'}</h2><button class="icon-btn" type="button" data-ss-close aria-label="${ui('close')}">${icons.close}</button></div>
-        <div class="fs-body">${typeBlock}${frameBlock}<p class="small muted">${ro ? 'Toate formatele intră în rame standard, din orice magazin.' : 'Every size fits a standard frame from any shop.'}</p></div>
-        <div class="ss-foot"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button>
-          <p class="gift-hint small">${LANG === 'ro' ? '<b>Trimite cuiva un dor.</b> Pentru cineva care îți lipsește: îl trimitem direct, cu mesajul tău și fără preț în colet. Alegi la finalizarea comenzii.' : '<b>Send someone a dor.</b> For someone you miss: we send it straight to them, with your message and no price in the parcel. You choose at checkout.'}</p></div>
+        <div class="fs-body">${typeBlock}${frameBlock}</div>
+        <div class="ss-foot"><button class="btn block" type="button" data-add>${icons.check.replace('<svg', '<svg hidden')}<span>${ui('addToBag')} · <span data-price>${fmt(total())}</span></span></button></div>
       </dialog>` : ''}
       <div class="story"><h2 class="h-small">${ui('story')}</h2><p>${esc(t(p.story))}</p></div>
       <div class="details">${details.map(([k, v], i) => `<details><summary>${k}</summary><p>${esc(v)}</p></details>`).join('')}</div>

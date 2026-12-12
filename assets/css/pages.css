@@ -621,8 +621,6 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .dor-tags .muted { font-family: var(--serif); font-style: italic; font-size: 16px; }
 .dor-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 10px; }
 .dor-tags a { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--pom); text-decoration: none; border-bottom: 1px solid currentColor; }
-.gift-hint { margin: 12px 0 0; color: var(--ink-2); line-height: 1.45; }
-.gift-hint b { color: var(--ink); font-weight: 600; }
 .gift-box { display: grid; gap: 10px; padding: 18px 20px; margin-bottom: 8px; background: var(--field-pale); border-radius: var(--radius); }
 .gift-box p { margin: 0; }
 .gift-note { color: var(--pom); }
@@ -1223,6 +1221,7 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .size-sheet .sizes { gap: 0; }
 .size-sheet .size-pill { min-height: 40px; padding: 7px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font-size: 15px; transition: color .2s; }
 .size-sheet .size-pill:hover { color: var(--ink); }
+.size-sheet .size-pill:last-child { border-bottom: 0; }
 .size-sheet .size-pill span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 12px 0 0; border-radius: 50%; background: transparent; vertical-align: 2px; transition: background .25s; }
 .size-sheet .size-pill:has(input:checked) { box-shadow: none; border-color: var(--line); color: var(--ink); }
 .size-sheet .size-pill:has(input:checked) span::before { background: var(--pom); }
@@ -1231,7 +1230,5 @@ textarea { width: 100%; padding: 12px 14px; font-size: 16px; background: var(--w
 .ss-foot { display: grid; gap: 8px; padding: 0 24px calc(12px + env(safe-area-inset-bottom, 0px)); }
 /* above the sheet's button: not the whole brâu (too heavy at this scale) but a short stitch of it, centred, like a mark on a hand-written card */
 .ss-foot::before, .fs-foot::before { content: ''; flex: 0 0 100%; height: 14px; margin: 6px 0 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='14'%3E%3Cpath d='M0 11l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8' fill='none' stroke='%239B1C2E' stroke-width='1.4'/%3E%3Cpath d='M20 5l4 4 4-4M68 5l4 4 4-4' fill='none' stroke='%2323392E' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat center / 96px 14px; opacity: .9; }
-.ss-foot .gift-hint { color: #6B635B; }
-.ss-foot .gift-hint { margin: 0; }
 .buybox { gap: 12px; }
 .buybox .dor-tags { margin: -6px 0 0; }
